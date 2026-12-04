@@ -1,0 +1,31 @@
+#!/bin/sh
+. "${SEVENH_D:-/opt/usr/7hack}/scripts/env.sh"
+. "$D/scripts/stack_common.sh"
+
+DARK_PATH="$SD_ROOT/7hack/recipes/dark_master.jpg"
+
+if [ "${1:-}" = "set-dark" ]; then
+  LAST=$(latest_jpgs 1)
+  [ -n "$LAST" ] && [ -f "$LAST" ] || { msg "No JPG found in DCIM for dark frame" 4; exit 1; }
+  mkdir -p "$(dirname "$DARK_PATH")"
+  if cp "$LAST" "$DARK_PATH" 2>/dev/null; then
+    echo "astro_dark_set src=$LAST dst=$DARK_PATH"
+    is_auto || msg "Astro dark_master.jpg updated ($(basename "$LAST"))" 4
+    exit 0
+  fi
+  msg "Failed to save dark_master.jpg" 4; exit 1
+fi
+
+N=${1:-6}
+OUT=$(dcf_next "ASTR")
+FILES=$(latest_jpgs "$N")
+[ -n "$FILES" ] || { msg "Need astro light JPEGs in DCIM" 4; exit 1; }
+DARK="none"
+[ -f "$DARK_PATH" ] && DARK="$DARK_PATH"
+is_auto || msg "Stacking astro frames..." 2
+if run_stack astro "$DARK" "$OUT" $FILES; then
+  echo "astro_stack_ok out=$OUT"
+  msg "Saved 1017HACK/$(basename "$OUT") - see Playback!" 4
+else
+  msg "Astro Stack failed" 4; exit 1
+fi

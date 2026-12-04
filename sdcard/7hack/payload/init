@@ -1,0 +1,34 @@
+#!/bin/sh
+# 7Hack payload entry point (installed as /opt/usr/7hack/init).
+# Started at a cold boot by the SD trigger (MODE=start, start.sh) or by 7hack-wake.
+D=${0%/init}; [ -d "$D/scripts" ] || D=/opt/usr/7hack   # own folder (/opt/usr/7hack on the camera)
+export PATH=$D/bin:$D/scripts:$PATH
+# display environment for keyscan's children (menu, popups, on-screen button)
+if [ -z "$DISPLAY" ] && [ -f /run/tizen-mobile-env ]; then set -a; . /run/tizen-mobile-env; set +a; fi
+[ -n "$DISPLAY" ] || export DISPLAY=:0 ELM_PROFILE=mobile EVAS_FONT_DPI=72 XDG_CACHE_HOME=/tmp/.cache
+L=$D/log/boot.log
+mkdir -p $D/log
+[ -f $L ] && [ "$(wc -c < $L)" -gt 65536 ] && mv -f $L $L.1
+# 7h-keys maps keys and gestures to scripts/*.sh (EV_OK.sh = hold +/- and press OK, EV_EV.sh = press +/- twice,
+# TOUCH_SWIPE.sh = swipe down from the top edge: all open the 7Hack menu). It stays resident across normal off/on
+# (the camera suspends) and itself runs scripts/auto/*.sh at its start and after every wake: init must NOT.
+# /tmp comes back empty from the factory image at every cold boot, so the pid file marks "already running".
+COLD=""; PIDF=/tmp/7h-keys.pid
+KP=$(cat $PIDF 2>/dev/null)
+if [ -z "$KP" ] || ! grep -q 7h-keys /proc/$KP/cmdline 2>/dev/null; then
+  COLD=1
+  # Any other keyscan (NX-KS2, an older 7Hack, a live SD session) would answer the same key combos: stop it.
+  busybox killall keyscan 2>/dev/null; rm -f /tmp/keyscan.pid
+  KA=""; [ -f $D/state/keyscan.bbaf ] && KA=bbaf          # back-button AF (menu: Mods > Back-button AF)
+  [ -f $D/state/keys.debug ] && KA="$KA debug"            # key codes and gestures to /tmp/7h-keys.log
+  # 7h-keys (7Hack, static): keys + top-edge swipe on the touchscreen; writes /tmp/7h-keys.pid under flock
+  busybox setsid $D/bin/7h-keys $D/scripts $KA >/dev/null 2>&1 < /dev/null &
+  i=0; while [ $i -lt 20 ]; do
+    [ -s $PIDF ] && { KP=$(cat $PIDF 2>/dev/null); break; }
+    busybox sleep 0.05; i=$((i+1))
+  done
+  [ -n "$KP" ] || KP=$!
+  echo "$KP" > /tmp/7hack-keyscan.pid
+fi
+echo "$(date '+%Y-%m-%d %H:%M:%S') ${1:-manual} $( [ -n "$COLD" ] && echo cold || echo wake ) uptime=$(cut -d' ' -f1 /proc/uptime) version=$(cat $D/VERSION 2>/dev/null)" >> $L
+exit 0

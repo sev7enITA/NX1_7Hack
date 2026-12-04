@@ -1,0 +1,12 @@
+# 7Hack main menu - open: tap the 7Hack button, swipe down from the top edge, press +/- twice, or hold +/- and press OK.
+# Exit: half-press the shutter or MENU. Format (mod_gui): checkbox|label|script  button|label|script [args]  button|label|@submenu.cfg
+button|Mods on/off  >|@mods.cfg
+button|Photo  >|@photo.cfg
+button|Video  >|@video.cfg
+button|Focus  >|@focus.cfg
+button|Time-lapse  >|@timelapse.cfg
+button|Look / recipes  >|@look.cfg
+button|Display  >|@display.cfg
+button|Connect  >|@connect.cfg
+button|System  >|@system.cfg
+button|Status|status.sh

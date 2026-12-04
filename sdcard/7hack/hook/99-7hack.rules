@@ -1,0 +1,6 @@
+# 7Hack start-up hook (docs/08-install-mode.md, hook H4).
+# The NX1 restores Samsung's factory hibernation image at every cold boot, so new systemd units never start.
+# systemd-udevd (inside the image) reloads rules when this folder changes, then handles the SD card event:
+# that starts 7hack-wake, which stays resident and runs /opt/usr/7hack/init on every SD mount.
+# Disable without a computer: create a file named 7hack-off in the root of the SD card.
+ACTION=="add", SUBSYSTEM=="block", KERNEL=="mmcblk1", RUN+="/usr/local/bin/7hack-wake"

@@ -1,0 +1,7 @@
+# 7Hack Portable Film Simulation Recipe v1 (.7hr)
+# name=PortraWarm
+# desc=Warm natural skin tones and creamy highlights inspired by Kodak Portra 400
+# lut=builtin:portra
+pref 0x3a4 1
+pref 0x604 1
+pref 0x608 0

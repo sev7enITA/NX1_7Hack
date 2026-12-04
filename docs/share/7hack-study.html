@@ -1,0 +1,186 @@
+<title>7Hack Standalone Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column (~72ch) with wide tables that scroll in place; status chips encode verified / to-verify */
+:root{
+  --bg:#f6f7f8; --panel:#ffffff; --fg:#1b1f23; --muted:#5b6570; --line:#d9dee3;
+  --accent:#0f6e8c; --accent-soft:#e3f1f6; --ok:#2f7d4f; --ok-soft:#e5f3ea; --warn:#a15c07; --warn-soft:#fbf0e0; --crit:#b3261e; --crit-soft:#fbe7e5;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111416; --panel:#181c1f; --fg:#e6e9ec; --muted:#9aa4ae; --line:#2b3237;
+  --accent:#5cc0de; --accent-soft:#16303a; --ok:#6fcf97; --ok-soft:#163023; --warn:#f0b15a; --warn-soft:#3a2a12; --crit:#f2867d; --crit-soft:#3d1b19; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111416; --panel:#181c1f; --fg:#e6e9ec; --muted:#9aa4ae; --line:#2b3237;
+  --accent:#5cc0de; --accent-soft:#16303a; --ok:#6fcf97; --ok-soft:#163023; --warn:#f0b15a; --warn-soft:#3a2a12; --crit:#f2867d; --crit-soft:#3d1b19; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15.5px;line-height:1.6}
+.wrap{max-width:980px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:44px}
+header{display:grid;gap:10px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:700;font-size:24px;margin:0 0 4px;text-wrap:balance}
+h3{font-family:var(--f-display);font-weight:600;font-size:18px;margin:0}
+p{margin:0;max-width:72ch}
+.lede{color:var(--muted);font-size:17px;max-width:68ch}
+section{display:grid;gap:16px;min-width:0}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.fact b{font-weight:600}
+.chip{display:inline-block;font-family:var(--f-mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:99px;width:max-content}
+.c-ok{background:var(--ok-soft);color:var(--ok)} .c-warn{background:var(--warn-soft);color:var(--warn)} .c-crit{background:var(--crit-soft);color:var(--crit)} .c-acc{background:var(--accent-soft);color:var(--accent)}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;white-space:nowrap}
+td.w{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:12.5px;color:var(--accent);white-space:nowrap}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.form{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:10px;align-content:start}
+ol.steps{margin:0;padding-left:20px;display:grid;gap:6px}
+.restore{border-left:3px solid var(--accent);padding:4px 0 4px 16px;display:grid;gap:6px}
+.team{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:10px;min-width:0}
+.team-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.team ol{margin:0;padding-left:22px;display:grid;gap:8px}
+.team li{max-width:80ch}
+.pri{font-family:var(--f-mono);font-size:11px;font-weight:500;margin-right:6px;padding:1px 6px;border-radius:4px}
+.p0{background:var(--crit-soft);color:var(--crit)} .p1{background:var(--warn-soft);color:var(--warn)} .p2{background:var(--accent-soft);color:var(--accent)}
+button.copy{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:5px 10px;cursor:pointer}
+button.copy:hover{border-color:var(--accent);color:var(--accent)}
+button.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.teams{display:grid;gap:12px}
+footer{color:var(--muted);font-size:13px;display:grid;gap:4px}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Samsung NX1 · firmware 1.41 · studio del 29 novembre 2026</div>
+  <h1>7Hack: dalla base NX-KS2 a una release standalone</h1>
+  <p class="lede">Cosa aggiungeva NX-KS2 al firmware originale, cosa migliora 7Hack per ogni voce, come installare solo 7Hack, come tornare al firmware originale con le sole istruzioni, e le domande aperte per i team.</p>
+</header>
+
+<section>
+  <h2>Cosa abbiamo verificato</h2>
+  <div class="facts">
+    <div class="fact"><span class="chip c-ok">verificato sulla camera</span><b>Avvio da SD senza hack preesistenti</b><p><code>info.tg</code> → <code>nx_cs.adj</code> → script root. Gli argomenti DFMS devono restare sotto i 20 caratteri.</p></div>
+    <div class="fact"><span class="chip c-ok">verificato sulla camera</span><b>7Hack comanda la camera</b><p>Coda IPC <code>0x8828</code>: LED comandato, posizione del fuoco letta (1215). Binari statici funzionanti.</p></div>
+    <div class="fact"><span class="chip c-ok">analisi statica</span><b>L'updater non ha firma crittografica</b><p>Controlla solo magic <code>SLP</code>, progetto <code>NX1</code>, versione e CRC-32 (senza XOR finale). Il nostro tool ricostruisce il firmware identico byte per byte.</p></div>
+    <div class="fact"><span class="chip c-warn">vincolo di progetto</span><b>La versione resta 1.41</b><p>La UI accetta solo versioni non inferiori, campo per campo. Con "1.99" l'utente non potrebbe più reinstallare l'originale 1.41 seguendo le istruzioni.</p></div>
+    <div class="fact"><span class="chip c-warn">vincolo hardware</span><b>Cortex-A9, ~27 MB di RAM libera</b><p>Un solo core per Linux. Le funzioni computazionali vanno progettate su immagini ridotte.</p></div>
+    <div class="fact"><span class="chip c-crit">da validare su un corpo donatore</span><b>Rigenerazione dello snapshot</b><p>Il flag <code>/etc/snapshot</code> rigenera l'ibernazione al primo avvio. È necessario per un <code>nx1.bin</code> 7Hack completo.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Originale → NX-KS2 2.88 → 7Hack 2026</h2>
+  <p>NX-KS2 non ha una licenza: 7Hack non ne riusa nessun file e riscrive ogni funzione da una propria specifica, citandolo come base di studio.</p>
+  <div class="tablebox"><table>
+    <thead><tr><th>Area</th><th>Firmware 1.41</th><th>NX-KS2 2.88</th><th>7Hack 2026</th><th>Wave</th></tr></thead>
+    <tbody>
+      <tr><td>Avvio</td><td>–</td><td>Solo all'accensione del Bluetooth, qualche secondo di attesa; il Bluetooth vero non funziona più</td><td>Si avvia subito grazie allo snapshot coerente; il Bluetooth resta intatto</td><td class="w">1</td></tr>
+      <tr><td>Backup</td><td>–</td><td>Solo le preferenze (prefman)</td><td>Backup su SD delle partizioni di calibrazione (p1, p2, p3, p5, p8) con SHA-256, prima di qualsiasi scrittura</td><td class="w">1</td></tr>
+      <tr><td>Disinstallazione</td><td>Aggiornamento firmware</td><td>Si rilancia l'installer; alcuni flag restano attivi</td><td>"Disinstalla 7Hack" rimuove solo i file di 7Hack; per tornare al firmware originale c'è una guida passo-passo. Nessun file Samsung incluso</td><td class="w">1</td></tr>
+      <tr><td>Patch in memoria</td><td>–</td><td>Indirizzi fissi scritti senza controlli</td><td>Patch ancorate ai simboli dell'app, con controllo dei byte attesi e rifiuto se non corrispondono</td><td class="w">1</td></tr>
+      <tr><td>Bitrate video</td><td>Pro 4K ≈ 80 Mbps</td><td>35–400 Mbps; oltre 160–220 Mbps compare "card too slow"</td><td>Profili tarati sulla velocità misurata della scheda, avvisi su temperatura e batteria</td><td class="w">1</td></tr>
+      <tr><td>Limite di registrazione</td><td>29:59</td><td>Flag prefman <code>0x306d</code>; problemi con file oltre 70 minuti</td><td>Nessun limite, con spezzatura automatica dei file e controllo della temperatura</td><td class="w">1</td></tr>
+      <tr><td>Time-lapse</td><td>Interval Capture</td><td>Wake Lapse e rampa di esposizione (solo a durata)</td><td>Time-lapse "holy grail": a numero di scatti o a durata, rampa di Tv e ISO guidata da ETTR, risveglio programmato</td><td class="w">1</td></tr>
+      <tr><td>Profili</td><td>C1/C2</td><td>EV+SU/GIÙ, salvataggi prefman</td><td>Ricette: look ed esposizione con nome, condivisibili, modificabili dal telefono</td><td class="w">1</td></tr>
+      <tr><td>Fuoco</td><td>Peaking</td><td>Pull A/B, stacking, memoria di posizione</td><td>Rack focus con N punti e curva di velocità, bracketing con anteprima dell'unione, preset ∞ per astro</td><td class="w">1 · 3 · 4</td></tr>
+      <tr><td>HDR / bracketing</td><td>±3 EV</td><td>5 scatti a tempi fissi</td><td>Fino a 9 scatti ±3 EV centrati sull'esposizione misurata, con unione in camera</td><td class="w">1 · 3</td></tr>
+      <tr><td>Risoluzioni</td><td>–</td><td>Scambio di canale (DC↔UHD, →1080p)</td><td>Stessa funzione con patch verificate; studio di 2.5K e 4K crop su NX1</td><td class="w">2</td></tr>
+      <tr><td>Rete</td><td>App Samsung (dismessa)</td><td>Telnet root e FTP anonimo</td><td>Servizi spenti di default e protetti; Web Remote con live view, geotag e ora dal telefono</td><td class="w">2</td></tr>
+      <tr><td>Novità 2026</td><td>–</td><td>–</td><td>Live Composite, Live ND, stacking astro, waveform e falsi colori, LUT, ETTR, pre-cattura</td><td class="w">2–5</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Release standalone: un unico payload, due forme</h2>
+  <div class="forms">
+    <div class="form"><span class="chip c-acc">Forma A · v1.0 · senza flash</span><h3>7Hack Installer da SD</h3>
+      <ol class="steps">
+        <li>Controlli preliminari: modello, firmware, batteria, spazio</li>
+        <li>Backup su SD di calibrazione e preferenze</li>
+        <li>Rimozione di NX-KS2 e altri mod, ripristino di <code>bluetoothd</code></li>
+        <li>Installazione in <code>/opt/usr/7hack</code> con un solo hook</li>
+        <li>Nuovo snapshot per l'avvio istantaneo</li>
+      </ol></div>
+    <div class="form"><span class="chip c-warn">Forma B · v2.0 · dopo il test su donatore</span><h3>Firmware <code>nx1-7hack.bin</code></h3>
+      <ol class="steps">
+        <li>Generato sul computer dell'utente a partire dal suo <code>nx1.bin</code> originale</li>
+        <li>Cambia solo il rootfs; bootloader, recovery e RTOS restano identici byte per byte</li>
+        <li>Versione 1.41, flag di rigenerazione dello snapshot</li>
+        <li>Si installa dal menu standard <i>Aggiornamento firmware</i></li>
+      </ol></div>
+  </div>
+  <div class="restore"><h3>Ritorno al firmware originale: solo istruzioni</h3><p>7Hack non contiene, non conserva e non scarica firmware Samsung. "Disinstalla 7Hack" rimuove solo i nostri file. Per lo stato di fabbrica completo, la guida <code>RESTORE.md</code> spiega come procurarsi il file ufficiale <code>NX1.bin</code> 1.41, verificarne lo SHA-256 e installarlo con il menu standard <i>Aggiornamento firmware</i>. Funziona perché 7Hack mantiene la versione 1.41.</p></div>
+</section>
+
+<section>
+  <h2>Domande per i team</h2>
+  <p><span class="pri p0">P0</span> blocca il prossimo passo · <span class="pri p1">P1</span> blocca una wave · <span class="pri p2">P2</span> utile</p>
+  <div class="teams">
+    <div class="team" data-team="Legale"><div class="team-head"><h3>Legale e licenze</h3><button class="copy" type="button" id="copy-legal">Copia domande</button></div><ol>
+      <li><span class="pri p0">P0</span>Possiamo pubblicare un <code>nx1-7hack.bin</code> già pronto? Conterrebbe binari proprietari Samsung (kernel, RTOS, app fotocamera). L'alternativa è il modello "costruiscilo tu": distribuiamo solo i nostri file e un tool che modifica il firmware originale dell'utente.</li>
+      <li><span class="pri p0">P0</span>NX-KS2 non ha licenza, quindi tutti i diritti restano all'autore. Il nostro piano: nessun file riusato, reimplementazione da specifica propria, citazione come base di studio. Basta? Conviene contattare comunque KinoSeed e Georg Lukas (manutentore del revival)?</li>
+      <li><span class="pri p1">P1</span>Nome e marchi: "Samsung NX1 7Hack" va bene, o meglio "7Hack per NX1" per non far pensare a un'approvazione di Samsung?</li>
+      <li><span class="pri p1">P1</span>Content Credentials (C2PA) autofirmate: ci sono rischi legali o di reputazione? Nikon ha revocato i propri certificati nel 2025.</li>
+    </ol></div>
+    <div class="team" data-team="Hardware"><div class="team-head"><h3>Hardware ed elettronica</h3><button class="copy" type="button" id="copy-hw">Copia domande</button></div><ol>
+      <li><span class="pri p0">P0</span>Potete procurare 1–2 NX1 donatori (scheda funzionante, estetica non importante) per i test di flash?</li>
+      <li><span class="pri p0">P0</span>Su un donatore: potete saldare la UART (PL011, 115200 8N1, console attiva) e trovare la combinazione di tasti GPIO che avvia il recovery di boot0 su NX1? Sulla NX500 è MOBILE+AEL+scatto con lo schermo ribaltato.</li>
+      <li><span class="pri p1">P1</span>Potete estrarre il <code>boot0</code> della NX1 (partizione boot dell'eMMC) per l'analisi statica?</li>
+      <li><span class="pri p1">P1</span>La batteria tampone dell'RTC si può sostituire? Il corpo di riferimento perde l'ora a ogni rimozione della batteria.</li>
+      <li><span class="pri p2">P2</span>L'USB 3.0 della NX1 può funzionare in modalità gadget per un uso come webcam (UVC)?</li>
+    </ol></div>
+    <div class="team" data-team="Fotografi e videomaker"><div class="team-head"><h3>Fotografi e videomaker</h3><button class="copy" type="button" id="copy-pro">Copia domande</button></div><ol>
+      <li><span class="pri p0">P0</span>Dalla matrice qui sopra, quali 5 funzioni usereste ogni giorno?</li>
+      <li><span class="pri p1">P1</span>Che tetto di bitrate volete, considerando schede UHS-I U3 e il rischio di frame persi? Serve un preset ad altissimo bitrate?</li>
+      <li><span class="pri p1">P1</span>Su quale profilo Log o flat lavorate oggi in color grading (S-Log3, V-Log…)? Ci serve per tarare un preset "Gamma DR+" e un pacchetto di LUT.</li>
+      <li><span class="pri p1">P1</span>Preferite combinazioni di tasti, menu touch o entrambi? Il doppio clic su EV va bene come accesso al menu?</li>
+      <li><span class="pri p2">P2</span>Quali ricette e look volete inclusi (stile Fuji, stile Kodak, bianco e nero)?</li>
+    </ol></div>
+    <div class="team" data-team="UX"><div class="team-head"><h3>UX e design</h3><button class="copy" type="button" id="copy-ux">Copia domande</button></div><ol>
+      <li><span class="pri p1">P1</span>Potete fornire una guida di stile per touchscreen 720×480 e overlay nel mirino (dimensioni del testo, contrasto, colori)?</li>
+      <li><span class="pri p1">P1</span>Come comunichiamo durante l'installazione gli effetti della factory mode (puntini verdi, circa 30 secondi di attesa)?</li>
+    </ol></div>
+    <div class="team" data-team="QA"><div class="team-head"><h3>QA e test</h3><button class="copy" type="button" id="copy-qa">Copia domande</button></div><ol>
+      <li><span class="pri p0">P0</span>Avete solo corpi con firmware 1.41, o anche 1.40 e precedenti?</li>
+      <li><span class="pri p1">P1</span>Quali schede SD certifichiamo (marca, capacità, classe UHS, exFAT/FAT32), comprese quelle da 256 GB e oltre?</li>
+      <li><span class="pri p1">P1</span>Potete fare test di batteria e temperatura su registrazioni 4K lunghe senza limite di tempo?</li>
+    </ol></div>
+    <div class="team" data-team="Sicurezza"><div class="team-head"><h3>Sicurezza</h3><button class="copy" type="button" id="copy-sec">Copia domande</button></div><ol>
+      <li><span class="pri p1">P1</span>Per telnet, FTP e HTTP via Wi-Fi qual è il minimo accettabile: password, solo access point, spenti di default?</li>
+      <li><span class="pri p2">P2</span>I backup delle partizioni di calibrazione vanno cifrati o basta il checksum?</li>
+    </ol></div>
+  </div>
+</section>
+
+<footer>
+  <p>Fonti: firmware ufficiale NX1 1.41, diagnosi eseguite sulla NX1 reale, ricostruzione di NX-KS2 2.88 (ge0rg/nx-ks-mod), nx500_nx1_modding.</p>
+  <p>Dettagli tecnici nella repo SamsungNX1-7Hack: <code>docs/05</code>, <code>docs/06</code>, <code>docs/07</code>, <code>docs/re-notes/</code>.</p>
+</footer>
+</div>
+
+<script>
+document.querySelectorAll('.team').forEach(function(team){
+  var btn = team.querySelector('button.copy');
+  btn.addEventListener('click', function(){
+    var title = team.querySelector('h3').textContent;
+    var items = Array.prototype.map.call(team.querySelectorAll('li'), function(li, i){ return (i+1) + '. ' + li.textContent.trim(); });
+    var text = '7Hack per NX1 — domande per il team ' + title + '\n\n' + items.join('\n');
+    var done = function(){ btn.textContent = 'Copiato'; setTimeout(function(){ btn.textContent = 'Copia domande'; }, 1800); };
+    var fallback = function(){
+      var r = document.createRange(); r.selectNodeContents(team.querySelector('ol'));
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = 'Testo selezionato: copia con ⌘C';
+    };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  });
+});
+</script>

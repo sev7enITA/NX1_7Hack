@@ -1,0 +1,8 @@
+7Hack 0.4.0-menu install 20140101-172359 body=3cb63a4c state=modified
+plan: payload -> /opt/usr/7hack; start-up hook 7hack-wake (2 small system files); NX-KS2 moved to /opt/usr/7hack-disabled; original Samsung bluetoothd restored (Bluetooth works again)
+payload /opt/usr/7hack 0.4.0-menu
+moved /opt/usr/nx-ks -> /opt/usr/7hack-disabled/nx-ks
+put /usr/local/bin/7hack-wake before=none after=85f05184fce68f89c7e6f402468215a69c4a8fcdb7fc99a976f7319052c9090e
+put /etc/udev/rules.d/99-7hack.rules before=none after=0309d9d705752c6eb0d57230ea48ef26182dfc20306504b0160111f31890a9a1
+put /usr/sbin/bluetoothd before=5d78f883720254fbde0f94cc25346b0f0c26be13c690ae5aacc7c0081dc5a42e after=ca93db9fb1877ae003031896d9e747a9ea82f04af93454e75292e39436fb4330
+removed /usr/sbin/bluetoothd.orig (stock restored)

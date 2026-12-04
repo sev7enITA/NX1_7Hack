@@ -1,0 +1,40 @@
+34.95 sd=1 usb=2 mem=24168 load=1.22 0.29 0.10 dfmsd=up app=up | 174(amd)R:0 | 21(kswapd0)D:congestion_wait | 300(ap-setting-app)R:0 | 369(sh)R:pipe_wait | 373(dfmstool)R:0
+71.20 sd=1 usb=0 mem=48688 load=1.39 0.45 0.16 dfmsd=up app=up
+72.44 sd=1 usb=0 mem=25740 load=1.39 0.45 0.16 dfmsd=up app=up
+73.61 sd=1 usb=0 mem=25040 load=1.39 0.45 0.16 dfmsd=up app=up
+74.71 sd=1 usb=0 mem=25164 load=1.39 0.45 0.16 dfmsd=up app=up | 369(sh)R:pipe_wait
+76.15 sd=1 usb=0 mem=24804 load=1.44 0.48 0.17 dfmsd=up app=up
+77.50 sd=1 usb=0 mem=24372 load=1.44 0.48 0.17 dfmsd=up app=up
+79.28 sd=1 usb=0 mem=23752 load=1.44 0.48 0.17 dfmsd=up app=up
+81.12 sd=1 usb=0 mem=21248 load=1.40 0.49 0.17 dfmsd=up app=up
+83.03 sd=1 usb=0 mem=19500 load=1.40 0.49 0.17 dfmsd=up app=up | 1376(busybox)R:0 | 369(sh)R:pipe_wait | 9(kworker/0:1)R:worker_thread
+84.99 sd=1 usb=0 mem=22888 load=1.40 0.49 0.17 dfmsd=up app=up
+86.38 sd=1 usb=0 mem=21232 load=1.53 0.53 0.19 dfmsd=up app=up
+87.52 sd=1 usb=0 mem=22192 load=1.53 0.53 0.19 dfmsd=up app=up
+89.22 sd=1 usb=0 mem=24492 load=1.53 0.53 0.19 dfmsd=up app=up
+91.43 sd=1 usb=0 mem=16780 load=1.65 0.57 0.20 dfmsd=up app=up | 1474(busybox)D:sleep_on_page | 21(kswapd0)D:congestion_wait | 283(mmcqd/3)R:0 | 369(sh)R:pipe_wait | 9(kworker/0:1)R:worker_thread
+93.84 sd=1 usb=0 mem=23484 load=1.65 0.57 0.20 dfmsd=up app=up
+95.10 sd=1 usb=0 mem=24752 load=1.65 0.57 0.20 dfmsd=up app=up
+96.33 sd=1 usb=0 mem=25320 load=1.84 0.63 0.22 dfmsd=up app=up
+97.63 sd=1 usb=0 mem=46788 load=1.84 0.63 0.22 dfmsd=up app=up
+98.74 sd=1 usb=0 mem=24552 load=1.84 0.63 0.22 dfmsd=up app=up | 1600(busybox)D:sleep_on_page | 21(kswapd0)D:congestion_wait | 369(sh)R:pipe_wait
+100.44 sd=1 usb=0 mem=29632 load=1.77 0.63 0.23 dfmsd=up app=up
+101.75 sd=1 usb=0 mem=24704 load=1.77 0.63 0.23 dfmsd=up app=up
+102.98 sd=1 usb=0 mem=32724 load=1.77 0.63 0.23 dfmsd=up app=up
+104.32 sd=1 usb=0 mem=15576 load=1.77 0.63 0.23 dfmsd=up app=up
+105.54 sd=1 usb=0 mem=22432 load=1.79 0.66 0.24 dfmsd=up app=up | 1725(busybox)D:sleep_on_page | 21(kswapd0)D:congestion_wait | 369(sh)R:pipe_wait | 41(mmcqd/1)R:0
+106.99 sd=1 usb=0 mem=25644 load=1.79 0.66 0.24 dfmsd=up app=up
+108.24 sd=1 usb=0 mem=36416 load=1.79 0.66 0.24 dfmsd=up app=up
+109.39 sd=1 usb=0 mem=25556 load=1.79 0.66 0.24 dfmsd=up app=up
+110.92 sd=1 usb=0 mem=14780 load=1.97 0.71 0.26 dfmsd=up app=up
+113.61 sd=1 usb=0 mem=15700 load=1.97 0.71 0.26 dfmsd=up app=up | 1840(busybox)D:sleep_on_page | 189(enlightenment)R:0 | 21(kswapd0)D:congestion_wait | 369(sh)R:pipe_wait | 41(mmcqd/1)R:0
+115.25 sd=1 usb=0 mem=25608 load=1.97 0.71 0.26 dfmsd=up app=up
+116.50 sd=1 usb=0 mem=18688 load=2.05 0.75 0.27 dfmsd=up app=up
+117.90 sd=1 usb=0 mem=28724 load=2.05 0.75 0.27 dfmsd=up app=up
+119.56 sd=1 usb=0 mem=19136 load=2.05 0.75 0.27 dfmsd=up app=up
+120.96 sd=1 usb=0 mem=18840 load=2.13 0.79 0.29 dfmsd=up app=up | 1899(tar)D:sleep_on_page | 369(sh)R:pipe_wait | 41(mmcqd/1)R:0 | 9(kworker/0:1)R:worker_thread
+123.52 sd=1 usb=0 mem=29628 load=2.13 0.79 0.29 dfmsd=up app=up
+127.38 sd=1 usb=0 mem=25852 load=2.28 0.84 0.31 dfmsd=up app=up
+129.72 sd=1 usb=0 mem=21876 load=2.28 0.84 0.31 dfmsd=up app=up
+132.18 sd=1 usb=0 mem=19612 load=2.41 0.89 0.33 dfmsd=up app=up
+134.51 sd=1 usb=0 mem=16088 load=2.41 0.89 0.33 dfmsd=up app=up | 2052(dfmstool)D:sleep_on_page | 21(kswapd0)D:congestion_wait | 369(sh)R:pipe_wait | 41(mmcqd/1)R:mmc_start_req | 9(kworker/0:1)R:0

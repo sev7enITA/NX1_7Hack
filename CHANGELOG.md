@@ -1,0 +1,44 @@
+# Changelog — Samsung NX1 · 7Hack
+
+All notable changes to Samsung NX1 · 7Hack are documented in this file.
+
+## [1.3.4] — 2026-12-04 (Live NX1 Hardware Verified)
+### Fixed (Verified Live on Physical NX1 `192.168.188.52`, fw 1.41)
+- **Live-View PPU `0xFB2E4AE0` Support (`nx7_lv.c`, `7h-vision.c`)**: live hardware telemetry revealed the DRIMe V primary Live-View framebuffer sits at `0xFB2E4AE0` (`c=0xFB335B70`, `720×404` NV12) — above our previous `0xF8000000` ceiling. Widened DDR physical upper bound to `0xFFF00000U`, switched `copy_phys()` to unsigned `syscall(SYS_mmap2, ...)` page offsets (preventing 32-bit `off_t` sign-extension on `>= 0x80000000`), and added Case 5 to `7h-vision ppu-test`.
+- **Real Wi-Fi Interface `mlan0` (`env.sh`, `telnet_now.sh`, `webremote.sh`)**: NX1 exposes Wi-Fi on `mlan0` rather than `wlan0`. Added `net_ip()` checking `mlan0`, `wlan0`, `uap0`, `usb0` with IPv4 fallback so Telnet and Web Remote accurately display the camera IP and persist `telnet_ip.txt` / `webremote_ip.txt` on SD.
+- **Default Service Auth on Web Remote (`webremote.sh`, `usb_rndis.sh`)**: auto-seeds `7hack` / `sev7en@lab` (or SD override `7hack/webremote_pass.txt`) in `httpd.conf` so Web Remote `:8080` works out-of-the-box without needing the virtual keyboard popup.
+- **Missing `busybox nice` Applet (`stack_common.sh`)**: real NX1 `busybox` lacks the `nice` applet (`nice: applet not found`), blocking `run_stack` for Super-Resolution, LUT Develop, Auto-LUT, Focus Merge, Astro, Live ND/GND/Composite, and JPEG Recompress. Replaced with `/usr/bin/nice -n 10` (fallback direct execution).
+- **Live Hardware Test Results**: `selftest.sh` **5/5 PASS** (`MONITOROUT=LCD`, `LV_TAP_0x20830000`, `AF_POS=1540`), `7h-vision hist`/`ettr` (`rc=0`), `7h-hud` Waveform & Live LUT running, Web Remote `HTTP/1.1 200 OK`, real 28 MP→56 MP Super-Res (`DCIM/1017HACK/SR560001.JPG`, `9072×5108`, `11.6 MB`), real 3D LUT bake (`DCIM/1017HACK/LUT_0001.JPG`, `6480×3648`, `6.1 MB`), and **215/215** QEMU suite tests passing.
+
+## [1.3.3] — 2026-12-04 (Engineering Telnet & Persistent SD Trace)
+### Added
+- **Default Engineering Telnet Password (`telnet_start.sh`)**: auto-seeds salted SHA-256 `sev7en@lab` when `$D/state/telnet.pw` is absent (overridable anytime via SD `7hack/telnet_pass.txt` or menu), keeping `tlogin.sh` password-authenticated.
+- **Crash-Safe `popup_entry` Guards (`telnet_pw.sh`, `webremote_pw.sh`)**: added `menu_settle`, `monitor_sure_lcd`, and `efl_begin`/`efl_end` to prevent virtual-keyboard crashes on EVF or mid-transition.
+- **Persistent SD Action Tracing (`7h-menu.c`, `save_logs.sh`)**: every menu action logs timestamp, duration (`ms`), exit code, and `stdout`/`stderr` with `fsync` to `SD/7hack/logs/trace.log` (and errors to `actions.log`); extended `save_logs.sh` to collect `7h-popup.log`, `trace.log`, `actions.log`, and `telnet_ip.txt`.
+- **Mac/Linux Live Telnet Harness (`tools/cam-test.py`)**: pure-Python stdlib `--scan`, `--diag`, `--cmd`, and fast `--push` helper (`214/214` tests).
+
+## [1.3.2] — 2026-12-04 (EFL Overlay & Capture Hardening)
+### Fixed
+- **EFL Notification Window Type & Alpha (`7h-hud.c`, `7h-popup.c`, `7h-button.c`)**: disassembly of real `vendor/bin/onscreen_key` (`0x9030`), `libelementary.so.1` (`0xf4de4`), and `libgui.so` (`0x4620..0x4694`) confirmed `ELM_WIN_NOTIFICATION = 11` (not `4`), zero `elm_win_layer_set`, and `elm_win_alpha_set(1)` + `elm_win_borderless_set(1)` for transparent Live-View overlays.
+- **Fail-Fast HUD & Menu Error Popups (`7h-hud.c`, `hud.sh`, `7h-menu.c`, `env.sh`)**: `7h-hud` exits non-zero when initial Live-View grab fails instead of staying blank; `UI.touch_in_col3` reset in `on_hit_row_down()`; `7h-popup` fallback on exec `126`/`127`.
+- **Empty-SD `awk` Bug & Shutter Fallbacks (`stack_common.sh`, `superres.sh`, `bulb.sh`, `hdr.sh`, `www/cgi-bin/7h`)**: fixed `awk 'NR==FNR...'` discarding all captured frames when `DCIM` had zero prior JPGs (`FILENAME==ARGV[1]`); added lowercase `s1`/`s2` physical shutter fallback and explicit `RAW-only (.SRW)` alert (`212/212` tests).
+
+## [1.3.1] — 2026-12-02 (Audit Hardening & Non-Destructive EXIF)
+### Fixed & Added
+- Streaming `<160 KB` non-destructive `7h-exif` preserving original `IFD0`, `IFD1` thumbnail, and Samsung MakerNote across `II`/`MM` JPEGs.
+- Real NX1 kernel sysfs `/sys/class/usb_mode/usb0` for `usb_rndis.sh`, `%5.1f Mbps` / `MB/s * 8` parsing in `bitrate.sh bench`, clean `scopes none` HUD shutdown, Bilinear+USM `RING_H=4` Super-Res to `DCIM/1017HACK`, premultiplied Evas alpha, `syscall(SYS_clock_gettime)` wake guard, Starry AF 3-point fine pass, safe `7h-lut3d hw-probe` disarm, and `209/209` QEMU tests.
+
+## [1.3.0] — 2026-12-02
+- Hardware overhaul: standardized DCF 2.0 `DCIM/1017HACK/*.JPG` outputs, `auto_lut.sh`, `film_mode` & `nopoweroff` `st` commands, and `selftest.sh`.
+
+## [1.1.1] – [1.2.0] — 2026-12-01 (JPEG Pro, Ghost HUD & `? GUIDE`)
+- 4-tier JPEG compression (`Q100 4:4:4` to `Q75 4:2:0` + `recompress`), zero-CPU Ghost Onion-Skin (`38%` Full + `30%` Pano Edge R/L/Down), interactive `? GUIDE` modal (`DEL`/`FN`/`AEL`/touch), and `GUIDA-UTENTE-IT.md` (`200/200` tests).
+
+## [1.1.0] — 2026-11-30 (Focus & Super-Resolution Pro)
+- Handheld `56 MP` (`1.4×`), `112 MP` (`2.0×`), and `28 MP Clean` Super-Res (`7h-stack superres`), Precision CDAF Lock & Eye-Zone AF, Focus-Trap Catch-AF, Dual-Color Peaking + Sharpness Gauge, Cinema S-Curve Rack A→B (`rack-ease`), Smart `bracket-ab`, `3×3` Laplacian Focus-Merge, and Cinema 4K 200M / FHD120 (`195/195` tests).
+
+## [1.0.0] – [1.0.3] — 2026-11-29 – 2026-11-30 (Cutting Edge 2026 & HD Sony UI)
+- Complete dynamic `softfp` glibc 2.13 EFL 3-column Sony Alpha UI (`7h-menu`, `7h-popup`, `7h-button`, `7h-hud`), `/dev/event0`+`1`+`2` D-Pad/3-dial/touch navigation, clean OSD default, 14 LUMIX/Fuji `.cube` LUTs with live LCD preview, Web Remote v2, `.7hr` recipes, Film Mode, and USB RNDIS.
+
+## [0.1.0] – [0.9.0] — 2026-11-28 – 2026-11-29 (Foundations & Hardware Discovery)
+- Verified `info.tg` cold-boot trigger, RAM-launched `MODE=backup` (`15/15` SHA-256 checksums), Safety Stop protecting `p10` from ext4 corruption, `MODE=start` on `p14`, `7h-keys` Method B touch gestures, Docker `crt0-dyn.S` `glibc 2.13` dynamic toolchain, and `libmmutil_movie` bitrate caps.

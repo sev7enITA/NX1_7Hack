@@ -1,0 +1,7 @@
+# 7Hack Portable Film Simulation Recipe v1 (.7hr)
+# name=LUMIX_Smoky
+# desc=Panasonic Smoky Color-S: matte charcoal blacks, muted blues & warm midtones
+# lut=lumix_smoky
+pref 0x3a4 1
+pref 0x604 0
+pref 0x608 0

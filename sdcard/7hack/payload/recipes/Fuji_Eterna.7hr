@@ -1,0 +1,7 @@
+# 7Hack Portable Film Simulation Recipe v1 (.7hr)
+# name=Fuji_Eterna
+# desc=Fujifilm Eterna Cinema: low-saturation cinema print with lifted shadow roll-off
+# lut=fuji_eterna
+pref 0x3a4 1
+pref 0x604 0
+pref 0x608 0

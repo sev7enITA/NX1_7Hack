@@ -1,0 +1,7 @@
+# 7Hack Portable Film Simulation Recipe v1 (.7hr)
+# name=LUMIX_BlockBuster
+# desc=Panasonic Dramatic BlockBuster-S: cinema teal shadows, warm amber highlights
+# lut=lumix_blockbuster
+pref 0x3a4 2
+pref 0x604 0
+pref 0x608 0

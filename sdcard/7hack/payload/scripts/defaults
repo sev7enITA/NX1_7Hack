@@ -1,0 +1,4 @@
+# Mods that are on by default at every start, unless the user switched them off in the menu
+# (the menu's off_<mod>.sh writes the name into state/mods.off). One script name per line.
+# Mods that change camera preferences (no video limit, shutter without lens) are opt-in: tick them in Mods.
+splash.sh

@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samsung NX1 · 7Hack 2026 — Reverse Engineering, Firmware &amp; Roadmap</title>
+  <meta name="description" content="Technical monograph on Samsung NX1 (fw 1.41, DRIMe V / Tizen Linux) reverse engineering: 21,759 debugged firmware files, weighted entity-relationship graph, 651 prefman keys, out-of-the-shelf migration, and Nov 2026 comparison.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/styles.css?v=1.3.4">
+  <script defer src="./assets/i18n.js?v=1.3.4"></script>
+  <script defer src="./assets/app.js?v=1.3.4"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skip_link">Skip to main content</a>
+
+  <!-- CORS / file:// Banner -->
+  <div id="corsBanner" class="cors-banner" role="alert" hidden>
+    <div class="container cors-banner-inner">
+      <div data-i18n-html="cors_banner_html">
+        <strong>Local file mode detected (<code>file://</code>):</strong> browsers block loading JSON via <code>fetch('./data/...')</code>. Start a local HTTP server from <code>website/</code>:
+        <code class="cmd-inline">cd website &amp;&amp; python3 -m http.server 8080</code> and open <code>http://localhost:8080</code> (or upload to Hostinger <code>public_html</code>).
+      </div>
+      <button type="button" class="btn btn-sm btn-ghost" id="closeCorsBanner" data-i18n="close" data-i18n-aria="close" aria-label="Close">Close</button>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <a href="#hero" class="brand" data-i18n-aria="brand_aria" aria-label="Back to top — NX1 7Hack">
+        <span class="brand-reticle" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="4.5" stroke="#22D3EE" stroke-width="1.5"/>
+            <path d="M12 2V6M12 18V22M2 12H6M18 12H22" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </span>
+        <span class="brand-text">NX1 · 7HACK</span>
+        <span class="badge badge-mono badge-cyan" id="navFwBadge">fw 1.41</span>
+      </a>
+
+      <nav class="topnav" id="topnav" data-i18n-aria="nav_aria" aria-label="Main navigation">
+        <a href="#architettura" data-i18n="nav_arch">Architecture</a>
+        <a href="#grafo" data-i18n="nav_graph">Entity Graph</a>
+        <a href="#firmware" id="navFwLink">Firmware (21,759 Files)</a>
+        <a href="#customfw" data-i18n="nav_custom">Custom FW &amp; Exploits</a>
+        <a href="#competitor" data-i18n="nav_comp">2026 Competitors</a>
+        <a href="./about.html" data-i18n="nav_about">About</a>
+        <a href="./credits.html" data-i18n="nav_credits">Credits</a>
+        <a href="#deploy" data-i18n="nav_deploy">Deploy</a>
+        <div class="mobile-legend-drawer" data-i18n-aria="legend_title_short" aria-label="Evidence Levels Legend">
+          <div class="mobile-legend-title" data-i18n="legend_title_short">Evidence Levels Legend</div>
+          <ul class="legend-list">
+            <li data-i18n-html="legend_v_short_html"><span class="ev-badge ev-V">[V]</span> <strong>Verified:</strong> hardware test or direct disassembly.</li>
+            <li data-i18n-html="legend_s_short_html"><span class="ev-badge ev-S">[S]</span> <strong>Static:</strong> ELF symbols, scripts, or partitions.</li>
+            <li data-i18n-html="legend_i_short_html"><span class="ev-badge ev-I">[I]</span> <strong>Hypothesis:</strong> candidate mechanism to validate.</li>
+            <li data-i18n-html="legend_w_short_html"><span class="ev-badge ev-W">[W]</span> <strong>Web/Upstream:</strong> AGPL-3.0 repos or external specs.</li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="legend-popover-wrap">
+          <button type="button" class="btn btn-sm btn-ghost" id="legendToggle" aria-expanded="false" aria-controls="legendPopover">
+            <span class="dot dot-emerald" aria-hidden="true"></span>
+            <span data-i18n="legend_btn">Evidence</span>
+          </button>
+          <div class="legend-popover" id="legendPopover" role="dialog" data-i18n-aria="legend_title" aria-label="Technical Evidence Levels" hidden>
+            <div class="legend-popover-title" data-i18n="legend_title">Technical Evidence Levels</div>
+            <ul class="legend-list">
+              <li data-i18n-html="legend_v_html"><span class="ev-badge ev-V">[V]</span> <strong>Verified on Camera / Disassembly:</strong> confirmed by real hardware field test or direct binary disassembly.</li>
+              <li data-i18n-html="legend_s_html"><span class="ev-badge ev-S">[S]</span> <strong>Static Analysis:</strong> deduced from ELF symbols, scripts, kernel strings, or partition layout.</li>
+              <li data-i18n-html="legend_i_html"><span class="ev-badge ev-I">[I]</span> <strong>Hypothesis / Research:</strong> candidate mechanism pending hardware or donor-body validation.</li>
+              <li data-i18n-html="legend_w_html"><span class="ev-badge ev-W">[W]</span> <strong>Web / Upstream:</strong> community documentation, AGPL-3.0 repos, or competitor specs.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lang-switch" id="langSwitch" role="group" data-i18n-aria="lang_aria" aria-label="Language selector">
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true" lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ko" aria-pressed="false" lang="ko">한국어</button>
+        </div>
+
+        <button type="button" class="btn btn-sm btn-outline" id="themeToggle" data-i18n-aria="theme_aria" aria-label="Toggle light or dark theme">
+          <span class="theme-icon" id="themeIcon" aria-hidden="true">☀</span>
+          <span id="themeLabel" data-i18n="theme_light">Light</span>
+        </button>
+
+        <button type="button" class="btn btn-sm btn-ghost mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="topnav" data-i18n="menu_btn" data-i18n-aria="menu_aria" aria-label="Open navigation menu">
+          ☰ Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- HERO & EXECUTIVE TELEMETRY -->
+    <section class="hero-section" id="hero">
+      <div class="blueprint-grid" aria-hidden="true"></div>
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span data-i18n="hero_eyebrow">SAMSUNG DRIME V · TIZEN LINUX · RE MONOGRAPH 2026</span>
+            </div>
+            <h1 data-i18n="hero_h1">Bringing the Samsung NX1 to 2026 State of the Art</h1>
+            <p class="hero-subhead" data-i18n-html="hero_subhead_html">
+              From stock firmware <code>1.41 (NX1GLU0APD1)</code> and legacy <strong>NX-KS2</strong> mods to <strong>7Hack 2026</strong>: complete catalog of <strong>21,759 debugged files</strong>, weighted hardware dependency graph, safe <em>Zero-Rootfs-Write</em> execution on <code>p14</code>, newly discovered RTOS/SRAM exploits, and a November 2026 mirrorless comparison.
+            </p>
+
+            <div class="hero-cta-row">
+              <a href="#firmware" class="btn btn-primary" data-i18n="cta_files">Explore 21,759 Files</a>
+              <a href="#grafo" class="btn btn-secondary" data-i18n="cta_graph">Open Relation Graph</a>
+              <a href="#customfw" class="btn btn-outline" data-i18n="cta_ootb">Out-of-the-Shelf Guide</a>
+              <a href="https://github.com/sev7enITA/NX1_7Hack" target="_blank" rel="noopener" class="btn btn-outline" data-i18n="cta_github">GitHub Repo ↗</a>
+            </div>
+
+            <div class="hero-telemetry-meta" id="heroMetaBar">
+              <div class="meta-chip">
+                <span class="meta-label" data-i18n="meta_rev_lbl">Analyzed Revision</span>
+                <code id="metaRevision">v1.3.4 (Live NX1 Hardware Verified)</code>
+              </div>
+              <div class="meta-chip">
+                <span class="meta-label" data-i18n="meta_sha_lbl">Firmware 1.41 SHA-256</span>
+                <code id="metaSha256" title="a88454a2e69556c2d65c89bebeb7a90eb3366671d3b2edd1abd2cd34e83e1929">a88454a2e695…83e1929</code>
+              </div>
+              <div class="meta-chip">
+                <span class="meta-label" data-i18n="meta_safety_lbl">Backup &amp; Test Verification</span>
+                <code id="metaSafety">Live NX1 PASS · 15/15 SHA-256 · 215/215 QEMU</code>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <figure class="reticle-frame">
+              <span class="corner corner-tl" aria-hidden="true"></span>
+              <span class="corner corner-tr" aria-hidden="true"></span>
+              <span class="corner corner-bl" aria-hidden="true"></span>
+              <span class="corner corner-br" aria-hidden="true"></span>
+
+              <div class="reticle-hud-top">
+                <span class="hud-tag"><span class="ev-badge ev-V">[V]</span> <span data-i18n="hud_top_tag">DRIMe V · A9 + 4×A7 + M4</span></span>
+                <span class="hud-tag mono">720×480 OSD / 4K HEVC</span>
+              </div>
+
+              <img src="./assets/hero-nx1.png" alt="Technical studio plate of Samsung NX1 flagship mirrorless body with DRIMe V telemetry reticle" data-i18n-alt="hero_img_alt" class="hero-img" width="1200" height="800" loading="eager">
+
+              <div class="reticle-hud-bottom">
+                <span data-i18n-html="hud_bot_slots_html">SLOTS: <code>p10 RO</code> · <code>p14 RW (7Hack)</code></span>
+                <span data-i18n-html="hud_bot_wdt_html">WDT: <code>drime5_wdt + MICOM</code></span>
+              </div>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Live KPI Strip -->
+        <div class="kpi-strip" id="kpiStrip">
+          <div class="kpi-card">
+            <div class="kpi-val mono" data-kpi="total_files">21,759</div>
+            <div class="kpi-lbl" data-i18n="kpi_1_lbl">Debugged Firmware Files</div>
+            <div class="kpi-sub" data-i18n-html="kpi_1_sub_html"><code>p10</code> 20,375 · <code>p11</code> 1,374 · <code>SLP</code> 10</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val mono" data-kpi="slp_partitions">10</div>
+            <div class="kpi-lbl" data-i18n="kpi_2_lbl">SLP Container Partitions</div>
+            <div class="kpi-sub" data-i18n-html="kpi_2_sub_html"><code>NX1.bin</code> mapped byte-for-byte</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val mono" data-kpi="prefman_keys">651</div>
+            <div class="kpi-lbl" data-i18n-html="kpi_3_lbl_html">Decoded <code>prefman</code> Keys</div>
+            <div class="kpi-sub" data-i18n="kpi_3_sub">Offset, size, and real body value</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val mono" id="kpiGraphSummary">52 / 95</div>
+            <div class="kpi-lbl" data-i18n="kpi_4_lbl">Weighted Entities &amp; Relations</div>
+            <div class="kpi-sub" data-i18n="kpi_4_sub">7 domains · weights 1–10</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val mono" data-kpi="exploits_found">14</div>
+            <div class="kpi-lbl" data-i18n="kpi_5_lbl">New HW / RTOS Exploits</div>
+            <div class="kpi-sub" data-i18n="kpi_5_sub">SRAM, IPU2, RVF, RNDIS</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val mono" data-kpi="roadmap_features">25</div>
+            <div class="kpi-lbl" data-i18n="kpi_6_lbl">2026 Roadmap Features</div>
+            <div class="kpi-sub" data-i18n-html="kpi_6_sub_html">W0–5 · <code>31</code> <code>st</code> cmds · <code>143</code> ops</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: HARDWARE ARCHITECTURE, BOOT & ROOT CAUSE -->
+    <section class="section" id="architettura">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker" data-i18n="sec1_kicker">01 · ARCHITECTURE &amp; ROOT CAUSE</div>
+          <h2 data-i18n-html="sec1_h2_html">DRIMe V SoC, SLP Container Map &amp; <code>p10</code> Diagnosis</h2>
+          <p class="section-desc" data-i18n-html="sec1_desc_html">
+            The Samsung NX1 heterogeneous architecture combines three independent compute subsystems and a factory hibernation snapshot boot model (<code>p9</code>) that explains every historical anomaly of previous mods.
+          </p>
+        </header>
+
+        <!-- 3-Column DRIMe V SoC Cards -->
+        <div class="soc-grid">
+          <article class="panel soc-card">
+            <div class="card-head">
+              <span class="ev-badge ev-V" data-i18n="soc_v_badge">[V] Verified</span>
+              <span class="mono tag-muted">Linux 3.5.0 · Tizen 2.2</span>
+            </div>
+            <h3 data-i18n="soc1_h3">1× ARM Cortex-A9 (600 MHz)</h3>
+            <p class="card-lead" data-i18n-html="soc1_lead_html">Linux application OS with <strong>508 MB RAM</strong> total, NEON SIMD, Mali-400 MP GPU, and <code>zram0</code> memory compression built into the kernel.</p>
+            <ul class="tech-list">
+              <li data-i18n-html="soc1_li1_html">Runs <code>di-camera-app</code> (720×480 EFL UI), <code>prefman</code>, <code>deviced</code>, and USB 3.0 / network stacks.</li>
+              <li data-i18n-html="soc1_li2_html">Only one A9 core exposed to Linux (no Linux SMP): heavy I/O saturates free RAM (~10 MB) unless mitigated with <code>ionice</code> and <code>zram0</code>.</li>
+              <li data-i18n-html="soc1_li3_html">Supports <code>slp_multi</code> USB composite gadget (RNDIS Ethernet, ACM, SDB, MTP) and xHCI host.</li>
+            </ul>
+          </article>
+
+          <article class="panel soc-card">
+            <div class="card-head">
+              <span class="ev-badge ev-V" data-i18n="soc_v_badge">[V] Verified</span>
+              <span class="mono tag-muted">T-Kernel RTOS · rom.bin</span>
+            </div>
+            <h3 data-i18n="soc2_h3">4× ARM Cortex-A7 (RTOS)</h3>
+            <p class="card-lead" data-i18n-html="soc2_lead_html">Real-time cluster running <code>rom.bin</code> (11.75 MB on <code>mmcblk0p7</code>) for ISP pipeline, AF, 15 fps burst, and HEVC/H.265 codecs.</p>
+            <ul class="tech-list">
+              <li data-i18n-html="soc2_li1_html">Communicates with Linux via hardware IPC and <code>libcapture-fw-prod.so</code> (<strong>143 operations</strong> exposed).</li>
+              <li data-i18n-html="soc2_li2_html">Hosts the <strong>hardware 3D-LUT engine</strong> in SRAM (<code>CBackend_3dlut_View</code> / <code>Still</code>) at 0% Cortex-A9 CPU load.</li>
+              <li data-i18n-html="soc2_li3_html">Contains native primitives for <code>CAP_TYPE_PRE_CAPTURE</code> and <code>LVIEW_MULTI_EXPOSURE</code>.</li>
+            </ul>
+          </article>
+
+          <article class="panel soc-card">
+            <div class="card-head">
+              <span class="ev-badge ev-V" data-i18n="soc_v_badge">[V] Verified</span>
+              <span class="mono tag-muted">boot1 / devicem4.bin</span>
+            </div>
+            <h3 data-i18n="soc3_h3">ARM Cortex-M4 + MICOM</h3>
+            <p class="card-lead" data-i18n-html="soc3_lead_html">Low-level real-time coprocessor (128 KB on <code>mmcblk0boot1</code>) paired with the <strong>MICOM</strong> power controller and SoC watchdog.</p>
+            <ul class="tech-list">
+              <li data-i18n-html="soc3_li1_html">Handles fast boot from <code>boot0</code>, NX lens mount communication, shutter actuation, and power sequencing.</li>
+              <li data-i18n-html="soc3_li2_html">Monitors the 2S Li-Ion battery (<code>st bat get_soc</code> / <code>get_voltage</code>) and hardware watchdog timer.</li>
+              <li data-i18n-html="soc3_li3_html">A SoC (<code>drime5_wdt</code>) or MICOM watchdog timeout forces instant shutdown at ~40s under blocking I/O.</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- SLP Container Map NX1.bin -->
+        <div class="panel slp-panel">
+          <div class="panel-header-row">
+            <div>
+              <h3 data-i18n-html="slp_title_html">SLP Container Map <code>NX1.bin</code> (10 Partitions)</h3>
+              <p class="muted-sm" data-i18n="slp_sub">Exact proportional byte layout inside official firmware 1.41 and 7Hack safety policy.</p>
+            </div>
+            <div class="mono pill-stat"><span data-i18n="slp_total_lbl">Total Container:</span> <strong id="slpTotalBytes">390.88 MB</strong></div>
+          </div>
+
+          <div class="slp-bar" id="slpVisualBar" role="img" aria-label="Proportional bar chart of the 10 SLP partitions"></div>
+          <div class="slp-bar-legend" id="slpBarLegend"></div>
+
+          <div class="table-scroll">
+            <table class="data-table" id="slpTable">
+              <thead>
+                <tr>
+                  <th data-i18n="slp_th_chunk">SLP Chunk</th>
+                  <th data-i18n="slp_th_part">Partition / Image</th>
+                  <th data-i18n="slp_th_emmc">eMMC Target</th>
+                  <th class="num" data-i18n="slp_th_off">Hex Offset</th>
+                  <th class="num" data-i18n="slp_th_size">Size</th>
+                  <th data-i18n="slp_th_crc">CRC-32 (noxor)</th>
+                  <th data-i18n="slp_th_role">Role &amp; 7Hack Policy</th>
+                </tr>
+              </thead>
+              <tbody id="slpTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Root Cause p10 & 4 Audit Findings -->
+        <div class="diagnostic-grid">
+          <div class="panel diag-panel">
+            <div class="card-head">
+              <span class="ev-badge ev-V" data-i18n="diag_badge">[V] Confirmed Root Cause</span>
+              <span class="mono tag-muted">p9 SWSUSP1 + p10 ext4</span>
+            </div>
+            <h3 data-i18n-html="diag_h3_html">Why <code>p10</code> Corrupts &amp; Boot0 Recovery</h3>
+            <div class="diag-blocks">
+              <div class="diag-item">
+                <h4 data-i18n-html="diag1_h4_html">1. Snapshot <code>p9</code> Trap (<code>SWSUSP1</code> 2016-04-04)</h4>
+                <p data-i18n-html="diag1_p_html">On every cold boot, <code>boot0</code> restores <code>snapshot.img</code> (<code>p9</code>) into RAM: the <code>ext4_sb_info</code> structure for <code>p10</code> (<code>/</code>) stays frozen at the factory snapshot timestamp. Remounting <code>p10</code> RW and writing from a resumed session uses stale block counters, causing <code>ext4_mb_generate_buddy</code> / <code>deleted inode #13430</code> errors. Comparing <code>df /</code> with <code>dumpe2fs -h /dev/mmcblk0p10</code> instantly detects any modification.</p>
+              </div>
+              <div class="diag-item">
+                <h4 data-i18n-html="diag2_h4_html">2. ~39s USB Kill &amp; ~40s Watchdog Shutdown (D2)</h4>
+                <p data-i18n-html="diag2_p_html">When a USB cable is attached (<code>usb_online=2</code>), <code>deviced</code> force-unmounts the SD card and sends <code>SIGTERM/SIGKILL</code> via <code>fuser</code>. Separately, the SoC watchdog (<code>/sys/devices/platform/drime5_wdt/timer</code>) / MICOM (<code>st micom watchdog</code>) shuts the body down when <code>MemFree</code> drops below ~10 MB and <code>kswapd0</code> stalls in <code>D</code> state. Fix: run from RAM/<code>p14</code>, <code>ionice -c3</code>, and <code>zram0</code>.</p>
+              </div>
+              <div class="diag-item">
+                <h4 data-i18n-html="diag3_h4_html">3. Safety Net: <code>boot0</code> UART &amp; Recovery GPIO</h4>
+                <p data-i18n-html="diag3_p_html">Disassembly of <code>01_ECEC865</code> (<code>bootloader.bin</code>) reveals an interactive shell on PL011 UART <code>0x10038000</code> (<code>boot 0|1|2</code>, <code>test flash erase snapshot</code>) and a hardware Recovery branch on GPIO <code>116 / 179 / 50 / 5</code> (<code>GPIO_SHUTTER_KEY2 = 116</code> primary candidate) to boot <code>rImage</code> (<code>p13</code>) and reflash <code>NX1.bin 1.41</code>.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel audit-panel">
+            <div class="card-head">
+              <span class="ev-badge ev-V" data-i18n="audit_badge">[V] Audit v0.5 → v1.3.4</span>
+              <span class="mono tag-muted" data-i18n="audit_meta">4 Critical Findings</span>
+            </div>
+            <h3 data-i18n="audit_h3">4 Critical Audit Findings &amp; v1.3.1–v1.3.4 Fixes</h3>
+            <div class="audit-cards">
+              <div class="audit-card audit-danger">
+                <div class="audit-title" data-i18n-html="audit1_title_html">
+                  <span class="mono">BUG #1</span>
+                  <strong><code>keyscan.c</code> NXKEY_EV1 @ <code>0x9ed0</code></strong>
+                </div>
+                <p data-i18n-html="audit1_p_html">Disassembly of <code>vendor/bin/keyscan</code> proved <code>NXKEY_EV1</code> (keycode 150, NX1 <code>+/-</code> button) is missing at line 394. <strong>Fixed in v0.8–v1.3.1</strong> with static <code>7h-keys</code>, 40px swipe + native <code>7h-menu</code> D-Pad/3-dial/touch evdev + interactive <code>? GUIDE</code> modal, and path-filtered <code>[NX-KS]</code> coexistence.</p>
+              </div>
+
+              <div class="audit-card audit-warn">
+                <div class="audit-title" data-i18n-html="audit2_title_html">
+                  <span class="mono">BUG #2</span>
+                  <strong>Duplicate <code>auto/*.sh</code> &amp; Sync Bugs</strong>
+                </div>
+                <p data-i18n-html="audit2_p_html">Audit caught double <code>auto/*.sh</code> runs and Clean-view/<code>mods.off</code> desync. <strong>Fixed in v0.6–v1.3.1</strong>: serialized via <code>auto/order</code>, clean OSD default (<code>.v103_clean_osd</code> migration), DPMS + <code>powersave off</code>, and non-destructive EXIF/RNDIS hardening.</p>
+              </div>
+
+              <div class="audit-card audit-danger">
+                <div class="audit-title" data-i18n-html="audit3_title_html">
+                  <span class="mono">RISK #3</span>
+                  <strong><code>L1b-tmpfs</code> Policy on Modified <code>p10</code></strong>
+                </div>
+                <p data-i18n-html="audit3_p_html">Writing to a <code>p10</code> already altered by NX-KS2 worsens ext4 divergence. Safety Stop active on <code>p10</code>: run exclusively on <code>/opt/usr/7hack</code> (<code>p14</code>, native RW) until a clean 1.41→1.41 reflash.</p>
+              </div>
+
+              <div class="audit-card audit-info">
+                <div class="audit-title" data-i18n-html="audit4_title_html">
+                  <span class="mono">REALITY #4</span>
+                  <strong><code>APPPREF_E_SHUTTER = EFCS</code> on NX1</strong>
+                </div>
+                <p data-i18n-html="audit4_p_html">Verified in <code>rom.bin</code> and <code>st-app-help</code>: on the NX1, <code>E_SHUTTER</code> enables Electronic First Curtain Shutter (<code>eSHUTTER_OP_MODE_EFS</code>), not a fully silent electronic shutter like NX500.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Field Trials Log -->
+        <div class="panel trials-panel">
+          <div class="panel-header-row">
+            <div>
+              <h3 data-i18n-html="trials_h3_html">Field Trials &amp; Milestone Log (<code>v0.1.0 → v1.3.4</code>)</h3>
+              <p class="muted-sm" data-i18n="trials_sub">Live NX1 hardware trials (0.1.0–0.6.0 &amp; 1.3.4), QEMU-verified builds (0.7.0–1.3.4, 215/215 tests), and 15/15 SHA-256 backup.</p>
+            </div>
+          </div>
+          <div class="trials-timeline" id="fieldTrialsTimeline"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE WEIGHTED ENTITY-RELATIONSHIP GRAPH -->
+    <section class="section section-alt" id="grafo">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker" data-i18n="sec2_kicker">02 · WEIGHTED DEPENDENCY GRAPH</div>
+          <h2 data-i18n="sec2_h2">Interactive Entity-Relationship Graph (59 Nodes · 109 Edges)</h2>
+          <p class="section-desc" data-i18n-html="sec2_desc_html">
+            Every node represents a silicon block, partition, daemon, library, or discovered exploit; every directed edge carries a <strong>weight from 1 to 10</strong> (line thickness + numeric pill) and verifiable evidence tag. Drag nodes, zoom with scroll wheel, or click relations in the Inspector.
+          </p>
+        </header>
+
+        <!-- Controls Toolbar -->
+        <div class="panel graph-toolbar">
+          <div class="toolbar-row">
+            <div class="filter-group">
+              <span class="filter-label" data-i18n="graph_dom_lbl">Domain:</span>
+              <div class="pill-group" id="graphDomainPills" role="group" aria-label="Filter by domain"></div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label" data-i18n="graph_etype_lbl">Edge Type:</span>
+              <div class="pill-group" id="graphTypePills" role="group" aria-label="Filter by relation type"></div>
+            </div>
+          </div>
+
+          <div class="toolbar-row toolbar-controls-bottom">
+            <div class="control-inline search-wrap">
+              <label for="graphSearch" class="sr-only" data-i18n="graph_search_ph">Search entity in graph</label>
+              <input type="search" id="graphSearch" class="input" data-i18n-placeholder="graph_search_ph" placeholder="Search entity (e.g. boot0, p10, rom.bin, 3D-LUT)…">
+            </div>
+
+            <div class="control-inline slider-wrap">
+              <label for="graphMinWeight" class="filter-label" id="graphMinWeightLabel">Min weight: <strong id="graphMinWeightVal" class="mono">1</strong>/10</label>
+              <input type="range" id="graphMinWeight" min="1" max="10" value="1" step="1">
+            </div>
+
+            <div class="control-inline btn-group">
+              <button type="button" class="btn btn-sm btn-secondary active" id="layoutDomainBtn" data-i18n="graph_layout_dom">Group by Domain</button>
+              <button type="button" class="btn btn-sm btn-outline" id="layoutForceBtn" data-i18n="graph_layout_force">Force Layout</button>
+            </div>
+
+            <div class="control-inline btn-group">
+              <button type="button" class="btn btn-sm btn-ghost" id="graphZoomOut" aria-label="Zoom out">−</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="graphZoomIn" aria-label="Zoom in">+</button>
+              <button type="button" class="btn btn-sm btn-outline" id="graphResetBtn" data-i18n="graph_reset">Reset View</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graph Stage + Inspector Split -->
+        <div class="graph-workspace">
+          <div class="panel graph-stage" id="graphStage">
+            <canvas id="graphCanvas" aria-label="Interactive entity and dependency graph of Samsung NX1"></canvas>
+
+            <div class="graph-hud-top">
+              <span class="hud-chip mono" id="graphStatsHud">52 nodes · 95 edges</span>
+              <span class="hud-chip mono" id="graphZoomHud">100%</span>
+            </div>
+
+            <div class="graph-legend-bar" aria-label="Edge color legend">
+              <span class="leg-item"><i style="background:#22D3EE"></i>boot</span>
+              <span class="leg-item"><i style="background:#38BDF8"></i>ipc</span>
+              <span class="leg-item"><i style="background:#94A3B8"></i>storage</span>
+              <span class="leg-item"><i style="background:#10B981"></i>hardware</span>
+              <span class="leg-item"><i style="background:#A78BFA"></i>exploit</span>
+              <span class="leg-item"><i style="background:#F43F5E"></i>risk</span>
+              <span class="leg-item"><i style="background:#F59E0B"></i>mod</span>
+            </div>
+
+            <div id="graphTooltip" class="graph-tooltip" role="tooltip" hidden></div>
+          </div>
+
+          <aside class="panel graph-inspector" id="graphInspector" data-i18n-aria="graph_inspector_title" aria-label="Selected entity inspector">
+            <div class="inspector-header">
+              <span class="mono tag-muted" data-i18n="graph_inspector_title">ENTITY INSPECTOR</span>
+              <button type="button" class="btn btn-xs btn-ghost" id="clearSelectionBtn" data-i18n="graph_clear_sel" hidden>Clear</button>
+            </div>
+            <div id="inspectorBody" class="inspector-body"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: COMPLETE FIRMWARE EXPLORER, PREFMAN & ST COMMANDS -->
+    <section class="section" id="firmware">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker" data-i18n="sec3_kicker">03 · COMPLETE FIRMWARE INVENTORY</div>
+          <h2 data-i18n-html="sec3_h2_html">Firmware Explorer (21,759 Files), <code>prefman</code> &amp; <code>st</code> Commands</h2>
+          <p class="section-desc" data-i18n-html="sec3_desc_html">
+            Inspect every single entry extracted from <code>NX1.bin</code> (<code>SLP</code>, <code>p10 rootfs</code>, <code>p11 /opt</code>), all <strong>651 decoded preferences</strong>, and the complete system command &amp; RTOS capture operations tree.
+          </p>
+        </header>
+
+        <!-- Sub-tabs -->
+        <div class="tabs-bar" role="tablist" aria-label="Firmware explorer sections">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tabFiles" id="tabBtnFiles" data-i18n-html="tab_files_html">
+            All Firmware Files <span class="tab-count mono">21,759</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tabPrefman" id="tabBtnPrefman" data-i18n-html="tab_pref_html">
+            651 <code>prefman</code> Keys <span class="tab-count mono">651</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tabStCmds" id="tabBtnStCmds" data-i18n-html="tab_st_html">
+            <code>st</code> Commands &amp; Capture Ops <span class="tab-count mono">31 + 143</span>
+          </button>
+        </div>
+
+        <!-- TAB A: 21,759 Files -->
+        <div id="tabFiles" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtnFiles">
+          <div class="panel explorer-controls">
+            <div class="controls-grid">
+              <div class="control-col control-search">
+                <label for="fileSearchInput" class="control-lbl" data-i18n="file_search_lbl">Search path or role</label>
+                <input type="search" id="fileSearchInput" class="input" data-i18n-placeholder="file_search_ph" placeholder="e.g. keyscan, rom.bin, bluetoothd, libcapture, /usr/lib/...">
+              </div>
+              <div class="control-col">
+                <label for="filePartSelect" class="control-lbl" data-i18n="file_part_lbl">Partition</label>
+                <select id="filePartSelect" class="select">
+                  <option value="all" data-i18n="file_part_all">All (21,759)</option>
+                  <option value="0" data-i18n="file_part_0">SLP (10)</option>
+                  <option value="1" data-i18n="file_part_1">p10 rootfs (20,375)</option>
+                  <option value="2" data-i18n="file_part_2">p11 /opt (1,374)</option>
+                </select>
+              </div>
+              <div class="control-col">
+                <label for="fileCatSelect" class="control-lbl" data-i18n="file_cat_lbl">Category</label>
+                <select id="fileCatSelect" class="select">
+                  <option value="all" data-i18n="file_cat_all">All categories</option>
+                </select>
+              </div>
+              <div class="control-col">
+                <label for="fileTypeSelect" class="control-lbl" data-i18n="file_type_lbl">File Type</label>
+                <select id="fileTypeSelect" class="select">
+                  <option value="all" data-i18n="file_type_all">All types</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="controls-footer">
+              <div class="toggle-group">
+                <label class="checkbox-pill">
+                  <input type="checkbox" id="fileKeyOnly">
+                  <span data-i18n-html="file_key_only_html">Key RE files only (<strong class="mono">142</strong>)</span>
+                </label>
+                <span class="results-summary mono" id="fileResultsSummary" data-i18n="file_loading">Loading catalog…</span>
+              </div>
+              <div class="action-group">
+                <button type="button" class="btn btn-sm btn-ghost" id="fileResetFilters" data-i18n="reset_filters">Reset filters</button>
+                <button type="button" class="btn btn-sm btn-outline" id="exportJsonBtn" data-i18n="export_json">Export filtered JSON</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="exportCsvBtn" data-i18n="export_csv">Export filtered CSV</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel table-panel">
+            <div class="table-scroll">
+              <table class="data-table sortable-table" id="filesTable">
+                <thead>
+                  <tr>
+                    <th data-sort="path" class="sortable" tabindex="0" aria-sort="none"><span data-i18n="th_path">Path</span> <span class="sort-ind">⇅</span></th>
+                    <th data-sort="size" class="sortable num" tabindex="0" aria-sort="none"><span data-i18n="th_size">Size</span> <span class="sort-ind">⇅</span></th>
+                    <th data-sort="type" class="sortable" tabindex="0" aria-sort="none"><span data-i18n="th_type">Type</span> <span class="sort-ind">⇅</span></th>
+                    <th data-sort="part" class="sortable" tabindex="0" aria-sort="none"><span data-i18n="th_part">Partition</span> <span class="sort-ind">⇅</span></th>
+                    <th data-sort="cat" class="sortable" tabindex="0" aria-sort="none"><span data-i18n="th_cat">Category</span> <span class="sort-ind">⇅</span></th>
+                    <th data-sort="desc" class="sortable" tabindex="0" aria-sort="none"><span data-i18n="th_func">Functionality</span> <span class="sort-ind">⇅</span></th>
+                  </tr>
+                </thead>
+                <tbody id="filesTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar" id="filesPagination">
+              <div class="page-info mono" id="filePageInfo">Page 1 of 1</div>
+              <div class="page-controls">
+                <button type="button" class="btn btn-xs btn-outline" id="filePrevPage" data-i18n="prev_page">← Prev</button>
+                <label class="page-jump-wrap">
+                  <span data-i18n="go_to_page">Go to page</span>
+                  <input type="number" id="filePageJump" class="input input-xs mono" min="1" value="1">
+                </label>
+                <button type="button" class="btn btn-xs btn-outline" id="fileNextPage" data-i18n="next_page">Next →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB B: 651 prefman keys -->
+        <div id="tabPrefman" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnPrefman" hidden>
+          <div class="panel explorer-controls">
+            <div class="controls-grid controls-grid-3">
+              <div class="control-col control-search">
+                <label for="prefSearchInput" class="control-lbl" data-i18n-html="pref_search_lbl_html">Search hex offset, <code>APPPREF_*</code> key, or note</label>
+                <input type="search" id="prefSearchInput" class="input" data-i18n-placeholder="pref_search_ph" placeholder="e.g. 0x00003079, GAMMA, SHUTTER, Q_VIEW…">
+              </div>
+              <div class="control-col">
+                <label for="prefCatSelect" class="control-lbl" data-i18n="pref_cat_lbl">Preference Category</label>
+                <select id="prefCatSelect" class="select">
+                  <option value="all" data-i18n="pref_cat_all">All categories (651)</option>
+                </select>
+              </div>
+              <div class="control-col control-align-end">
+                <label class="checkbox-pill">
+                  <input type="checkbox" id="prefHighlightOnly">
+                  <span data-i18n-html="pref_hi_only_html">Critical 7Hack keys only (<strong class="mono">16</strong>)</span>
+                </label>
+              </div>
+            </div>
+            <div class="controls-footer">
+              <span class="results-summary mono" id="prefResultsSummary" data-i18n="pref_loading">Loading prefman keys…</span>
+              <button type="button" class="btn btn-sm btn-ghost" id="prefResetFilters" data-i18n="reset_filters">Reset filters</button>
+            </div>
+          </div>
+
+          <div class="panel table-panel">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="pref_th_off">Offset</th>
+                    <th class="num" data-i18n="pref_th_bytes">Bytes</th>
+                    <th data-i18n-html="pref_th_key_html">Key <code>APPPREF_*</code></th>
+                    <th data-i18n="pref_th_val">Real Value</th>
+                    <th data-i18n="pref_th_cat">Category</th>
+                    <th data-i18n="pref_th_note">Role &amp; 7Hack Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="prefTableBody"></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar">
+              <div class="page-info mono" id="prefPageInfo">Page 1 of 1</div>
+              <div class="page-controls">
+                <button type="button" class="btn btn-xs btn-outline" id="prefPrevPage" data-i18n="prev_page">← Prev</button>
+                <button type="button" class="btn btn-xs btn-outline" id="prefNextPage" data-i18n="next_page">Next →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB C: st commands & Capture Framework ops -->
+        <div id="tabStCmds" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnStCmds" hidden>
+          <div class="st-groups-grid" id="stGroupsGrid"></div>
+
+          <div class="panel capture-ops-panel">
+            <div class="panel-header-row">
+              <div>
+                <h3 data-i18n-html="cap_h3_html">143 RTOS Operations <code>libcapture-fw-prod.so</code></h3>
+                <p class="muted-sm" data-i18n="cap_sub">Direct Linux → T-Kernel Cortex-A7 IPC interface for capture, AF, live histogram, and motion detection.</p>
+              </div>
+              <div class="capture-ops-controls">
+                <input type="search" id="capOpsSearch" class="input input-sm" data-i18n-placeholder="cap_ph" placeholder="Filter operation (e.g. HISTOGRAM, LENS, ROISUBTRACT)…">
+              </div>
+            </div>
+            <div class="pill-group cap-prefix-pills" id="capPrefixPills"></div>
+            <div class="cap-ops-grid" id="capOpsGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: 7HACK CUSTOM FW, OOTB MIGRATION, EXPLOITS & ROADMAP -->
+    <section class="section section-alt" id="customfw">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker" data-i18n="sec4_kicker">04 · 7HACK CUSTOM FIRMWARE</div>
+          <h2 data-i18n="sec4_h2">Out-of-the-Shelf Migration, 14 Exploits &amp; Wave 0–5 Roadmap</h2>
+          <p class="section-desc" data-i18n-html="sec4_desc_html">
+            Safe installation paths tailored to your camera body's starting state, leveraging the <em>Zero-Rootfs-Write</em> shim on <code>p14</code> and newly discovered firmware 1.41 hardware exploits.
+          </p>
+        </header>
+
+        <!-- Migration Switcher -->
+        <div class="panel migration-panel">
+          <div class="panel-header-row">
+            <div>
+              <h3 data-i18n="mig_h3">Out-of-the-Shelf Migration Switcher (S0 / S1 / S2 / Test Body)</h3>
+              <p class="muted-sm" data-i18n-html="mig_sub_html">Select your Samsung NX1's current state to see auto-detection, immediate <code>p14</code> workflow, persistent target, and safe rollback.</p>
+            </div>
+          </div>
+          <div class="migration-tabs" id="migrationTabs" role="tablist" aria-label="Camera starting state"></div>
+          <div class="migration-detail" id="migrationDetail" role="tabpanel"></div>
+        </div>
+
+        <!-- 14 Exploits -->
+        <div class="subblock-header">
+          <div>
+            <h3 data-i18n="exp_h3">14 Exclusive Hardware &amp; RTOS Exploits Discovered</h3>
+            <p class="muted-sm" data-i18n="exp_sub">Hardware/RTOS capabilities verified in stock NX1 firmware (SRAM 3D-LUT, Display IPU2, RVF MJPEG, USB RNDIS, boot0/WDT).</p>
+          </div>
+          <div class="pill-group" id="exploitFilterPills" role="group" aria-label="Filter exploits by scope"></div>
+        </div>
+        <div class="exploits-grid" id="exploitsGrid"></div>
+
+        <!-- 25 Roadmap Features -->
+        <div class="subblock-header roadmap-header">
+          <div>
+            <h3 data-i18n="rm_h3">25-Feature Roadmap (Wave 0–5)</h3>
+            <p class="muted-sm" data-i18n="rm_sub">Value (1–5) vs Original and Revised Feasibility after new firmware 1.41 hardware exploits.</p>
+          </div>
+          <div class="roadmap-controls">
+            <div class="pill-group" id="waveFilterPills" role="group" aria-label="Filter roadmap by Wave"></div>
+            <input type="search" id="roadmapSearch" class="input input-sm" data-i18n-placeholder="rm_ph" placeholder="Search feature or inspiration…">
+          </div>
+        </div>
+        <div class="panel table-panel">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th data-i18n="rm_th_feat">7Hack Feature</th>
+                  <th>Wave</th>
+                  <th class="num" data-i18n="rm_th_val">Value</th>
+                  <th data-i18n="rm_th_feas">Feasibility (Orig. → Rev.)</th>
+                  <th data-i18n="rm_th_status">Current Status</th>
+                  <th data-i18n="rm_th_basis">Technical Basis &amp; Inspiration</th>
+                </tr>
+              </thead>
+              <tbody id="roadmapTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Live Hardware Verification, EFL/PPU Fixes & Binary Suite (v1.3.1–v1.3.4 Changelog) -->
+        <div class="panel suite-panel">
+          <div class="panel-header-row">
+            <div>
+              <h3 data-i18n-html="suite_h3_html">Live-Verified Binary Suite &amp; Hardware Fixes (<code>v1.3.4</code>)</h3>
+              <p class="muted-sm" data-i18n="suite_sub">13 stripped ARMv7 binaries (verified live on physical NX1 1.41 + 215/215 QEMU sysroot tests) shipped inside NX1-7Hack-1.3.4-sdcard.zip (4.0M).</p>
+            </div>
+            <span class="ev-badge ev-V" data-i18n="suite_badge">Live NX1 + 215/215 Verified</span>
+          </div>
+          <div class="suite-binary-grid">
+            <div class="suite-bin-card">
+              <div class="suite-bin-head"><code>7h-vision</code><span class="suite-bin-tag">Static</span></div>
+              <p class="muted-sm" data-i18n-html="suite_b1_desc_html">DP PPU <code>0x20830000</code> tap (<code>O_RDONLY</code>): Precision CDAF Lock, Eye-Zone AF, Starry AF (3-pt fine + AFMODE save), Focus-Trap, Dual Peaking, Advisory ETTR &amp; 7 scopes.</p>
+            </div>
+            <div class="suite-bin-card">
+              <div class="suite-bin-head"><code>7h-hud</code><span class="suite-bin-tag tag-dyn">Dyn EFL</span></div>
+              <p class="muted-sm" data-i18n-html="suite_b2_desc_html">Premultiplied Evas Ghost Onion-Skin (<code>38%</code>) &amp; <code>30%</code> Pano Edge, EVF switch guard, live LUMIX/Fuji LUT preview (<code>--no-pill</code>), Dual Peaking &amp; 2.39:1/9:16 guides.</p>
+            </div>
+            <div class="suite-bin-card">
+              <div class="suite-bin-head"><code>7h-stack</code><span class="suite-bin-tag tag-dyn">Dyn libjpeg</span></div>
+              <p class="muted-sm" data-i18n-html="suite_b3_desc_html">4-tier JPEG (<code>Q100 4:4:4</code> to <code>Q75 4:2:0</code> + <code>recompress</code>), Bilinear+USM Super-Res (56/112MP, 4-row ring), 3×3 Focus Merge, Live ND/GND &amp; LUT bake to <code>DCIM/1017HACK</code>.</p>
+            </div>
+            <div class="suite-bin-card">
+              <div class="suite-bin-head"><code>7h-menu</code><span class="suite-bin-tag tag-dyn">Dyn EFL</span></div>
+              <p class="muted-sm" data-i18n-html="suite_b8_desc_html">Premultiplied HD Sony Alpha 3-col menu (187 actions, 32 groups), interactive <code>? GUIDE</code> modal (<code>DEL/FN/AEL</code>/touch), D-Pad/3-dial/touch evdev &amp; <code>CLOCK_BOOTTIME</code> wake guard.</p>
+            </div>
+            <div class="suite-bin-card">
+              <div class="suite-bin-head"><code>7h-popup / button</code><span class="suite-bin-tag tag-dyn">Dyn EFL</span></div>
+              <p class="muted-sm" data-i18n-html="suite_b9_desc_html">Crash-free softfp premultiplied EFL 4s startup splash (clean OSD default), <code>Quick Guides</code> popups &amp; translucent opt-in edge trigger.</p>
+            </div>
+            <div class="suite-bin-card">
+              <div class="suite-bin-head"><code>7h-ctl</code><span class="suite-bin-tag">Static</span></div>
+              <p class="muted-sm" data-i18n-html="suite_b10_desc_html">Lens focus-motor &amp; shutter daemon helper: Cinema S-Curve Rack Focus A→B (<code>rack-ease</code>) and Smart A→B Auto-Stack (<code>bracket-ab</code>).</p>
+            </div>
+            <div class="suite-bin-card">
+              <div class="suite-bin-head"><code>7h-lut3d</code><span class="suite-bin-tag tag-dyn">Dyn libudd5</span></div>
+              <p class="muted-sm" data-i18n-html="suite_b4_desc_html">Linked against native <code>libudd5.so</code>: validates 17³/33³ LUMIX &amp; Fuji <code>.cube</code> LUTs (unsafe zero-DMA <code>hw-probe</code> safely disarmed).</p>
+            </div>
+            <div class="suite-bin-card">
+              <div class="suite-bin-head"><code>7h-holygrail</code><span class="suite-bin-tag">Static</span></div>
+              <p class="muted-sm" data-i18n-html="suite_b5_desc_html">Holy-Grail sunrise/sunset hysteresis Tv (<code>0x310</code>) exposure ramp engine with CSV telemetry.</p>
+            </div>
+            <div class="suite-bin-card">
+              <div class="suite-bin-head"><code>7h-exif</code><span class="suite-bin-tag">Static</span></div>
+              <p class="muted-sm" data-i18n-html="suite_b6_desc_html">Streaming (&lt;160 KB RAM) non-destructive <code>II</code>/<code>MM</code> <code>APP1 Exif</code> GPS &amp; orientation patcher (preserves Samsung MakerNote &amp; IFD1 thumbnail).</p>
+            </div>
+            <div class="suite-bin-card">
+              <div class="suite-bin-head"><code>7h-precapture</code><span class="suite-bin-tag">Static</span></div>
+              <p class="muted-sm" data-i18n-html="suite_b7_desc_html">Rolling RAM live-view JPEG ring buffer (<code>/tmp/7h-ring</code>) with menu-accessible chronological DCF flush to <code>1017HACK</code>.</p>
+            </div>
+          </div>
+
+          <h4 class="ui-gallery-title" data-i18n="suite_gallery_title">Real ARMv7-Rendered NX1 Hardware UI &amp; Scope Previews (720×480 Native)</h4>
+          <div class="ui-gallery-grid">
+            <figure class="ui-gallery-card">
+              <img src="./assets/ui-help-guide.png" data-i18n-alt="suite_g5_alt" alt="7Hack v1.3.1 interactive ? GUIDE modal card rendered over Sony Alpha 3-column menu" loading="lazy">
+              <figcaption data-i18n-html="suite_g5_cap_html"><strong>Interactive <code>? GUIDE</code> Modal (<code>v1.3.1</code>):</strong> press <code>DEL/FN/AEL</code> or tap <code>? GUIDE</code> on any of the 187 actions for step-by-step help.</figcaption>
+            </figure>
+            <figure class="ui-gallery-card">
+              <img src="./assets/ui-ghost-pano.png" data-i18n-alt="suite_g6_alt" alt="7Hack v1.3.1 Ghost Panorama Edge 30% alignment overlay on 720x480 HUD" loading="lazy">
+              <figcaption data-i18n-html="suite_g6_cap_html"><strong>Ghost Panorama Edge Overlay (<code>v1.3.1</code>):</strong> copies <code>30%</code> of frame edge at <code>45%</code> opacity to stitch 60–100+ MP optical panoramas.</figcaption>
+            </figure>
+            <figure class="ui-gallery-card">
+              <img src="./assets/ui-superres.png" data-i18n-alt="suite_g1_alt" alt="7Hack v1.3.1 3-column HD Sony Alpha UI showing Handheld Super-Resolution 56MP and 112MP presets" loading="lazy">
+              <figcaption data-i18n-html="suite_g1_cap_html"><strong>Super-Resolution Menu:</strong> 56 MP (<code>1.4×</code>), 112 MP (<code>2.0×</code>), and 28 MP Clean multi-shot Bilinear+USM engine inside the AA 3-column UI.</figcaption>
+            </figure>
+            <figure class="ui-gallery-card">
+              <img src="./assets/ui-focus.png" data-i18n-alt="suite_g2_alt" alt="7Hack v1.3.1 Focus Pro menu showing Precision CDAF Lock, Eye-Zone AF, Focus-Trap, Dual Peaking and Cinema S-Curve Rack Focus" loading="lazy">
+              <figcaption data-i18n-html="suite_g2_cap_html"><strong>Focus Pro Suite:</strong> Precision CDAF Lock, Eye-Zone AF, Starry AF fine sweep, Focus-Trap Catch-AF, Cinema S-Curve Rack A→B &amp; Smart Stack.</figcaption>
+            </figure>
+            <figure class="ui-gallery-card">
+              <img src="./assets/ui-lumix.png" data-i18n-alt="suite_g3_alt" alt="7Hack Color and LUT menu showing 7 Panasonic LUMIX Real Time and 7 Fujifilm Film Simulation LUTs" loading="lazy">
+              <figcaption data-i18n-html="suite_g3_cap_html"><strong>Panasonic LUMIX &amp; Fuji LUTs:</strong> 14 native 17³ <code>.cube</code> simulations with live LCD preview (<code>--no-pill</code>) and 28 MP JPEG develop.</figcaption>
+            </figure>
+            <figure class="ui-gallery-card">
+              <img src="./assets/ui-peaking.png" data-i18n-alt="suite_g4_alt" alt="7Hack Dual-Color Optical Peaking HUD and live Cyan-to-Magenta Sharpness Gauge" loading="lazy">
+              <figcaption data-i18n-html="suite_g4_cap_html"><strong>Dual-Color Optical Peaking &amp; Focus Meter:</strong> cyan edge halo + magenta peak focal core + decaying live sharpness bar.</figcaption>
+            </figure>
+          </div>
+
+          <h4 style="margin-top:18px" data-i18n="suite_cl_title">Key Additions &amp; Fixes (v1.3.1 → v1.3.4 Changelog)</h4>
+          <ul class="suite-changelog-list">
+            <li data-i18n-html="suite_cl_1_html"><strong>Live NX1 Hardware Fixes (<code>v1.3.4</code>):</strong> discovered physical PPU LV address at <code>0xFB2E4AE0</code> (<code>720×404</code> NV12) → widened DDR cap to <code>0xFFF00000</code> + unsigned <code>SYS_mmap2</code>; switched Wi-Fi detection to <code>mlan0</code> (<code>net_ip()</code>); seeded Web Remote default <code>7hack</code>/<code>sev7en@lab</code>; replaced missing <code>busybox nice</code> with <code>/usr/bin/nice</code> in <code>stack_common.sh</code> (verified live: <code>selftest 5/5 PASS</code>, <code>9072×5108</code> Super-Res &amp; <code>6480×3648</code> LUT develop).</li>
+            <li data-i18n-html="suite_cl_2_html"><strong>Telnet Engineering Access &amp; Persistent SD Trace (<code>v1.3.3</code>):</strong> salted SHA-256 default password <code>sev7en@lab</code> (plus SD <code>telnet_pass.txt</code>), LCD/EFL crash guards on <code>popup_entry</code>, persistent <code>7hack/logs/trace.log</code> per menu action, and Mac live test runner <code>tools/cam-test.py</code>.</li>
+            <li data-i18n-html="suite_cl_3_html"><strong>EFL Window &amp; Capture Hardening (<code>v1.3.2</code>):</strong> disassembled real <code>onscreen_key</code> / <code>libelementary.so.1</code> / <code>libgui.so</code> → <code>ELM_WIN_NOTIFICATION=11</code> with transparent <code>alpha/borderless</code> &amp; zero <code>elm_win_layer_set</code>; fixed <code>awk NR==FNR</code> bug on empty SD cards + added <code>s1</code>/<code>s2</code> fallback &amp; <code>.SRW</code> RAW-only alert.</li>
+            <li data-i18n-html="suite_cl_4_html"><strong>Audit Hardening &amp; Non-Destructive EXIF (<code>v1.3.1</code>):</strong> streaming <code>7h-exif</code> preserves Samsung MakerNote &amp; IFD1 thumbnail, SLP <code>usb_mode/usb0</code> RNDIS, <code>wperf %5.1f Mbps</code> parsing, 14 LUMIX/Fuji <code>.cube</code> LUTs, Ghost HUD, Focus Pro &amp; 215/215 QEMU verification.</li>
+          </ul>
+        </div>
+
+        <!-- Releases Timeline -->
+        <div class="subblock-header">
+          <div>
+            <h3 data-i18n-html="rel_h3_html">Release Progression (<code>v0.6 → v1.3.4 → v2.0</code>)</h3>
+            <p class="muted-sm" data-i18n="rel_sub">Foundations (0.6–0.9), Cutting Edge (1.0.0), HD UI &amp; LUTs (1.0.3), Super-Res &amp; Focus Pro (1.1.0), Ghost &amp; JPEG Pro (1.2.0), Audit Hardening (1.3.1–1.3.3), and Live NX1 Hardware Verification (v1.3.4, 215/215).</p>
+          </div>
+        </div>
+        <div class="releases-grid" id="releasesGrid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: NOVEMBER 2026 COMPETITORS BENCHMARK -->
+    <section class="section" id="competitor">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker" data-i18n="sec5_kicker">05 · NOVEMBER 2026 BENCHMARK</div>
+          <h2 data-i18n="sec5_h2">Samsung NX1 · 7Hack vs 2026 Competitors &amp; Community Mods</h2>
+          <p class="section-desc" data-i18n-html="sec5_desc_html">
+            Objective benchmark against <strong>NX1 Stock 1.41</strong>, <strong>NX-KS2 2.88</strong>, <strong>Metol (NX500 Nov 2026)</strong>, and flagship 2026 mirrorless bodies — openly stating the <strong>2014 Hardware Ceiling</strong>.
+          </p>
+        </header>
+
+        <!-- Category Score Canvas Chart -->
+        <div class="panel chart-panel">
+          <div class="panel-header-row">
+            <div>
+              <h3 data-i18n="chart_h3">Comparative Pillar Scores (0–100)</h3>
+              <p class="muted-sm" data-i18n="chart_sub">Hover over bars to inspect exact scores for all 5 profiles across 6 technical pillars.</p>
+            </div>
+            <div class="chart-legend" id="competitorChartLegend"></div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="competitorChart" aria-label="Comparative bar chart across Samsung NX1 Stock, NX-KS2, 7Hack, Metol NX500, and Flagship 2026"></canvas>
+            <div id="chartTooltip" class="graph-tooltip" role="tooltip" hidden></div>
+          </div>
+        </div>
+
+        <!-- 2026 Reference Bodies Strip -->
+        <div class="ref-bodies-grid" id="refBodiesGrid"></div>
+
+        <!-- Searchable Competitor Matrix -->
+        <div class="panel explorer-controls matrix-controls">
+          <div class="controls-footer">
+            <div class="pill-group" id="matrixCatPills" role="group" aria-label="Filter matrix by category"></div>
+            <input type="search" id="matrixSearch" class="input input-sm" data-i18n-placeholder="matrix_ph" placeholder="Search feature or camera body…">
+          </div>
+        </div>
+        <div class="panel table-panel">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="mat_th_cat">Category</th>
+                  <th data-i18n="mat_th_feat">Feature</th>
+                  <th data-i18n="mat_th_comp">2026 References</th>
+                  <th data-i18n="mat_th_stock">NX1 Stock 1.41</th>
+                  <th data-i18n="mat_th_nxks">NX-KS2 2.88</th>
+                  <th data-i18n="mat_th_7h">7Hack 2026</th>
+                  <th data-i18n="mat_th_metol">Metol (NX500)</th>
+                  <th data-i18n="mat_th_status">Status</th>
+                </tr>
+              </thead>
+              <tbody id="matrixTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- SECTION 6: AUTHOR & COMMUNITY CREDITS -->
+    <section class="section section-alt" id="about">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker" data-i18n="sec6_kicker">06 · AUTHOR &amp; COMMUNITY CREDITS</div>
+          <h2 data-i18n="sec6_h2">About the Author &amp; Open-Source Acknowledgements</h2>
+          <p class="section-desc" data-i18n-html="sec6_desc_html">
+            Original R&amp;D, reverse-engineering methodology, and strategic hardware stewardship by <strong>Fabrizio Degni</strong>, grounded in the Samsung NX open-source ecosystem.
+          </p>
+        </header>
+
+        <div class="author-banner-grid">
+          <article class="panel author-card-spotlight">
+            <div>
+              <div class="card-head">
+                <span class="ev-badge ev-V" data-i18n="home_about_kicker">R&amp;D LEADERSHIP · ITALY</span>
+                <span class="mono tag-muted">fabriziodegni.com</span>
+              </div>
+              <h3 data-i18n="home_about_role">Fabrizio Degni — AI Strategy, Data Governance &amp; Hardware R&amp;D</h3>
+              <p class="muted-sm" data-i18n-html="home_about_bio_html">
+                AI &amp; Data Governance Manager at Webuild, President of the Italy Chapter of the Global Council for Responsible AI, PhD in Computer Science and International Executive MBA (Politecnico di Milano). Creator of <strong>PALO</strong> and <strong>PolicyWatcher</strong>, applying operational rigor and architectural transparency to bring the 2014 Samsung NX1 safely into 2026.
+              </p>
+            </div>
+            <div class="author-card-actions">
+              <a href="./about.html" class="btn btn-primary" data-i18n="home_about_cta_bio">Read Full About Page</a>
+              <a href="https://www.fabriziodegni.com" target="_blank" rel="noopener" class="btn btn-outline" data-i18n="home_about_cta_portal">Visit fabriziodegni.com ↗</a>
+            </div>
+          </article>
+
+          <article class="panel credits-card-spotlight">
+            <div>
+              <div class="card-head">
+                <span class="ev-badge ev-W" data-i18n="home_credits_kicker">OPEN-SOURCE &amp; COMMUNITY</span>
+                <span class="mono tag-muted">AGPL-3.0 / GPL</span>
+              </div>
+              <h3 data-i18n="home_credits_title">Repositories, Researchers &amp; Sites Behind 7Hack</h3>
+              <p class="muted-sm" data-i18n="home_credits_desc">
+                7Hack stands on a decade of courageous reverse engineering by pioneers, independent maintainers, GPL/AGPL repositories, and Samsung NX photography communities worldwide.
+              </p>
+            </div>
+            <div class="author-card-actions">
+              <a href="./credits.html" class="btn btn-outline" data-i18n="home_credits_cta">Explore All Credits &amp; Repos</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER & HOSTINGER DEPLOY -->
+  <footer class="footer" id="deploy">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand footer-brand">
+            <span class="brand-text">NX1 · 7HACK 2026</span>
+            <span class="badge badge-mono badge-emerald">AGPL-3.0</span>
+          </div>
+          <p class="footer-text" data-i18n-html="footer_text_html">
+            Technical monograph and research portal for Samsung NX1 custom firmware (DRIMe V / Tizen Linux, <code>fw 1.41</code>). This static site <strong>contains and redistributes zero proprietary Samsung binaries</strong> (no <code>NX1.bin</code> or extracted images); personal Wi-Fi/BT entries in <code>prefman.json</code> are redacted.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footer_lic_h4">R&amp;D, Author &amp; Credits</h4>
+          <ul class="footer-list">
+            <li data-i18n-html="footer_lic_1_html"><strong>R&amp;D &amp; Architecture:</strong> <a href="https://www.fabriziodegni.com" target="_blank" rel="noopener">Fabrizio Degni</a> — <a href="https://github.com/sev7enITA/NX1_7Hack" target="_blank" rel="noopener">GitHub Repo</a> · <a href="./about.html">About</a> · <a href="./credits.html">Open-Source Credits</a>.</li>
+            <li data-i18n-html="footer_lic_2_html"><strong>AGPL-3.0 &amp; Pioneers:</strong> derived helpers (<code>keyscan</code>, <code>mod_gui</code>, <code>popup_*</code>) use AGPL-3.0; building on research by Otto Kiksmaler, Georg Lukas, Vasile Dumitrescu, WApaperplane, KinoSeed, mewlips, and Metol.</li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n-html="footer_dep_h4_html">Hostinger Deploy Checklist (<code>public_html</code>)</h4>
+          <ul class="footer-list mono-list">
+            <li data-i18n-html="footer_dep_1_html">1. Extract <code>website-hostinger.zip</code> into <code>public_html/</code> (or subfolder).</li>
+            <li data-i18n-html="footer_dep_2_html">2. Verify <code>.htaccess</code> is active (GZIP/Brotli on <code>firmware-files.json</code>: 2.4 MB → ~320 KB).</li>
+            <li data-i18n-html="footer_dep_3_html">3. Confirm <code>index.html</code>, <code>about.html</code>, <code>credits.html</code>, <code>assets/</code>, and <code>data/en/</code> + <code>data/ko/</code> are present.</li>
+            <li data-i18n-html="footer_dep_4_html">4. Local test: <code>cd website &amp;&amp; python3 -m http.server 8080</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-author-bar">
+          <span data-i18n="footer_bottom_title">Samsung NX1 · 7Hack 2026 — Bilingual Technical Portal (EN / 한국어)</span>
+          <span class="footer-author-pill" data-i18n-html="footer_author_html">R&amp;D from <a href="https://www.fabriziodegni.com" target="_blank" rel="noopener">Fabrizio Degni</a> · <a href="https://github.com/sev7enITA/NX1_7Hack" target="_blank" rel="noopener">GitHub</a> · <a href="./about.html">About</a> · <a href="./credits.html">Credits</a></span>
+        </div>
+        <span class="mono" id="footerStats">Verified on v1.3.4 (Live NX1 + 215/215 QEMU) · 21,759 files</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FIRMWARE FILE DETAIL MODAL -->
+  <div class="modal-backdrop" id="fileModalBackdrop" hidden>
+    <div class="modal-dialog panel" id="fileModal" role="dialog" aria-modal="true" aria-labelledby="fileModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="mono tag-muted" id="fileModalPartTag">PARTITION</div>
+          <h3 id="fileModalTitle" class="mono">/path</h3>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" id="closeFileModal" data-i18n-aria="modal_close_aria" aria-label="Close detail dialog">✕</button>
+      </div>
+      <div class="modal-body" id="fileModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-secondary" id="copyFilePathBtn" data-i18n="modal_copy_path">Copy path</button>
+        <button type="button" class="btn btn-sm btn-outline" id="closeFileModalFooter" data-i18n="close">Close</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

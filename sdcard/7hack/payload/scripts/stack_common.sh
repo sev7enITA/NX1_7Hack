@@ -1,0 +1,158 @@
+# Sourced helper for 7h-stack modes: picks latest N camera JPEGs and writes DCF 2.0 outputs to DCIM/1017HACK/.
+SD_ROOT=${SEVENH_SD:-$SD}
+OUT_BASE="$SD_ROOT/DCIM/1017HACK"
+mkdir -p "$OUT_BASE"
+
+run_stack() {
+  if [ -n "$SEVENH_DYN_RUN" ]; then
+    $SEVENH_DYN_RUN "$D/bin/7h-stack" "$@"
+  elif [ -x /usr/bin/nice ]; then
+    /usr/bin/nice -n 10 "$D/bin/7h-stack" "$@"
+  else
+    "$D/bin/7h-stack" "$@"
+  fi
+}
+
+latest_jpgs() {
+  N="$1"
+  busybox find "$SD_ROOT/DCIM" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) \
+    ! -path "$SD_ROOT/DCIM/1017HACK/*" ! -path "$SD_ROOT/DCIM/7HACK/*" ! -path "$SD_ROOT/DCIM/7H_PRECAP/*" \
+    2>/dev/null | sort | tail -n "$N"
+}
+
+dcf_next() {
+  PFX=${1:-HACK}
+  MAX=0
+  for f in "$OUT_BASE/${PFX}"*.JPG "$OUT_BASE/${PFX}"*.jpg; do
+    [ -e "$f" ] || continue
+    B=${f##*/}
+    NUM=${B#"$PFX"}
+    NUM=${NUM%%.*}
+    NUM=$(echo "$NUM" | sed 's/^0*//')
+    case "$NUM" in
+      ''|*[!0-9]*) ;;
+      *) [ "$NUM" -gt "$MAX" ] && MAX=$NUM ;;
+    esac
+  done
+  NEXT=$((MAX + 1))
+  printf '%s/%s%04d.JPG\n' "$OUT_BASE" "$PFX" "$NEXT"
+}
+
+stack_stamp() {
+  date +%Y%m%d_%H%M%S 2>/dev/null || echo "0001"
+}
+
+capture_poll_jpg() {
+  POLL_PRE=$1
+  POLL_CUR=$2
+  POLL_MAX=$3
+  POLL_SLEEP=$4
+  CW_WAIT=0
+  NEWF=""
+  while [ "$CW_WAIT" -lt "$POLL_MAX" ]; do
+    [ "$POLL_SLEEP" = "0" ] || busybox sleep "$POLL_SLEEP" 2>/dev/null || sleep 1
+    busybox find "$SD_ROOT/DCIM" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) \
+      ! -path "$SD_ROOT/DCIM/1017HACK/*" ! -path "$SD_ROOT/DCIM/7HACK/*" ! -path "$SD_ROOT/DCIM/7H_PRECAP/*" \
+      2>/dev/null | sort > "$POLL_CUR"
+    NEWF=$(awk 'FILENAME==ARGV[1]{a[$0]=1;next} !a[$0]' "$POLL_PRE" "$POLL_CUR" 2>/dev/null | tail -n 1)
+    if [ -n "$NEWF" ] && [ -s "$NEWF" ]; then
+      if [ "$POLL_SLEEP" = "0" ]; then
+        return 0
+      fi
+      SZ1=$(busybox wc -c < "$NEWF" 2>/dev/null || echo 0)
+      busybox sleep 0.25 2>/dev/null || true
+      SZ2=$(busybox wc -c < "$NEWF" 2>/dev/null || echo 0)
+      if [ "$SZ1" = "$SZ2" ] && [ "$SZ2" -gt 1024 ]; then
+        return 0
+      fi
+    fi
+    NEWF=""
+    CW_WAIT=$((CW_WAIT + 1))
+  done
+  return 1
+}
+
+capture_has_new_srw() {
+  SRW_PRE=$1
+  SRW_CUR=$2
+  busybox find "$SD_ROOT/DCIM" -maxdepth 2 -type f -iname '*.srw' \
+    ! -path "$SD_ROOT/DCIM/1017HACK/*" ! -path "$SD_ROOT/DCIM/7HACK/*" ! -path "$SD_ROOT/DCIM/7H_PRECAP/*" \
+    2>/dev/null | sort > "$SRW_CUR"
+  NEW_SRW=$(awk 'FILENAME==ARGV[1]{a[$0]=1;next} !a[$0]' "$SRW_PRE" "$SRW_CUR" 2>/dev/null | tail -n 1)
+  [ -n "$NEW_SRW" ]
+}
+
+capture_wait_jpgs() {
+  CW_N=${1:-4}
+  CAPTURED_FILES=""
+  CW_GOT=0
+  CW_ERR=""
+  PRE_LIST=/tmp/7h-cap-pre.$$
+  CUR_LIST=/tmp/7h-cap-cur.$$
+  PRE_SRW=/tmp/7h-cap-presrw.$$
+  CUR_SRW=/tmp/7h-cap-cursrw.$$
+  if [ "$SEVENH_FAST_TEST" = "1" ]; then
+    if [ -n "$SEVENH_ST" ]; then
+      CW_I=0
+      while [ "$CW_I" -lt "$CW_N" ]; do
+        "$SEVENH_ST" app nx capture single >/dev/null 2>&1 || true
+        CW_I=$((CW_I + 1))
+      done
+    else
+      "$D/bin/7h-ctl" shoot "$CW_N" 10 >/dev/null 2>&1 || { CW_ERR="7h-ctl shoot failed"; return 1; }
+    fi
+    CAPTURED_FILES=$(latest_jpgs "$CW_N")
+    return 0
+  fi
+  ST_CMD=${SEVENH_ST:-/usr/bin/st}
+  if [ "$SEVENH_FAST_TEST" = "poll" ]; then
+    POLL_MAX=2; POLL_SLEEP=0
+  else
+    POLL_MAX=24; POLL_SLEEP=0.25
+  fi
+  CW_I=0
+  while [ "$CW_I" -lt "$CW_N" ]; do
+    busybox find "$SD_ROOT/DCIM" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) \
+      ! -path "$SD_ROOT/DCIM/1017HACK/*" ! -path "$SD_ROOT/DCIM/7HACK/*" ! -path "$SD_ROOT/DCIM/7H_PRECAP/*" \
+      2>/dev/null | sort > "$PRE_LIST"
+    busybox find "$SD_ROOT/DCIM" -maxdepth 2 -type f -iname '*.srw' \
+      ! -path "$SD_ROOT/DCIM/1017HACK/*" ! -path "$SD_ROOT/DCIM/7HACK/*" ! -path "$SD_ROOT/DCIM/7H_PRECAP/*" \
+      2>/dev/null | sort > "$PRE_SRW"
+    NEWF=""
+    TRIG_OK=0
+    if [ -n "$SEVENH_ST" ]; then
+      "$ST_CMD" app nx capture single >/dev/null 2>&1 && TRIG_OK=1
+    else
+      "$D/bin/7h-ctl" st "app nx capture single" >/dev/null 2>&1 && TRIG_OK=1
+    fi
+    if [ "$TRIG_OK" = "1" ]; then
+      capture_poll_jpg "$PRE_LIST" "$CUR_LIST" "$POLL_MAX" "$POLL_SLEEP" || NEWF=""
+    fi
+    if [ -z "$NEWF" ] && capture_has_new_srw "$PRE_SRW" "$CUR_SRW"; then
+      CW_ERR="Camera is in RAW-only (.SRW). Enable JPG or RAW+JPG for stacking!"
+      break
+    fi
+    if [ -z "$NEWF" ]; then
+      "$ST_CMD" key push s1 >/dev/null 2>&1 || true
+      [ "$POLL_SLEEP" = "0" ] || busybox sleep 0.5 2>/dev/null || sleep 1
+      "$ST_CMD" key click s2 >/dev/null 2>&1 || true
+      [ "$POLL_SLEEP" = "0" ] || busybox sleep 0.25 2>/dev/null || true
+      "$ST_CMD" key release s1 >/dev/null 2>&1 || true
+      capture_poll_jpg "$PRE_LIST" "$CUR_LIST" "$POLL_MAX" "$POLL_SLEEP" || NEWF=""
+    fi
+    if [ -z "$NEWF" ] && capture_has_new_srw "$PRE_SRW" "$CUR_SRW"; then
+      CW_ERR="Camera is in RAW-only (.SRW). Enable JPG or RAW+JPG for stacking!"
+      break
+    fi
+    if [ -n "$NEWF" ]; then
+      CAPTURED_FILES="${CAPTURED_FILES:+$CAPTURED_FILES }$NEWF"
+      CW_GOT=$((CW_GOT + 1))
+    else
+      CW_ERR="Shutter produced 0 new JPGs ($CW_GOT/$CW_N). Check Shooting mode & AF!"
+      break
+    fi
+    CW_I=$((CW_I + 1))
+  done
+  rm -f "$PRE_LIST" "$CUR_LIST" "$PRE_SRW" "$CUR_SRW"
+  [ "$CW_GOT" -ge 2 ]
+}

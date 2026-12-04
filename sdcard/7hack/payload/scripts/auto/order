@@ -1,0 +1,4 @@
+# 7h-keys runs these auto/ scripts first, in this order (then every other auto/*.sh, alphabetical).
+# The 7Hack button and the splash come before anything the user adds.
+onscreen
+splash

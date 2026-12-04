@@ -1,0 +1,7 @@
+# 7Hack Portable Film Simulation Recipe v1 (.7hr)
+# name=TriX_Mono
+# desc=Crisp punchy silver-halide monochrome inspired by Kodak Tri-X 400
+# lut=builtin:tri-x
+pref 0x3a4 3
+pref 0x604 0
+pref 0x608 0

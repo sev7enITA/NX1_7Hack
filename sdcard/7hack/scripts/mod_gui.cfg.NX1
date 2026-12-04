@@ -1,0 +1,7 @@
+# 7Hack main menu  (checkbox|label|script  or  button|label|script / @submenu.cfg)
+button|Photo  >|@photo.cfg
+button|Video  >|@video.cfg
+button|Look  >|@look.cfg
+button|Connect  >|@connect.cfg
+button|System  >|@system.cfg
+button|About 7Hack|about.sh

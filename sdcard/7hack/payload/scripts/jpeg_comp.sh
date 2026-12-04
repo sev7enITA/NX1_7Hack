@@ -1,0 +1,66 @@
+#!/bin/sh
+. "${SEVENH_D:-/opt/usr/7hack}/scripts/env.sh"
+. "$D/scripts/stack_common.sh"
+
+# jpeg_comp.sh <set|recompress|status> [none|low|med|high]
+# Maps 4 JPEG compression modes across native NX1 capture quality + 7h-stack libjpeg.so.8 encoding.
+ST=${SEVENH_ST:-/usr/bin/st}
+CFG_DIR="$D/config"
+CFG_FILE="$CFG_DIR/jpeg_comp"
+
+resolve_mode() {
+  case "$1" in
+    none|NONE|nulla|zero)
+      MODE="none"; Q=100; SUB="4:4:4"; CAM_Q="raw+sfine"; TAG="NONE"; LABEL="NONE (Q100 4:4:4 + RAW+SF)" ;;
+    low|LOW|bassa|"")
+      MODE="low";  Q=96;  SUB="4:4:4"; CAM_Q="sfine";     TAG="LOW";  LABEL="LOW (Q96 4:4:4 + SF)" ;;
+    med|MED|medium|media)
+      MODE="med";  Q=88;  SUB="4:2:2"; CAM_Q="fine";      TAG="MED";  LABEL="MED (Q88 4:2:2 + Fine)" ;;
+    high|HIGH|alta)
+      MODE="high"; Q=75;  SUB="4:2:0"; CAM_Q="norm";      TAG="HIGH"; LABEL="HIGH (Q75 4:2:0 + Norm)" ;;
+    *)
+      return 1 ;;
+  esac
+  return 0
+}
+
+CMD=${1:-status}
+ARG=${2:-}
+
+case "$CMD" in
+  set)
+    resolve_mode "$ARG" || { msg "Usage: jpeg_comp.sh set none|low|med|high" 4; exit 2; }
+    mkdir -p "$CFG_DIR"
+    echo "$MODE" > "$CFG_FILE"
+    sync 2>/dev/null || true
+    "$ST" app nx capture quality "$CAM_Q" >/dev/null 2>&1 || true
+    echo "jpeg_comp_set mode=$MODE q=$Q sub=$SUB cam=$CAM_Q"
+    msg "JPEG Comp: $LABEL" 4
+    ;;
+  recompress)
+    if [ -n "$ARG" ]; then
+      resolve_mode "$ARG" || { msg "Invalid mode: $ARG" 4; exit 2; }
+    else
+      CUR=$(cat "$CFG_FILE" 2>/dev/null)
+      resolve_mode "${CUR:-low}" || resolve_mode low
+    fi
+    SRC=$(latest_jpgs 1)
+    [ -n "$SRC" ] || { msg "No JPEG found in DCIM" 4; exit 1; }
+    OUT=$(dcf_next "JPGQ")
+    msg "Re-encoding $(basename "$SRC") -> $TAG (Q$Q $SUB)..." 2
+    if run_stack recompress "$MODE" "$OUT" "$SRC"; then
+      KB=$(busybox wc -c < "$OUT" 2>/dev/null | busybox awk '{printf "%d", ($1+512)/1024}')
+      echo "jpeg_comp_recompress_ok mode=$MODE in=$SRC out=$OUT kb=$KB"
+      msg "Saved 1017HACK/$(basename "$OUT") (${KB}KB, Q$Q $SUB) - see Playback!" 5
+    else
+      msg "JPEG recompress failed" 4
+      exit 1
+    fi
+    ;;
+  status|*)
+    CUR=$(cat "$CFG_FILE" 2>/dev/null)
+    resolve_mode "${CUR:-low}" || resolve_mode low
+    echo "jpeg_comp_status mode=$MODE q=$Q sub=$SUB cam=$CAM_Q"
+    msg "JPEG Comp: $LABEL" 4
+    ;;
+esac

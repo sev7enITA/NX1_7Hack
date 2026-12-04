@@ -1,0 +1,16 @@
+#!/bin/sh
+. "${SEVENH_D:-/opt/usr/7hack}/scripts/env.sh"
+. "$D/scripts/stack_common.sh"
+
+HORIZ=${1:-45}
+FEATH=${2:-20}
+OUT=$(dcf_next "LGND")
+set -- $(latest_jpgs 2)
+[ $# = 2 ] || { msg "Need 2 bracket JPEGs (bright + dark)" 4; exit 1; }
+msg "Blending GND (${HORIZ}%)..." 2
+if run_stack gnd "$HORIZ" "$FEATH" "$OUT" "$1" "$2"; then
+  echo "live_gnd_ok out=$OUT"
+  msg "Saved 1017HACK/$(basename "$OUT") - see Playback!" 4
+else
+  msg "Live GND failed" 4; exit 1
+fi

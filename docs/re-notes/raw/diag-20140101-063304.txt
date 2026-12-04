@@ -1,0 +1,404 @@
+
+===== entry path
+info.tg/dfms
+
+===== date / uptime
+Wed Jan  1 06:33:04 KST 2014
+37.86 11.11
+
+===== version.info
+1.41
+NX1
+NX1GLU0APD1
+DSP_NX1GLU0APD1_SR1
+ECEC865
+
+===== uname
+Linux drime5 3.5.0 #1456 PREEMPT Fri Aug 7 17:12:47 KST 2015 armv7l GNU/Linux
+
+===== cpuinfo
+Processor	: ARMv7 Processor rev 1 (v7l)
+Features	: swp half thumb fastmult vfp edsp neon vfpv3 tls 
+CPU part	: 0xc09
+Hardware	: Samsung-DRIMe5-ES
+
+===== meminfo
+MemTotal:         508332 kB
+MemFree:           25064 kB
+Buffers:            5220 kB
+Cached:            53048 kB
+SwapCached:            0 kB
+
+===== mounts
+rootfs / rootfs rw 0 0
+/dev/root / ext4 ro,relatime,data=ordered 0 0
+devtmpfs /dev devtmpfs rw,relatime,size=57500k,nr_inodes=14375,mode=755 0 0
+proc /proc proc rw,nosuid,nodev,noexec,relatime 0 0
+sysfs /sys sysfs rw,nosuid,nodev,noexec,relatime 0 0
+tmpfs /dev/shm tmpfs rw,nosuid,nodev 0 0
+devpts /dev/pts devpts rw,nosuid,noexec,relatime,gid=5,mode=620 0 0
+tmpfs /run tmpfs rw,nosuid,nodev,mode=755 0 0
+tmpfs /sys/fs/cgroup tmpfs rw,nosuid,nodev,noexec,mode=755 0 0
+cgroup /sys/fs/cgroup/systemd cgroup rw,nosuid,nodev,noexec,relatime,release_agent=/usr/lib/systemd/systemd-cgroups-agent,name=systemd 0 0
+cgroup /sys/fs/cgroup/cpu,cpuacct cgroup rw,nosuid,nodev,noexec,relatime,cpuacct,cpu 0 0
+cgroup /sys/fs/cgroup/devices cgroup rw,nosuid,nodev,noexec,relatime,devices 0 0
+cgroup /sys/fs/cgroup/freezer cgroup rw,nosuid,nodev,noexec,relatime,freezer 0 0
+cgroup /sys/fs/cgroup/blkio cgroup rw,nosuid,nodev,noexec,relatime,blkio 0 0
+mqueue /dev/mqueue mqueue rw,relatime 0 0
+debugfs /sys/kernel/debug debugfs rw,relatime 0 0
+tmpfs /tmp tmpfs rw 0 0
+tmpfs /var/run tmpfs rw 0 0
+tmpfs /var/log tmpfs rw 0 0
+/dev/loop0 /usr/share/locale squashfs ro,relatime 0 0
+daemon_mgr /sys/fs/cgroup/mgr cgroup rw,nosuid,nodev,noexec,relatime,release_agent=/usr/bin/daemon-manager-release-agent,name=daemon_mgr 0 0
+/dev/mmcblk0p11 /opt ext4 rw,noatime,nodiratime,data=ordered 0 0
+/dev/mmcblk0p14 /opt/usr ext4 rw,noatime,nodiratime,data=ordered 0 0
+/dev/mmcblk1p1 /opt/storage/sdcard exfat rw,nosuid,nodev,noatime,nodiratime,fmask=0022,dmask=0022,allow_utime=0020,codepage=cp437,iocharset=utf8,namecase=0,errors=remount-ro 0 0
+
+===== df
+Filesystem            Size  Used Avail Use% Mounted on
+rootfs                532M  507M   20M  97% /
+/dev/root             532M  507M   20M  97% /
+devtmpfs               57M     0   57M   0% /dev
+tmpfs                 249M   48K  249M   1% /dev/shm
+tmpfs                 249M  820K  248M   1% /run
+tmpfs                 249M     0  249M   0% /sys/fs/cgroup
+tmpfs                 249M  2.1M  247M   1% /tmp
+tmpfs                 249M  2.1M  247M   1% /var/run
+tmpfs                 249M  2.1M  247M   1% /var/log
+/dev/loop0             23M   23M     0 100% /usr/share/locale
+/dev/mmcblk0p11        74M   35M   40M  47% /opt
+/dev/mmcblk0p14       5.9G  232M  5.4G   5% /opt/usr
+/dev/mmcblk1p1        242G  139G  104G  58% /opt/storage/sdcard
+
+===== input devices
+lrwxrwxrwx 1 root root  12 2016-04-04 15:33 /dev/event0 -> input/event0
+lrwxrwxrwx 1 root root  12 2016-04-04 15:33 /dev/event1 -> input/event1
+lrwxrwxrwx 1 root root  12 2016-04-04 15:33 /dev/event2 -> input/event2
+lrwxrwxrwx 1 root root  12 2016-04-04 15:33 /dev/event3 -> input/event3
+
+/dev/input:
+total 0
+drwxr-xr-x 2 root root     100 2016-04-04 15:33 by-path
+crw-rw---- 1 root input 13, 64 2016-04-04 15:33 event0
+crw-rw---- 1 root input 13, 65 2016-04-04 15:33 event1
+crw-rw---- 1 root input 13, 66 2016-04-04 15:33 event2
+crw-rw---- 1 root input 13, 67 2016-04-04 15:33 event3
+crw-rw---- 1 root input 13, 63 2016-04-04 15:33 mice
+crw-rw---- 1 root input 13, 32 2016-04-04 15:33 mouse0
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="Drime5 GPIO Keyboard"
+P: Phys=d5-keys/input0
+S: Sysfs=/devices/virtual/input/input0
+U: Uniq=
+H: Handlers=kbd event0 
+B: PROP=0
+B: EV=3
+B: KEY=800002 60028 10a00000 6c180600 0 0 0
+
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="Drime5 ADC Keyboard"
+P: Phys=d5keys-polled/input0
+S: Sysfs=/devices/platform/d5keys-polled/input/input1
+U: Uniq=
+H: Handlers=kbd event1 
+B: PROP=0
+B: EV=3
+B: KEY=17801800 10400000 80000013 6c0929df 40000000 0
+
+I: Bus=0018 Vendor=0000 Product=0000 Version=0000
+N: Name="Melfas MMS100s Touchscreen"
+P: Phys=2-0048/input0
+S: Sysfs=/devices/platform/drime5-i2c.2/i2c-2/2-0048/input/input2
+U: Uniq=
+H: Handlers=mouse0 event2 
+B: PROP=0
+B: EV=b
+B: KEY=400 0 0 0 0 0 0 0 0 0 0
+B: ABS=6618000 3
+
+I: Bus=0018 Vendor=0000 Product=0000 Version=0000
+N: Name="WM8962 Beep Generator"
+P: Phys=1-001a
+S: Sysfs=/devices/platform/drime5-i2c.1/i2c-1/1-001a/input/input3
+U: Uniq=
+H: Handlers=kbd event3 
+B: PROP=0
+B: EV=40001
+B: SND=6
+
+
+===== sysv msg queues
+
+------ Message Queues --------
+key        msqid      owner      perms      used-bytes   messages    
+0x2115088d 0          root       666        0            0           
+0x2415088d 32769      root       666        0            0           
+0x6415088d 65538      root       666        0            0           
+0x000007de 196611     root       666        0            0           
+0x00001006 229380     root       666        0            0           
+0x00001007 262149     root       666        0            0           
+0x00008828 294918     root       666        0            0           
+0x664f5651 327687     root       666        0            0           
+0x1815088d 360456     root       666        0            0           
+0x38833f05 393225     root       666        0            0           
+0x0215088d 425994     root       666        0            0           
+0x434e8efa 458763     root       666        0            0           
+0x1f9f1905 491532     root       666        0            0           
+0x7315088d 524301     root       666        0            0           
+0x2315088d 557070     root       666        0            0           
+0x00000000 589839     root       766        24           2           
+0x3315088d 622608     root       666        0            0           
+0x00000000 655377     root       766        0            0           
+
+
+===== processes
+USER      PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root        1  3.6  0.3   4672  1612 ?        Ss   06:32   0:01 /sbin/init
+root        2  0.0  0.0      0     0 ?        S    06:32   0:00 [kthreadd]
+root        3  0.0  0.0      0     0 ?        S    06:32   0:00 [ksoftirqd/0]
+root        4  0.0  0.0      0     0 ?        S    06:32   0:00 [kworker/0:0]
+root        5  0.0  0.0      0     0 ?        S    06:32   0:00 [kworker/u:0]
+root        6  0.0  0.0      0     0 ?        S    06:32   0:00 [rcu_kthread]
+root        7  0.0  0.0      0     0 ?        S<   06:32   0:00 [khelper]
+root        8  0.0  0.0      0     0 ?        S    06:32   0:00 [kdevtmpfs]
+root        9  2.0  0.0      0     0 ?        S    06:32   0:00 [kworker/0:1]
+root       10  0.0  0.0      0     0 ?        S<   06:32   0:00 [kblockd]
+root       16  0.0  0.0      0     0 ?        S<   06:32   0:00 [display-workque]
+root       17  0.0  0.0      0     0 ?        S    06:32   0:00 [sync_supers]
+root       18  0.0  0.0      0     0 ?        S    06:32   0:00 [bdi-default]
+root       19  0.0  0.0      0     0 ?        S    06:32   0:00 [khubd]
+root       20  0.0  0.0      0     0 ?        S    06:32   0:00 [cfinteractive]
+root       21  0.0  0.0      0     0 ?        S    06:32   0:00 [kswapd0]
+root       22  0.0  0.0      0     0 ?        S    06:32   0:00 [fsnotify_mark]
+root       23  0.0  0.0      0     0 ?        S<   06:32   0:00 [crypto]
+root       29  0.0  0.0      0     0 ?        S    06:32   0:00 [kworker/0:2]
+root       30  0.0  0.0      0     0 ?        S<   06:32   0:00 [drd_switch]
+root       31  0.0  0.0      0     0 ?        S    06:32   0:00 [kworker/u:1]
+root       32  0.0  0.0      0     0 ?        S    06:32   0:00 [file-storage]
+root       33  0.0  0.0      0     0 ?        S    06:32   0:00 [irq/243-mms_ts]
+root       34  0.0  0.0      0     0 ?        S<   06:32   0:00 [sdhci-card]
+root       35  0.0  0.0      0     0 ?        S<   06:32   0:00 [dw-mci-card]
+root       36  0.0  0.0      0     0 ?        S<   06:32   0:00 [dw-mci-card]
+root       37  0.0  0.0      0     0 ?        S<   06:32   0:00 [dw-mci-card]
+root       38  0.0  0.0      0     0 ?        S    06:32   0:00 [kworker/u:2]
+root       39  0.0  0.0      0     0 ?        S    06:32   0:00 [kworker/u:3]
+root       40  0.0  0.0      0     0 ?        S<   06:32   0:00 [krfcommd]
+root       41  4.7  0.0      0     0 ?        S    06:32   0:01 [mmcqd/1]
+root       42  0.0  0.0      0     0 ?        S<   06:32   0:00 [deferwq]
+root       43  0.0  0.0      0     0 ?        S    06:32   0:00 [mmcqd/1boot0]
+root       44  0.0  0.0      0     0 ?        S    06:32   0:00 [mmcqd/1boot1]
+root       45  0.0  0.0      0     0 ?        S    06:32   0:00 [mmcqd/1rpmb]
+root       46  0.0  0.0      0     0 ?        S    06:32   0:00 [jbd2/mmcblk0p10]
+root       47  0.0  0.0      0     0 ?        S<   06:32   0:00 [ext4-dio-unwrit]
+root       51  0.0  0.0      0     0 ?        S    06:32   0:00 [flush-179:0]
+root       63  0.9  0.5  26384  2576 ?        Ss   06:32   0:00 /usr/lib/systemd/systemd-journald
+root       84  0.7  0.1   3204   756 ?        Ss   06:32   0:00 /usr/lib/systemd/systemd-udevd
+root       99  0.0  0.0      0     0 ?        S    06:32   0:00 [flush-254:0]
+root      110  0.0  0.0      0     0 ?        S<   06:32   0:00 [loop0]
+root      123  0.0  0.0   5752   336 ?        Ss   06:32   0:00 /sbin/syslogd -b 5 -B 99
+root      135  0.0  0.0   5724   344 ?        Ss   06:32   0:00 /sbin/klogd
+root      140  2.4  0.7   9756  3732 tty2     S<s+ 06:32   0:00 /usr/bin/Xorg :0 -logfile /var/log/Xorg.0.log -ac -noreset +accessx 0 +dpmsphone -nolisten tcp -config /etc/X11/xorg.conf -configdir /etc/X11/xorg.conf.d
+root      154  0.1  0.0  12600   468 ?        Ss   06:32   0:00 /usr/bin/scim -d
+root      159  0.1  0.1   2904   740 ?        Ss   06:32   0:00 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation
+root      165  0.0  0.0   5536   100 ttyAMA0  Ss+  06:32   0:00 /sbin/agetty --keep-baud ttyAMA0 115200 38400 9600
+root      174  1.0  0.6  62304  3192 ?        Ssl  06:32   0:00 /usr/bin/amd
+root      175  2.5  0.3  52616  1988 ?        Ss   06:32   0:00 /usr/bin/launchpad_preloading_preinitializing_daemon                                                                                                                                                                                                          
+root      180  0.6  0.3 105228  1588 ?        S<l  06:32   0:00 /usr/bin/pulseaudio
+root      184  1.0  0.4 182884  2216 ?        Ssl  06:32   0:00 /usr/bin/sound_server -S
+root      185  0.5  0.4  24068  2168 ?        Ss   06:32   0:00 /usr/bin/deviced
+app       189  5.7  1.5  75000  7692 ?        Sl   06:32   0:01 /usr/bin/enlightenment -profile samsung -i-really-know-what-i-am-doing-and-accept-full-responsibility-for-it
+app       196  0.0  0.0   3088   152 ?        S    06:32   0:00 dbus-launch --exit-with-session /usr/bin/enlightenment -profile samsung -i-really-know-what-i-am-doing-and-accept-full-responsibility-for-it
+app       197  0.0  0.0   2640   212 ?        Ss   06:32   0:00 /usr/bin/dbus-daemon --fork --print-pid 4 --print-address 6 --session
+root      243 21.8  3.7 231300 19248 ?        S<sl 06:32   0:05 /usr/apps/com.samsung.di-camera-app/bin/di-camera-app
+app       246  0.0  0.0   9996   348 ?        Ss   06:32   0:00 /usr/lib/scim-1.0/scim-launcher -d -c simple -e hangul,ise-engine-default,ise-engine-sunpinyin,table,ise-default -f socket
+app       252  0.5  0.5  65768  2688 ?        Ssl  06:32   0:00 /usr/bin/isf-panel-efl -c socket -d
+app       253  3.5  1.1  78680  5760 ?        Sl   06:32   0:00 /usr/lib/scim-1.0/scim-helper-launcher --daemon --config socket --display :0 ise-default 12aa3425-f88d-45f4-a509-cee8dfe904e3
+root      267  0.0  0.0      0     0 ?        S    06:32   0:00 [irq/274-wheel]
+root      268  0.0  0.0      0     0 ?        S    06:32   0:00 [irq/265-jog1]
+root      269  0.0  0.0      0     0 ?        S    06:32   0:00 [irq/267-jog2]
+root      270  0.0  0.0      0     0 ?        S    06:32   0:00 [irq/340-grip_fr]
+root      271  0.0  0.0      0     0 ?        S    06:32   0:00 [irq/179-grip_ba]
+root      275  0.0  0.0      0     0 ?        S    06:32   0:00 [jbd2/mmcblk0p11]
+root      276  0.0  0.0      0     0 ?        S<   06:32   0:00 [ext4-dio-unwrit]
+root      277  0.0  0.0      0     0 ?        S    06:32   0:00 [jbd2/mmcblk0p14]
+root      278  0.0  0.0      0     0 ?        S<   06:32   0:00 [ext4-dio-unwrit]
+root      283  2.8  0.0      0     0 ?        S    06:32   0:00 [mmcqd/3]
+root      287 16.8  2.5 125868 12936 ?        S<l  06:32   0:01 /usr/bin/dfmsd
+root      295  0.4  0.2   6120  1252 ?        S<   06:32   0:00 /bin/sh /mnt/mmc/7hack/boot.sh
+root      299  0.0  0.0      0     0 ?        S    06:32   0:00 [flush-179:60]
+root      301 15.5  1.2 100920  6380 ?        Rs   06:33   0:00 /usr/apps/com.samsung.ap-setting-app/bin/ap-setting-app `zaybxcwdveuftgsh` __AUL_STARTTIME__ NAAAAAEEAAASAAAAX19BVUxfU1RBUlRUSU1FX18AEgAAADEzODg1MjU1NzkvOTQzOTk5AA== __AUL_CALLER_PID__ JwAAAAEEAAATAAAAX19BVUxfQ0FMTEVSX1BJRF9fAAQAAAAyNDMA __AUL_CALLER_APPID__ PwAAAAEEAAAVAAAAX19BVUxfQ0FMTEVSX0FQUElEX18AGgAAAGNvbS5zYW1zdW5nLmRpLWNhbWVyYS1hcHAA
+root      302 27.0  2.5 123984 12996 ?        S<l  06:33   0:01 dfmsd -t
+root      312  2.0  0.2   6120  1316 ?        S<   06:33   0:00 sh /mnt/mmc/7hack/diag.sh
+root      326  2.0  0.1   6148  1008 ?        R<   06:33   0:00 ps aux
+
+===== mod detection
+ls: cannot access /opt/usr/nx-on-wake: No such file or directory
+ls: cannot access /opt/usr/devel: No such file or directory
+ls: cannot access /opt/usr/devel/bin: No such file or directory
+/opt/home/root:
+total 12
+drwxr-xr-x 2 root root 4096 2016-04-04 15:21 .
+drwxr-xr-x 5 root root 4096 2016-04-04 15:21 ..
+2:if [ -x /opt/usr/nx-ks/init.sh ]; then
+-rwxr-xr-x 1 root root     79 2024-07-20 05:43 /usr/sbin/bluetoothd
+-rwxr-xr-x 1 root root 318384 2015-05-08 14:28 /usr/sbin/bluetoothd.orig
+
+===== network
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 16436 qdisc noqueue state UNKNOWN 
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+
+===== 7h-ctl version
+7Hack 0.1.0-wave0 on NX1 fw 1.41
+exit=0
+
+===== busybox
+BusyBox v1.35.0 (Debian 1:1.35.0-4+deb12u1+b1) multi-call binary.
+
+===== st focus pos (read-only)
+1215
+exit=0
+
+===== 7hack.log
+[7hack] diag boot Wed Jan  1 06:33:04 KST 2014 entry=dfms
+
+===== cpu cores
+0
+0
+1
+
+===== rtc
+2013-12-31
+21:33:05
+rtc0
+
+===== nx-ks2 hook
+#!/bin/bash
+if [ -x /opt/usr/nx-ks/init.sh ]; then
+  /opt/usr/nx-ks/init.sh
+fi
+total 4680
+drwxr-xr-x 5 root root    4096 2024-07-20 05:43 .
+drwxr-xr-x 5 root root    4096 2024-07-20 05:43 ..
+-rwxr-xr-x 1 root root    1802 2016-05-27 11:58 1HDR.sh
+drwxr-xr-x 2 root root    4096 2017-02-09 20:36 auto
+-rwxr-xr-x 1 root root    9001 2016-10-19 23:29 blackout
+-rwxr-xr-x 1 root root     100 2017-01-29 03:49 brb.sh
+-rwxr-xr-x 1 root root    3683 2016-09-28 22:14 br_current.sh
+-rwxr-xr-x 1 root root    2499 2016-11-05 07:24 brec.sh
+-rwxr-xr-x 1 root root    2638 2016-09-28 22:14 br_menu.sh
+-rwxr-xr-x 1 root root    1145 2016-10-18 15:28 br_set.sh
+-rwxr-xr-x 1 root root    1255 2016-10-18 21:02 br_up.sh
+-rwxr-xr-x 1 root root      84 2016-09-29 21:52 bt.sh
+-rwxr-xr-x 1 root root  916748 2014-07-08 08:38 busybox
+-rwxr-xr-x 1 root root      44 2016-09-28 22:14 camcorder_mode.sh
+-rwxr-xr-x 1 root root     209 2016-10-27 06:09 cButton.sh
+-rwxr-xr-x 1 root root     250 2016-10-27 13:02 cCheckbox.sh
+-rwxr-xr-x 1 root root    1843 2016-11-08 12:06 EV_AEL.sh
+-rwxr-xr-x 1 root root     898 2016-10-14 18:32 EV_DOWN.sh
+-rwxr-xr-x 1 root root      38 2016-10-14 19:43 EV_LEFT.sh
+-rwxr-xr-x 1 root root    1014 2016-10-13 11:31 EV_MOBILE.sh
+-rwxr-xr-x 1 root root     349 2016-10-24 21:12 EV_OK.sh
+-rwxr-xr-x 1 root root     859 2016-06-01 10:26 EV_RIGHT.sh
+-rwxr-xr-x 1 root root     510 2016-05-22 08:15 EV_S1.sh
+-rwxr-xr-x 1 root root     891 2016-09-28 22:14 EV_UP.sh
+-rwxr-xr-x 1 root root   19671 2016-04-26 20:20 focus_buttons
+-rwxr-xr-x 1 root root   26451 2016-07-11 06:08 focus_stack
+-rwxr-xr-x 1 root root     348 2016-10-18 15:23 fpspeed.sh
+-rwxr-xr-x 1 root root      83 2016-09-28 22:14 fstack.sh
+-rwxr-xr-x 1 root root    1098 2016-09-28 22:14 FullLoadNX1.sh
+-rwxr-xr-x 1 root root    1094 2016-09-28 22:14 FullLoad.sh
+-rwxr-xr-x 1 root root     703 2016-10-07 19:24 FullSaveNX1.sh
+-rwxr-xr-x 1 root root     701 2016-10-07 19:24 FullSave.sh
+-rwxr-xr-x 1 root root    4242 2016-09-28 22:14 gbr
+-rwxr-xr-x 1 root root     391 2016-10-18 02:12 gui_br_NX1.tp
+-rwxr-xr-x 1 root root     438 2016-10-18 02:12 gui_br.tp
+-rwxr-xr-x 1 root root     222 2016-06-07 17:57 gui_exit.sh
+-rwxr-xr-x 1 root root     356 2016-10-27 10:13 gui_focus.NX1
+-rwxr-xr-x 1 root root     360 2016-10-27 10:13 gui_focus.NX500
+-rwxr-xr-x 1 root root     366 2017-02-09 20:36 gui_func.NX1
+-rwxr-xr-x 1 root root     372 2017-02-09 20:36 gui_func.NX500
+-rwxr-xr-x 1 root root     266 2016-09-28 22:14 gui_ini.NX1
+-rwxr-xr-x 1 root root     274 2016-09-28 22:14 gui_ini.NX500
+-rwxr-xr-x 1 root root     290 2016-10-18 02:12 gui_profiles.NX1
+-rwxr-xr-x 1 root root     288 2016-10-18 02:12 gui_profiles.NX500
+-rwxr-xr-x 1 root root     612 2016-10-18 02:12 gui_ramp_ov.tp
+-rwxr-xr-x 1 root root     286 2016-10-18 02:12 gui_res.NX1
+-rwxr-xr-x 1 root root     355 2016-10-18 02:12 gui_res.NX500
+-rwxr-xr-x 1 root root     358 2017-02-09 20:36 gui_settings.NX1
+-rwxr-xr-x 1 root root     383 2017-02-09 20:36 gui_settings.NX500
+-rwxr-xr-x 1 root root     204 2016-10-18 02:12 gui_tl.NX1
+-rwxr-xr-x 1 root root     210 2016-10-18 02:12 gui_tl.NX500
+-rwxr-xr-x 1 root root     174 2016-06-14 06:28 hibernate.sh
+-rwxr-xr-x 1 root root     429 2017-02-10 14:59 init_auto.tp
+-rwxr-xr-x 1 root root    1301 2016-10-17 23:24 init.sh
+-rwxr-xr-x 1 root root  603448 2016-06-08 07:05 keyscan
+-rwxr-xr-x 1 root root      27 2016-06-07 20:27 loader.sh
+-rwxr-xr-x 1 root root     984 2016-10-17 06:57 loadgui.sh
+-rwxr-xr-x 1 root root     302 2016-10-24 21:12 menu.sh
+-rwxr-xr-x 1 root root   14130 2016-10-23 15:50 mod_gui
+#!/bin/bash
+waitforvideo() {
+	while [[ "${hevc[1]}" == "ON" ]]; do
+		sleep 1;
+		hevc=($(st pmu show | grep hevc)); 
+	done
+}
+hevc=($(st pmu show | grep hevc)); 
+if [[ "${hevc[1]}" == "ON" ]]; then 
+	/opt/usr/nx-ks/popup_timeout  "WARNING: NOT Loading in Video Mode !" 5
+	waitforvideo
+fi
+export HIB=a
+export EVAS_FONT_DPI=72
+export EINA_LOG_LEVELS=ecore_x:4,evas_main:1
+export HISTSIZE=1000
+export GTK_IM_MODULE_FILE=/opt/etc/gtk-2.0/gtk.immodules
+export LD_LIBRARY_PATH=:/usr/lib:/usr/lib/driver
+export ECORE_IMF_MODULE=isf
+export ECORE_INPUT_TIMEOUT_FIX=0
+export PATH="/usr/share/scripts:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/usr/devel/usr/sbin:/opt/usr/devel/usr/bin:/opt/usr/devel/sbin:/opt/usr/devel/bin"
+export EINA_LOG_DLOG_ENABLE=1
+export XMODIFIERS=@im=SCIM
+export EINA_LOG_LEVEL=1
+export SCIM_MODULE_PATH=/opt/apps/scim/lib/scim-1.0
+export ECORE_INPUT_FIX=1
+export XDG_CACHE_HOME=/tmp/.cache
+export EVAS_GL_NO_BLACKLIST=1
+export DISPLAY=:0
+export GTK_IM_MODULE=scim
+export EINA_LOG_SYSLOG_ENABLE=0
+export ELM_PROFILE=mobile
+export SHELL="/bin/sh"
+export SHLVL="2"
+export TERM="vt102"
+export USER="root"
+export LOGNAME="root"
+export MULTISENSE_SND_PLAYER="tizen_snd_player"
+nice -n +15 /opt/usr/nx-ks/keyscan /dev/event0 /dev/event1 /opt/usr/nx-ks/ &
+sync
+sync
+sync
+ls: cannot access /opt/usr/nx-ks/scripts: No such file or directory
+/opt/usr/nx-ks/auto:
+total 16
+drwxr-xr-x 2 root root 4096 2017-02-09 20:36 .
+drwxr-xr-x 5 root root 4096 2024-07-20 05:43 ..
+-rwxr-xr-t 1 root root 4096 2024-07-20 01:36 ._a_init.sh
+-rwxr-xr-x 1 root root  569 2024-07-20 05:44 a_init.sh
+
+===== st raw: cap iq af pos
+0000000  \0   f   c   s   _   p   o   s       :       1   2   1   5    
+0000020   f   c   s   _   p   o   s   _   t   e   s   t       :       1
+0000040   2   1   5  \r  \n  \r
+0000046
+
+===== 7h-ctl focus pos (fixed parser)
+1215
+
+===== st raw: capdtm AFMODE
+ UserData is AFMODE_MANUAL (0x70003)
+
+===== IPC test: LED blink via msg queue 0x8828
+exit=0

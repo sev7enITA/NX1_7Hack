@@ -1,0 +1,76 @@
+== ps at SIGTERM 42.58
+PID   PPID  PGID  SID   COMMAND
+    1     0     1     1 {systemd} /sbin/init
+    2     0     0     0 [kthreadd]
+    3     2     0     0 [ksoftirqd/0]
+    4     2     0     0 [kworker/0:0]
+    5     2     0     0 [kworker/u:0]
+    6     2     0     0 [rcu_kthread]
+    7     2     0     0 [khelper]
+    8     2     0     0 [kdevtmpfs]
+    9     2     0     0 [kworker/0:1]
+   10     2     0     0 [kblockd]
+   16     2     0     0 [display-workque]
+   17     2     0     0 [sync_supers]
+   18     2     0     0 [bdi-default]
+   19     2     0     0 [khubd]
+   20     2     0     0 [cfinteractive]
+   21     2     0     0 [kswapd0]
+   22     2     0     0 [fsnotify_mark]
+   23     2     0     0 [crypto]
+   29     2     0     0 [kworker/0:2]
+   30     2     0     0 [drd_switch]
+   31     2     0     0 [kworker/u:1]
+   32     2     0     0 [file-storage]
+   33     2     0     0 [irq/243-mms_ts]
+   34     2     0     0 [sdhci-card]
+   35     2     0     0 [dw-mci-card]
+   36     2     0     0 [dw-mci-card]
+   37     2     0     0 [dw-mci-card]
+   38     2     0     0 [kworker/u:2]
+   39     2     0     0 [kworker/u:3]
+   40     2     0     0 [krfcommd]
+   41     2     0     0 [mmcqd/1]
+   42     2     0     0 [deferwq]
+   43     2     0     0 [mmcqd/1boot0]
+   44     2     0     0 [mmcqd/1boot1]
+   45     2     0     0 [mmcqd/1rpmb]
+   46     2     0     0 [jbd2/mmcblk0p10]
+   47     2     0     0 [ext4-dio-unwrit]
+   51     2     0     0 [flush-179:0]
+   63     1    63    63 /usr/lib/systemd/systemd-journald
+   99     2     0     0 [flush-254:0]
+  110     2     0     0 [loop0]
+  123     1   123   123 /sbin/syslogd -b 5 -B 99
+  135     1   135   135 /sbin/klogd
+  140     1   140   140 /usr/bin/Xorg :0 -logfile /var/log/Xorg.0.log -ac -noreset +accessx 0 +dpmsphone -nolisten tcp -config /etc/X11/xorg.conf -configdir /etc/X11/xorg.conf.d
+  154     1   154   154 /usr/bin/scim -d
+  159     1   159   159 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation
+  165     1   165   165 /sbin/agetty --keep-baud ttyAMA0 115200 38400 9600
+  174     1   174   174 /usr/bin/amd
+  175     1   175   175 /usr/bin/launchpad_preloading_preinitializing_daemon                                                                                                                                                                                                          
+  180     1   179   179 /usr/bin/pulseaudio
+  184     1   184   184 /usr/bin/sound_server -S
+  185     1   185   185 /usr/bin/deviced
+  189     1   186   122 /usr/bin/enlightenment -profile samsung -i-really-know-what-i-am-doing-and-accept-full-responsibility-for-it
+  196     1   186   122 dbus-launch --exit-with-session /usr/bin/enlightenment -profile samsung -i-really-know-what-i-am-doing-and-accept-full-responsibility-for-it
+  197     1   197   197 /usr/bin/dbus-daemon --fork --print-pid 4 --print-address 6 --session
+  243     1   243   243 /usr/apps/com.samsung.di-camera-app/bin/di-camera-app
+  246     1   246   246 /usr/lib/scim-1.0/scim-launcher -d -c simple -e hangul,ise-engine-default,ise-engine-sunpinyin,table,ise-default -f socket
+  252     1   252   252 /usr/bin/isf-panel-efl -c socket -d
+  253   246   246   246 /usr/lib/scim-1.0/scim-helper-launcher --daemon --config socket --display :0 ise-default 12aa3425-f88d-45f4-a509-cee8dfe904e3
+  267     2     0     0 [irq/274-wheel]
+  268     2     0     0 [irq/265-jog1]
+  269     2     0     0 [irq/267-jog2]
+  270     2     0     0 [irq/340-grip_fr]
+  271     2     0     0 [irq/179-grip_ba]
+  275     2     0     0 [jbd2/mmcblk0p11]
+  276     2     0     0 [ext4-dio-unwrit]
+  277     2     0     0 [jbd2/mmcblk0p14]
+  278     2     0     0 [ext4-dio-unwrit]
+  283     2     0     0 [mmcqd/3]
+  287   243   243   243 /usr/bin/dfmsd
+  300     2     0     0 [flush-179:60]
+  302   175   302   302 /usr/apps/com.samsung.ap-setting-app/bin/ap-setting-app `zaybxcwdveuftgsh` __AUL_STARTTIME__ NAAAAAEEAAASAAAAX19BVUxfU1RBUlRUSU1FX18AEgAAADEzODg1MzEwMTgvNzc0Mzk5AA== __AUL_CALLER_PID__ JwAAAAEEAAATAAAAX19BVUxfQ0FMTEVSX1BJRF9fAAQAAAAyNDMA __AUL_CALLER_APPID__ PwAAAAEEAAAVAAAAX19BVUxfQ0FMTEVSX0FQUElEX18AGgAAAGNvbS5zYW1zdW5nLmRpLWNhbWVyYS1hcHAA
+  306     1   306   306 /bin/sh /mnt/mmc/7hack/installer/install.sh
+  436   306   306   306 ps -o pid,ppid,pgid,sid,args

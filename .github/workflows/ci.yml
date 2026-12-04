@@ -1,0 +1,31 @@
+name: 7Hack Verification CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify SLP firmware tool tests
+        run: python3 tests/test_slpfw.py
+      - name: Compile-check Python tooling
+        run: python3 -m py_compile tools/*.py tests/*.py
+      - name: Syntax-check payload shell scripts
+        run: |
+          for f in $(find sdcard/7hack -type f \( -name '*.sh' -o -path '*/cgi-bin/*' \)); do
+            sh -n "$f"
+          done
+      - name: Static safety guards
+        run: |
+          ! grep -rnE 'prefman (get|set) [13] ' sdcard/7hack/payload/scripts/
+          ! grep -rn 'busybox nice' sdcard/7hack/
+          test ! -e firmware/nx1.bin

@@ -1,0 +1,3 @@
+#!/bin/sh
+# 7Hack entry point when the one-time nx-on-wake master mod is installed.
+ENTRY=nx-on-wake exec /bin/sh /mnt/mmc/7hack/boot.sh

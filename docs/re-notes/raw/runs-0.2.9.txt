@@ -1,0 +1,5 @@
+7Hack 0.2.9-backup run 20140101-132021 started at 34.50 usb=2 keepawake=none
+7Hack 0.2.9-backup run 20140101-132221 started at 34.55 usb=2 keepawake=none
+7Hack 0.2.9-backup run 20140101-132421 started at 34.74 usb=2 keepawake=none
+7Hack 0.2.9-backup run 20140101-132609 started at 34.94 usb=0 keepawake=none
+7Hack 0.2.9-backup run 20140101-132659 started at 34.99 usb=0 keepawake=none

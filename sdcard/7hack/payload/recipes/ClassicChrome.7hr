@@ -1,0 +1,7 @@
+# 7Hack Portable Film Simulation Recipe v1 (.7hr)
+# name=ClassicChrome
+# desc=Documentary film look: restrained saturation, deep cyan-greens, subtle micro-contrast
+# lut=builtin:chrome
+pref 0x3a4 2
+pref 0x604 0
+pref 0x608 0

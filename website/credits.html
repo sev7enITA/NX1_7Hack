@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open-Source Credits &amp; Acknowledgements — Samsung NX1 · 7Hack 2026</title>
+  <meta name="description" content="Full credits and gratitude to the GitHub repositories, pioneers, official open-source projects, and Samsung NX communities that made Samsung NX1 7Hack 2026 possible.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/styles.css?v=1.3.4">
+  <script defer src="./assets/i18n.js?v=1.3.4"></script>
+  <script defer src="./assets/subpage.js?v=1.3.4"></script>
+</head>
+<body data-page-title-key="credits_page_title" data-page-desc-key="credits_meta_desc">
+  <a class="skip-link" href="#main-content" data-i18n="skip_link">Skip to main content</a>
+
+  <header class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <a href="./index.html" class="brand" data-i18n-aria="brand_aria" aria-label="Back to top — NX1 7Hack">
+        <span class="brand-reticle" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="4.5" stroke="#22D3EE" stroke-width="1.5"/>
+            <path d="M12 2V6M12 18V22M2 12H6M18 12H22" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </span>
+        <span class="brand-text">NX1 · 7HACK</span>
+        <span class="badge badge-mono badge-cyan" id="navFwBadge">fw 1.41</span>
+      </a>
+
+      <nav class="topnav" id="topnav" data-i18n-aria="nav_aria" aria-label="Main navigation">
+        <a href="./index.html" data-i18n="nav_home">Overview</a>
+        <a href="./index.html#architettura" data-i18n="nav_arch">Architecture</a>
+        <a href="./index.html#grafo" data-i18n="nav_graph">Entity Graph</a>
+        <a href="./index.html#customfw" data-i18n="nav_custom">Custom FW &amp; Exploits</a>
+        <a href="./index.html#competitor" data-i18n="nav_comp">2026 Competitors</a>
+        <a href="./about.html" data-i18n="nav_about">About</a>
+        <a href="./credits.html" class="nav-active" data-i18n="nav_credits">Credits</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="legend-popover-wrap">
+          <button type="button" class="btn btn-sm btn-ghost" id="legendToggle" aria-expanded="false" aria-controls="legendPopover">
+            <span class="dot dot-emerald" aria-hidden="true"></span>
+            <span data-i18n="legend_btn">Evidence</span>
+          </button>
+          <div class="legend-popover" id="legendPopover" role="dialog" data-i18n-aria="legend_title" aria-label="Technical Evidence Levels" hidden>
+            <div class="legend-popover-title" data-i18n="legend_title">Technical Evidence Levels</div>
+            <ul class="legend-list">
+              <li data-i18n-html="legend_v_html"><span class="ev-badge ev-V">[V]</span> <strong>Verified on Camera / Disassembly:</strong> confirmed by real hardware field test or direct binary disassembly.</li>
+              <li data-i18n-html="legend_s_html"><span class="ev-badge ev-S">[S]</span> <strong>Static Analysis:</strong> deduced from ELF symbols, scripts, kernel strings, or partition layout.</li>
+              <li data-i18n-html="legend_i_html"><span class="ev-badge ev-I">[I]</span> <strong>Hypothesis / Research:</strong> candidate mechanism pending hardware or donor-body validation.</li>
+              <li data-i18n-html="legend_w_html"><span class="ev-badge ev-W">[W]</span> <strong>Web / Upstream:</strong> community documentation, AGPL-3.0 repos, or competitor specs.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lang-switch" id="langSwitch" role="group" data-i18n-aria="lang_aria" aria-label="Language selector">
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true" lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ko" aria-pressed="false" lang="ko">한국어</button>
+        </div>
+
+        <button type="button" class="btn btn-sm btn-outline" id="themeToggle" data-i18n-aria="theme_aria" aria-label="Toggle light or dark theme">
+          <span class="theme-icon" id="themeIcon" aria-hidden="true">☀</span>
+          <span id="themeLabel" data-i18n="theme_light">Light</span>
+        </button>
+
+        <button type="button" class="btn btn-sm btn-ghost mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="topnav" data-i18n="menu_btn" data-i18n-aria="menu_aria" aria-label="Open navigation menu">
+          ☰ Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="subpage-hero">
+      <div class="container">
+        <div class="hero-eyebrow" data-i18n="credits_eyebrow">ACKNOWLEDGEMENTS &amp; LICENSE COMPLIANCE</div>
+        <h1 data-i18n-html="credits_h1">Repositories, Pioneers &amp; Communities Thanked</h1>
+        <p class="hero-subhead" data-i18n-html="credits_lead_html">
+          <strong>7Hack 2026</strong> is an independent, standalone implementation engineered by Fabrizio Degni. We never redistribute proprietary Samsung binaries or unlicensed mod code — and we stand proudly on the shoulders of the reverse engineers, open-source maintainers, and photographers below.
+        </p>
+        <div class="hero-cta-row">
+          <a href="./index.html" class="btn btn-primary" data-i18n="about_cta_home">Back to Technical Monograph</a>
+          <a href="./about.html" class="btn btn-outline" data-i18n="nav_about">About</a>
+          <a href="https://www.fabriziodegni.com" target="_blank" rel="noopener" class="btn btn-secondary">fabriziodegni.com ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker" data-i18n="credits_sec1_kicker">01 · REVERSE ENGINEERING REPOSITORIES &amp; PIONEERS</div>
+          <h2 data-i18n-html="credits_sec1_h2">Foundational Codebases &amp; Security/Firmware Research</h2>
+        </header>
+        <div class="credits-grid">
+          <article class="panel credit-card">
+            <div>
+              <div class="credit-meta" data-i18n-html="cred_1_author">Otto Kiksmaler, Georg Lukas &amp; contributors · AGPL-3.0</div>
+              <h3 data-i18n="cred_1_title">ottokiksmaler / nx500_nx1_modding</h3>
+              <p class="muted-sm" data-i18n-html="cred_1_desc_html">Cornerstone Samsung NX RE knowledge base: <code>st</code> / DFMS / <code>prefman</code> control conventions, telnet, PTP, msg-queue IPC, and upstream AGPL-3.0 helpers (<code>mod_gui</code>, <code>popup_*</code>, <code>keyscan</code>, <code>focus_stack</code>, <code>onscreen_key</code>, <code>poker</code>, <code>mod_lapse</code>) shipped with full source inside <code>7hack/LICENSES/source/</code>.</p>
+            </div>
+            <div class="credit-links">
+              <a href="https://github.com/ottokiksmaler/nx500_nx1_modding" target="_blank" rel="noopener">GitHub Repo ↗</a>
+            </div>
+          </article>
+
+          <article class="panel credit-card">
+            <div>
+              <div class="credit-meta" data-i18n-html="cred_2_author">Georg Lukas · GPLv3 / Historical Archive</div>
+              <h3 data-i18n-html="cred_2_title">ge0rg / samsung-nx-hacks &amp; nx-ks-mod</h3>
+              <p class="muted-sm" data-i18n-html="cred_2_desc_html">SLP firmware container anatomy inspiration for <code>slpfw.py</code>, NX1 partition tooling, and preserving historical NX-KS / NX-KS2 knowledge for the community.</p>
+            </div>
+            <div class="credit-links">
+              <a href="https://github.com/ge0rg/samsung-nx-hacks" target="_blank" rel="noopener">samsung-nx-hacks ↗</a>
+              <a href="https://github.com/ge0rg/nx-ks-mod" target="_blank" rel="noopener">nx-ks-mod ↗</a>
+            </div>
+          </article>
+
+          <article class="panel credit-card">
+            <div>
+              <div class="credit-meta" data-i18n-html="cred_3_author">KinoSeed · Reference Study Only (Zero Code Reused)</div>
+              <h3 data-i18n-html="cred_3_title">KinoSeed — NX-KS &amp; NX-KS2 2.88</h3>
+              <p class="muted-sm" data-i18n-html="cred_3_desc_html">Studied structurally for UX benchmarks (on-screen toggle button, bitrate targets, profiles, ramping, stealth mode) to design clean-room, symbol-verified 7Hack implementations without reusing unlicensed artifacts.</p>
+            </div>
+            <div class="credit-links">
+              <span class="mono tag-muted">Zero Proprietary/Unlicensed Reuse</span>
+            </div>
+          </article>
+
+          <article class="panel credit-card">
+            <div>
+              <div class="credit-meta" data-i18n-html="cred_4_author">Vasile Dumitrescu · GPLv3</div>
+              <h3 data-i18n-html="cred_4_title">Vasile Dumitrescu — nx-patch &amp; nx-on-wake</h3>
+              <p class="muted-sm" data-i18n-html="cred_4_desc_html">Pioneered codec bitrate slots in <code>libmmutil_movie.so</code> and hibernation snapshot refresh workflows on Tizen/DRIMe V cameras.</p>
+            </div>
+            <div class="credit-links">
+              <a href="https://github.com/vasi/nx-patch" target="_blank" rel="noopener">nx-patch ↗</a>
+            </div>
+          </article>
+
+          <article class="panel credit-card">
+            <div>
+              <div class="credit-meta" data-i18n-html="cred_5_author">WApaperplane · Bootloader &amp; Recovery RE</div>
+              <h3 data-i18n="cred_5_title">WApaperplane / nx500-dnloader</h3>
+              <p class="muted-sm" data-i18n-html="cred_5_desc_html">Deep analysis of Samsung DRIMe V <code>boot0</code>, PL011 UART interactive shell, and hardware GPIO recovery branches that shaped 7Hack’s brick-prevention architecture.</p>
+            </div>
+            <div class="credit-links">
+              <a href="https://github.com/WApaperplane/nx500-dnloader" target="_blank" rel="noopener">GitHub Repo ↗</a>
+            </div>
+          </article>
+
+          <article class="panel credit-card">
+            <div>
+              <div class="credit-meta" data-i18n-html="cred_6_author">Community Innovators · Web Remote, LUTs &amp; RE</div>
+              <h3 data-i18n-html="cred_6_title">mewlips &amp; Metol (NX500) + REVPKD + LUMIX/Fuji Color Reference</h3>
+              <p class="muted-sm" data-i18n-html="cred_6_desc_html"><code>nx-remote-controller-mod</code> browser control concepts, <strong>Metol</strong> (Nov 2026 AGPL-3.0 NX500 benchmark), early <strong>REVPKD</strong> findings, and Panasonic LUMIX Real Time LUT &amp; Fujifilm color science inspiration behind 7Hack’s 14 original clean-room <code>.cube</code> presets (zero proprietary LUT redistribution).</p>
+            </div>
+            <div class="credit-links">
+              <a href="https://github.com/mewlips/nx-remote-controller-mod" target="_blank" rel="noopener">nx-remote-controller-mod ↗</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker" data-i18n="credits_sec2_kicker">02 · OFFICIAL OPEN SOURCE, SYSTEM LIBRARIES &amp; BUILD STACK</div>
+          <h2 data-i18n-html="credits_sec2_h2">Upstream Tooling, Kernels &amp; Standards</h2>
+        </header>
+        <div class="credits-grid">
+          <article class="panel credit-card">
+            <h3 data-i18n="cred_oss1_title">Samsung Open Source Release Center (NX1 linux-3.5)</h3>
+            <p class="muted-sm" data-i18n-html="cred_oss1_desc_html">Official GPL kernel sources (<code>gpio_map_nx1.h</code>, <code>board-d5_nx1.c</code>, <code>drime5_wdt.c</code>, <code>slp.c</code>, <code>d5_dp_mlcd_ipu2</code>, <code>slp_multi</code> USB gadget), essential for understanding hardware safety without guessing.</p>
+          </article>
+          <article class="panel credit-card">
+            <h3 data-i18n-html="cred_oss2_title">Debian busybox-static (GPL-2.0) &amp; GNU ARM Toolchain</h3>
+            <p class="muted-sm" data-i18n-html="cred_oss2_desc_html">Standalone BusyBox (<code>httpd</code>, <code>ftpput</code>, <code>udhcpd</code>, <code>telnetd</code>) plus Debian <code>arm-linux-gnueabi-gcc</code> &amp; QEMU user-mode emulation executing real camera <code>ld-2.13.so</code> tests in Docker.</p>
+          </article>
+          <article class="panel credit-card">
+            <h3 data-i18n-html="cred_oss3_title">Tizen EFL 1.7.99, IJG libjpeg 8 &amp; DRIMe V ABI Research</h3>
+            <p class="muted-sm" data-i18n-html="cred_oss3_desc_html">On-camera libraries studied strictly via sysroot inspection so <code>crt0-dyn.S</code> links cleanly against native Xorg/Elementary HUD, <code>libjpeg.so.8</code> streaming, and <code>libudd5.so</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker" data-i18n="credits_sec3_kicker">03 · COMMUNITIES, FORUMS &amp; SITES</div>
+          <h2 data-i18n-html="credits_sec3_h2">Where Photographers &amp; Engineers Kept the NX System Alive</h2>
+        </header>
+        <div class="credits-grid">
+          <article class="panel credit-card">
+            <h3 data-i18n-html="cred_com1_title">DPReview Samsung NX Forum &amp; Threads</h3>
+            <p class="muted-sm" data-i18n="cred_com1_desc">Ten years of real-world NX1/NX500 lens testing, Gamma DR workflows, battery diagnostics, and persistent firmware discussions.</p>
+            <div class="credit-links"><a href="https://www.dpreview.com/forums/1059" target="_blank" rel="noopener">DPReview NX Forum ↗</a></div>
+          </article>
+          <article class="panel credit-card">
+            <h3 data-i18n-html="cred_com2_title">EOSHD &amp; Personal-View (NX1 4K Cinema Community)</h3>
+            <p class="muted-sm" data-i18n="cred_com2_desc">Filmmaker feedback on 4K H.265 codecs, bitrate ceilings, false color, anamorphic shooting, and clean HDMI monitoring.</p>
+            <div class="credit-links"><a href="https://www.eoshd.com/comments/forum/25-samsung/" target="_blank" rel="noopener">EOSHD Samsung ↗</a></div>
+          </article>
+          <article class="panel credit-card">
+            <h3 data-i18n-html="cred_com3_title">Magic Lantern &amp; GitHub Open Camera Movement</h3>
+            <p class="muted-sm" data-i18n="cred_com3_desc">Conceptual standard-bearer for Auto-ETTR, computational exposure tools, scopes, and safety-first non-destructive SD card experimentation.</p>
+            <div class="credit-links"><a href="https://magiclantern.fm" target="_blank" rel="noopener">Magic Lantern ↗</a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker" data-i18n="credits_sec4_kicker">04 · SHIPPED PACKAGE INVENTORY (LICENSES/THIRD-PARTY.md)</div>
+          <h2 data-i18n="credits_sec4_h2">Exact Licence Separation Inside NX1-7Hack-1.3.4-sdcard.zip</h2>
+        </header>
+        <div class="panel table-panel">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="credits_tbl_th1">Component(s)</th>
+                  <th data-i18n="credits_tbl_th2">Origin / Upstream</th>
+                  <th data-i18n="credits_tbl_th3">Licence</th>
+                  <th data-i18n="credits_tbl_th4">Source Availability</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>7h-menu</code>, <code>7h-popup</code>, <code>7h-button</code>, <code>7h-ctl</code>, <code>7h-keys</code>, <code>7h-vision</code>, <code>7h-hud</code>, <code>7h-stack</code>, <code>7h-lut3d</code>, <code>7h-holygrail</code>, <code>7h-exif</code>, <code>7h-precapture</code>, <code>7hack-wake</code>, <code>luts/*.cube</code> (clean-room LUMIX/Fuji-inspired), <code>tools/gen_luts.py</code>, <code>tools/gen_ui_assets.py</code>, <code>GUIDA-UTENTE.txt</code>, <code>*.sh</code>, <code>.7hr</code></td>
+                  <td>7Hack by <a href="https://www.fabriziodegni.com" target="_blank" rel="noopener">Fabrizio Degni</a></td>
+                  <td><span class="ev-badge ev-V">AGPL-3.0 / GPLv3</span></td>
+                  <td><code>src/</code>, <code>tools/</code> &amp; <code>sdcard/</code> in 7Hack repository</td>
+                </tr>
+                <tr>
+                  <td><code>keyscan</code>, <code>mod_gui</code>, <code>popup_ok</code>, <code>popup_entry</code>, <code>popup_timeout</code>, <code>focus_stack</code>, <code>focus_buttons</code>, <code>poker</code>, <code>onscreen_key</code>, <code>shutter_to_rec</code>, <code>mod_lapse</code></td>
+                  <td><a href="https://github.com/ottokiksmaler/nx500_nx1_modding" target="_blank" rel="noopener">ottokiksmaler/nx500_nx1_modding</a> @ <code>485bbf4</code></td>
+                  <td><span class="ev-badge ev-W">GNU AGPL-3.0</span></td>
+                  <td><code>7hack/LICENSES/source/nx500_nx1_modding/</code></td>
+                </tr>
+                <tr>
+                  <td><code>busybox</code> (static armel)</td>
+                  <td><a href="https://busybox.net" target="_blank" rel="noopener">Debian busybox-static</a></td>
+                  <td><span class="ev-badge ev-S">GNU GPL-2.0</span></td>
+                  <td><code>https://sources.debian.org/src/busybox/</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand footer-brand">
+            <span class="brand-text">NX1 · 7HACK 2026</span>
+            <span class="badge badge-mono badge-emerald">AGPL-3.0</span>
+          </div>
+          <p class="footer-text" data-i18n-html="footer_text_html">
+            Technical monograph and research portal for Samsung NX1 custom firmware (DRIMe V / Tizen Linux, <code>fw 1.41</code>). This static site <strong>contains and redistributes zero proprietary Samsung binaries</strong> (no <code>NX1.bin</code> or extracted images); personal Wi-Fi/BT entries in <code>prefman.json</code> are redacted.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n-html="footer_lic_h4">R&amp;D, Author &amp; Credits</h4>
+          <ul class="footer-list">
+            <li data-i18n-html="footer_lic_1_html"><strong>R&amp;D &amp; Architecture:</strong> <a href="https://www.fabriziodegni.com" target="_blank" rel="noopener">Fabrizio Degni</a> — <a href="https://github.com/sev7enITA/NX1_7Hack" target="_blank" rel="noopener">GitHub Repo</a> · <a href="./about.html">About</a> · <a href="./credits.html">Open-Source Credits</a>.</li>
+            <li data-i18n-html="footer_lic_2_html"><strong>AGPL-3.0 &amp; Pioneers:</strong> derived helpers (<code>keyscan</code>, <code>mod_gui</code>, <code>popup_*</code>) use AGPL-3.0; building on research by Otto Kiksmaler, Georg Lukas, Vasile Dumitrescu, WApaperplane, KinoSeed, mewlips, and Metol.</li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n-html="footer_dep_h4_html">Hostinger Deploy Checklist (<code>public_html</code>)</h4>
+          <ul class="footer-list mono-list">
+            <li data-i18n-html="footer_dep_1_html">1. Extract <code>website-hostinger.zip</code> into <code>public_html/</code> (or subfolder).</li>
+            <li data-i18n-html="footer_dep_2_html">2. Verify <code>.htaccess</code> is active (GZIP/Brotli on <code>firmware-files.json</code>: 2.4 MB → ~320 KB).</li>
+            <li data-i18n-html="footer_dep_3_html">3. Confirm <code>index.html</code>, <code>about.html</code>, <code>credits.html</code>, <code>assets/</code>, and <code>data/en/</code> + <code>data/ko/</code> are present.</li>
+            <li data-i18n-html="footer_dep_4_html">4. Local test: <code>cd website &amp;&amp; python3 -m http.server 8080</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-author-bar">
+          <span data-i18n="footer_bottom_title">Samsung NX1 · 7Hack 2026 — Bilingual Technical Portal (EN / 한국어)</span>
+          <span class="footer-author-pill" data-i18n-html="footer_author_html">R&amp;D from <a href="https://www.fabriziodegni.com" target="_blank" rel="noopener">Fabrizio Degni</a> · <a href="https://github.com/sev7enITA/NX1_7Hack" target="_blank" rel="noopener">GitHub</a> · <a href="./about.html">About</a> · <a href="./credits.html">Credits</a></span>
+        </div>
+        <span class="mono">v1.3.4 · <a href="https://github.com/sev7enITA/NX1_7Hack" target="_blank" rel="noopener">GitHub</a> · <a href="./index.html" data-i18n="nav_home">Overview</a> · <a href="./about.html" data-i18n="nav_about">About</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

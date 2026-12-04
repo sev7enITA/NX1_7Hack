@@ -1,0 +1,436 @@
+[ 0:    0.000000] I/KERNEL       (K   0): Booting Linux on physical CPU 0
+[ 0:    0.000000] I/KERNEL       (K   0): Initializing cgroup subsys cpu
+[ 0:    0.000000] I/KERNEL       (K   0): Linux version 3.5.0 (jhny.park@SWDA7604) (gcc version 4.4.1 (Sourcery G++ Lite 2010q1-202) ) #1456 PREEMPT Fri Aug 7 17:12:47 KST 2015
+[ 0:    0.000000] I/KERNEL       (K   0): CPU: ARMv7 Processor [414fc091] revision 1 (ARMv7), cr=10c53c7d
+[ 0:    0.000000] I/KERNEL       (K   0): CPU: PIPT / VIPT nonaliasing data cache, VIPT aliasing instruction cache
+[ 0:    0.000000] I/KERNEL       (K   0): Machine: Samsung-DRIMe5-ES
+[ 0:    0.000000] I/KERNEL       (K   0): cma: CMA: reserved 256 MiB at 96000000
+[ 0:    0.000000] I/KERNEL       (K   0): cma: CMA: reserved 128 MiB at 8e000000
+[ 0:    0.000000] I/KERNEL       (K   0): Memory policy: ECC disabled, Data cache writeback
+[ 0:    0.898855] I/KERNEL       (K   0): On node 0 totalpages: 131072
+[ 0:    0.908445] I/KERNEL       (K   0): free_area_init_node: node 0, pgdat c0a47ac0, node_mem_map c0a7b000
+[ 0:    0.908454] I/KERNEL       (K   0):   Normal zone: 1024 pages used for memmap
+[ 0:    0.908461] I/KERNEL       (K   0):   Normal zone: 0 pages reserved
+[ 0:    0.908468] I/KERNEL       (K   0):   Normal zone: 130048 pages, LIFO batch:31
+[ 0:    0.947251] I/KERNEL       (K   0): L310 cache controller enabled
+[ 0:    0.947266] I/KERNEL       (K   0): l2x0: 16 ways, CACHE_ID 0x4100fcc8, AUX_CTRL 0x40030001, Cache size: 262144 B
+[ 0:    0.947363] I/KERNEL       (K   0): pcpu-alloc: s0 r0 d32768 u32768 alloc=1*32768
+[ 0:    0.947375] I/KERNEL       (K   0): pcpu-alloc: [0] 0 
+[ 0:    0.947391] I/KERNEL       (K   0): Built 1 zonelists in Zone order, mobility grouping on.  Total pages: 130048
+[ 0:    0.947400] I/KERNEL       (K   0): Kernel command line: console=ttyAMA0,115200n8 mem=512M hibernate=nocompress root=/dev/mmcblk0p10 rw rootfstype=ext4 rootwait  noresume user_debug=255
+[ 0:    0.947551] I/KERNEL       (K   0): PID hash table entries: 2048 (order: 1, 8192 bytes)
+[ 0:    0.948008] I/KERNEL       (K   0): Dentry cache hash table entries: 65536 (order: 6, 262144 bytes)
+[ 0:    0.948669] I/KERNEL       (K   0): Inode-cache hash table entries: 32768 (order: 5, 131072 bytes)
+[ 0:    0.970070] I/KERNEL       (K   0): Memory: 512MB = 512MB total
+[ 0:    0.970077] I/KERNEL       (K   0): Memory: 115000k/115000k available, 409288k reserved, 0K highmem
+[ 0:    0.970106] I/KERNEL       (K   0): Virtual kernel memory layout:
+[ 0:    0.970106] I/KERNEL       (K   0):     vector  : 0xffff0000 - 0xffff1000   (   4 kB)
+[ 0:    0.970106] I/KERNEL       (K   0):     fixmap  : 0xfff00000 - 0xfffe0000   ( 896 kB)
+[ 0:    0.970106] I/KERNEL       (K   0):     vmalloc : 0xe0800000 - 0xff000000   ( 488 MB)
+[ 0:    0.970106] I/KERNEL       (K   0):     lowmem  : 0xc0000000 - 0xe0000000   ( 512 MB)
+[ 0:    0.970106] I/KERNEL       (K   0):     modules : 0xbf000000 - 0xc0000000   (  16 MB)
+[ 0:    0.970106] I/KERNEL       (K   0):       .text : 0xc0008000 - 0xc09e16a0   (10086 kB)
+[ 0:    0.970106] I/KERNEL       (K   0):       .init : 0xc09e2000 - 0xc09ffbbc   ( 119 kB)
+[ 0:    0.970106] I/KERNEL       (K   0):       .data : 0xc0a00000 - 0xc0a49898   ( 295 kB)
+[ 0:    0.970106] I/KERNEL       (K   0):        .bss : 0xc0a498bc - 0xc0a7a7d0   ( 196 kB)
+[ 0:    0.970239] I/KERNEL       (K   0): SLUB: Genslabs=11, HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[ 0:    0.970320] I/KERNEL       (K   0): NR_IRQS:368
+[ 0:    0.972125] I/KERNEL       (K   0): sched_clock: 16 bits at 2kHz, resolution 400000ns, wraps every 26214ms
+[ 0:    0.972233] I/KERNEL       (K   0): Console: colour dummy device 80x30
+[ 0:    1.062190] I/KERNEL       (K   0): Calibrating delay loop... 1594.16 BogoMIPS (lpj=7970816)
+[ 0:    1.062195] I/KERNEL       (K   0): pid_max: default: 4096 minimum: 301
+[ 0:    1.062328] I/KERNEL       (K   0): Security Framework initialized
+[ 0:    1.062372] I/KERNEL       (K   0): Mount-cache hash table entries: 512
+[ 0:    1.062841] I/KERNEL       (K   0): Initializing cgroup subsys cpuacct
+[ 0:    1.062858] I/KERNEL       (K   0): Initializing cgroup subsys devices
+[ 0:    1.062866] I/KERNEL       (K   0): Initializing cgroup subsys freezer
+[ 0:    1.062874] I/KERNEL       (K   0): Initializing cgroup subsys blkio
+[ 0:    1.062939] I/KERNEL       (K   0): CPU: Testing write buffer coherency: ok
+[ 0:    1.063102] I/KERNEL       (K   1): Setting up static identity map for 0x8641fc90 - 0x8641fce8
+[ 0:    1.063688] I/KERNEL       (K   1): devtmpfs: initialized
+[ 0:    1.064982] I/KERNEL       (K   1): dummy: 
+[ 0:    1.087356] I/KERNEL       (K   1): NET: Registered protocol family 16
+[ 0:    1.089470] I/KERNEL       (K   1): DMA: preallocated 256 KiB pool for atomic coherent allocations
+[ 0:    1.089920] I/KERNEL       (K   1): drime5_es_init() 
+[ 0:    1.090117] I/KERNEL       (K   1): DRIMeV Power Management
+[ 0:    1.091440] I/KERNEL       (K   1): [arch/arm/mach-drime5/board-d5_nx1.c, fn:drime5_es_init, 3636] wm8962
+[ 0:    1.092620] I/KERNEL       (K   1): DRIME5: Adaptive Support Voltage init
+[ 0:    1.092645] I/KERNEL       (K   1): DRIME5: IDS : 26(ISP), 38(ARM) PROMISE : 87 RESULT : 6
+[ 0:    1.092652] I/KERNEL       (K   1): DRIME5 ASV : 6 Group
+[ 0:    1.093141] I/KERNEL       (K   1): Serial: AMBA PL011 UART driver
+[ 0:    1.093223] I/KERNEL       (K   1): uart0: ttyAMA0 at MMIO 0x10038000 (irq = 97) is a PL011 rev3
+[ 0:    1.098999] I/KERNEL       (K   1): console [ttyAMA0] enabled
+[ 0:    1.099199] I/KERNEL       (K   1): uart1: ttyAMA1 at MMIO 0x10039000 (irq = 98) is a PL011 rev3
+[ 0:    1.099478] I/KERNEL       (K   1): bio: create slab <bio-0> at 0
+[ 0:    1.103075] I/KERNEL       (K   1): input: Drime5 GPIO Keyboard as /devices/virtual/input/input0
+[ 0:    1.103372] I/KERNEL       (K   1): input: Drime5 ADC Keyboard as /devices/platform/d5keys-polled/input/input1
+[ 0:    1.104718] I/KERNEL       (K  15): key_masked (grip_back_jog)
+[ 0:    1.109058] I/KERNEL       (K   1): io scheduler cfq registered (default)
+[ 0:    1.109285] I/KERNEL       (K   1): misc bwprobe: device registered as /dev/bwprobe
+[ 0:    1.109752] I/KERNEL       (K   1): Registered led device: af
+[ 0:    1.109808] I/KERNEL       (K   1): Registered led device: card
+[ 0:    1.109992] I/KERNEL       (K   1): VFP support v0.3: implementor 41 architecture 3 part 30 variant 9 rev 4
+[ 0:    1.112301] I/KERNEL       (K   9): key_masked (tnlcd)
+[ 0:    1.115981] I/KERNEL       (K   1): PM: Registered nosave memory: 000000008e100000 - 0000000090100000
+[ 0:    1.116104] I/KERNEL       (K   1): [drm] Initialized drm 1.1.0 20060810
+[ 0:    1.116864] I/KERNEL       (K   1): i2c i2c-0: attached drime5_ddc into i2c adapter successfully
+[ 0:    1.116917] I/KERNEL       (K   1): 
+[ 0:    1.116917] I/KERNEL       (K   1): HDMI DD Probe Success!
+[ 0:    1.116948] I/KERNEL       (K   1): d5_hdmi_probe: probe done
+[ 0:    1.117115] I/KERNEL       (K   1): drime5_hdmi_cec_probe: probe done
+[ 0:    1.117194] I/KERNEL       (K   1): drime5_drm_hdmi_probe: started
+[ 0:    1.117212] I/KERNEL       (K   1): drime5_drm_hdmi_probe: probe done
+[ 0:    1.118203] I/KERNEL       (K   1): [drm] Supports vblank timestamp caching Rev 1 (10.10.2010).
+[ 0:    1.118215] I/KERNEL       (K   1): [drm] No driver support for vblank timestamp query.
+[ 0:    1.119586] I/KERNEL       (K   1): PM: Registered nosave memory: 0000000090100000 - 00000000905f2000
+[ 0:    1.122041] I/KERNEL       (K   1): PM: Registered nosave memory: 0000000090600000 - 000000009172a000
+[ 0:    1.126939] I/KERNEL       (K   1): PM: Registered nosave memory: 0000000091800000 - 00000000937a4000
+[ 0:    1.128177] I/KERNEL       (K   1): fb0:  frame buffer device
+[ 0:    1.128191] I/KERNEL       (K   1): drm: registered panic notifier
+[ 0:    1.128210] I/KERNEL       (K   1): [drm] Initialized drime5 1.0.0 20140226 on minor 0
+[ 0:    1.128277] I/KERNEL       (K   1): Register CMA nosave region
+[ 0:    1.128288] I/KERNEL       (K   1): PM: Registered nosave memory: 0000000096000000 - 00000000a6000000
+[ 0:    1.128294] I/KERNEL       (K   1): Register text nosave region
+[ 0:    1.132455] I/KERNEL       (K   1): VDD_TOP: 770 <--> 1400 mV at 1020 mV 
+[ 0:    1.135691] I/KERNEL       (K   1): VDD_APSYS: 770 <--> 1400 mV at 1040 mV 
+[ 0:    1.138532] I/KERNEL       (K   1): VDD_ISP: 770 <--> 1400 mV at 1030 mV 
+[ 0:    1.139742] I/KERNEL       (K   1): i2c-core: driver [tps62360] using legacy suspend method
+[ 0:    1.139751] I/KERNEL       (K   1): i2c-core: driver [tps62360] using legacy resume method
+[ 0:    1.140155] I/KERNEL       (K   1): usbcore: registered new interface driver usbfs
+[ 0:    1.140203] I/KERNEL       (K   1): usbcore: registered new interface driver hub
+[ 0:    1.140318] I/KERNEL       (K   1): usbcore: registered new device driver usb
+[ 0:    1.140511] I/KERNEL       (K   1): Advanced Linux Sound Architecture Driver Version 1.0.25.
+[ 0:    1.140864] I/KERNEL       (K   1): Bluetooth: Core ver 2.17
+[ 0:    1.140913] I/KERNEL       (K   1): NET: Registered protocol family 31
+[ 0:    1.140921] I/KERNEL       (K   1): Bluetooth: HCI device and connection manager initialized
+[ 0:    1.140929] I/KERNEL       (K   1): Bluetooth: HCI socket layer initialized
+[ 0:    1.140936] I/KERNEL       (K   1): Bluetooth: L2CAP socket layer initialized
+[ 0:    1.140948] I/KERNEL       (K   1): Bluetooth: SCO socket layer initialized
+[ 0:    1.141210] I/KERNEL       (K   1): Switching to clocksource drime5_clocksource_timer
+[ 0:    1.141548] I/KERNEL       (K   1): NET: Registered protocol family 2
+[ 0:    1.141714] I/KERNEL       (K   1): IP route cache hash table entries: 4096 (order: 2, 16384 bytes)
+[ 0:    1.142000] I/KERNEL       (K   1): TCP established hash table entries: 16384 (order: 5, 131072 bytes)
+[ 0:    1.142375] I/KERNEL       (K   1): TCP bind hash table entries: 16384 (order: 4, 65536 bytes)
+[ 0:    1.142516] I/KERNEL       (K   1): TCP: Hash tables configured (established 16384 bind 16384)
+[ 0:    1.142523] I/KERNEL       (K   1): TCP: reno registered
+[ 0:    1.142533] I/KERNEL       (K   1): UDP hash table entries: 256 (order: 0, 4096 bytes)
+[ 0:    1.142550] I/KERNEL       (K   1): UDP-Lite hash table entries: 256 (order: 0, 4096 bytes)
+[ 0:    1.142724] I/KERNEL       (K   1): NET: Registered protocol family 1
+[ 0:    1.142951] I/KERNEL       (K   1): adcdev adcdev.0: success register
+[ 0:    1.149019] I/KERNEL       (K   1): squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[ 0:    1.149579] I/KERNEL       (K   1): msgmni has been set to 992
+[ 0:    1.150258] I/KERNEL       (K   1): io scheduler noop registered
+[ 0:    1.152965] I/KERNEL       (K   1): dma-pl330 dma-pl330.0: Loaded driver for PL330 DMAC-267056
+[ 0:    1.152986] I/KERNEL       (K   1): dma-pl330 dma-pl330.0: 	DBUFF-64x16bytes Num_Chans-8 Num_Peri-32 Num_Events-32
+[ 0:    1.153766] I/KERNEL       (K   1): uart-pl011 uart0: no DMA platform data
+[ 0:    1.153784] I/KERNEL       (K   1): uart-pl011 uart1: no DMA platform data
+[ 0:    1.165276] I/KERNEL       (K   1): Mali: Mali device driver loaded
+[ 0:    1.165437] I/KERNEL       (K   1): UMP: UMP device driver 1 loaded
+[ 0:    1.169133] I/KERNEL       (K   1): brd: module loaded
+[ 0:    1.170972] I/KERNEL       (K   1): loop: module loaded
+[ 0:    1.170987] I/KERNEL       (K   1): mipi_conv_register: started
+[ 0:    1.171051] I/KERNEL       (K   1): mipi_conv_i2c_probe: started
+[ 0:    1.171091] I/KERNEL       (K   1): i2c-core: driver [mipi-converter] using legacy suspend method
+[ 0:    1.171098] I/KERNEL       (K   1): i2c-core: driver [mipi-converter] using legacy resume method
+[ 0:    1.203294] I/KERNEL       (K   9): tsu6111a 3-0025: I2C send address failed - -6
+[ 0:    1.206334] I/KERNEL       (K   1): i2c-core: driver [tsu6111a] using legacy suspend method
+[ 0:    1.206342] I/KERNEL       (K   1): i2c-core: driver [tsu6111a] using legacy resume method
+[ 0:    1.206724] I/KERNEL       (K   9): interrupt : 0 device : 0 ADC : 1f
+[ 0:    1.208776] I/KERNEL       (K   1): hs_spidev spidev.0
+[ 0:    1.208788] I/KERNEL       (K   1): spi_io_probe request:0
+[ 0:    1.209186] I/KERNEL       (K   1): drimex-drd drimex-drd.0: Core ID Number: 0x5533
+[ 0:    1.209202] I/KERNEL       (K   1): drimex-drd drimex-drd.0: Release Number: 0x260a
+[ 0:    1.210585] I/KERNEL       (K   1): drimex-ss-udc drimex-ss-udc.0: regs e0832000, irq 75
+[ 0:    1.220245] I/KERNEL       (K   1): usb: usb_string_id cdev(0xc79bbf40)->next_string_id=1
+[ 0:    1.220259] I/KERNEL       (K   1): usb: usb_string_id cdev(0xc79bbf40)->next_string_id=2
+[ 0:    1.220269] I/KERNEL       (K   1): usb: usb_string_id cdev(0xc79bbf40)->next_string_id=3
+[ 0:    1.220321] I/KERNEL       (K   1): sdb_bind_config
+[ 0:    1.220330] I/KERNEL       (K   1): usb: usb_string_id cdev(0xc79bbf40)->next_string_id=4
+[ 0:    1.220497] I/KERNEL       (K   1): usb: usb_string_id cdev(0xc79bbf40)->next_string_id=5
+[ 0:    1.220511] I/KERNEL       (K   1): [MTP SizeInfo] udc_txPktMaxSize(4096), udc_rxPktMaxSize(4096), BulkBufSize(4096), IntrBufSize(10)
+[ 0:    1.220634] I/KERNEL       (K   1): usb: usb_string_id cdev(0xc79bbf40)->next_string_id=6
+[ 0:    1.220752] I/KERNEL       (K   1):  gadget: Mass Storage Function, version: 2009/09/11
+[ 0:    1.220763] I/KERNEL       (K   1):  gadget: Number of LUNs=2
+[ 0:    1.220773] I/KERNEL       (K   1):  lun0: LUN: removable file: (no medium)
+[ 0:    1.220780] I/KERNEL       (K   1):  lun1: LUN: removable read only CD-ROM file: (no medium)
+[ 0:    1.220808] I/KERNEL       (K   1): usb: composite_bind idVendor=0x0, idProduct=0x0
+[ 0:    1.220815] I/KERNEL       (K   1): usb: composite_bind bcdDevice=0x0
+[ 0:    1.220821] I/KERNEL       (K   1): usb: composite_bind composite_manufacturer=
+[ 0:    1.220832] I/KERNEL       (K   1):  gadget: slp_multi_composite ready
+[ 0:    1.220843] I/KERNEL       (K   1): drimex-ss-udc drimex-ss-udc.0: bound driver slp_multi_composite
+[ 0:    1.220867] I/KERNEL       (K   1): slp_multi slp_multi: usb_mode driver, version:1.1, init Ok
+[ 0:    1.221029] I/KERNEL       (K   1): mousedev: PS/2 mouse device common for all mice
+[ 0:    1.221554] I/KERNEL       (K   1): input: Melfas MMS100s Touchscreen as /devices/platform/drime5-i2c.2/i2c-2/2-0048/input/input2
+[ 0:    1.502183] I/KERNEL       (K   1): mms_ts fw ver : 03 33 06
+[ 0:    1.502202] I/KERNEL       (K   1): mms_ts 2-0048: section [0] is up to date
+[ 0:    1.502211] I/KERNEL       (K   1): mms_ts 2-0048: section [1] is up to date
+[ 0:    1.503842] I/KERNEL       (K   1): mms_ts 2-0048: request_threaded_irq() done. 
+[ 0:    1.503878] I/KERNEL       (K   1): mms_ts 2-0048: mms_ts_probe() done. 
+[ 0:    1.503924] I/KERNEL       (K   1): i2c-core: driver [mms_ts] using legacy suspend method
+[ 0:    1.503930] I/KERNEL       (K   1): i2c-core: driver [mms_ts] using legacy resume method
+[ 0:    1.503971] I/KERNEL       (K   1): cm36653_i2c_probe is called.
+[ 0:    1.503998] I/KERNEL       (K   1): [PROXIMITY] IRQ_HANDLED.
+[ 0:    1.504047] I/KERNEL       (K   1): cm36653_i2c_probe is success.
+[ 0:    1.504074] I/KERNEL       (K   1): i2c-core: driver [cm36653] using legacy suspend method
+[ 0:    1.504080] I/KERNEL       (K   1): i2c-core: driver [cm36653] using legacy resume method
+[ 0:    1.504091] I/KERNEL       (K   1): lsm330_acc accelerometer driver: init
+[ 0:    1.504118] I/KERNEL       (K   1): lsm330_acc: probe start.
+[ 0:    1.504154] I/KERNEL       (K   9): jack jack: jack event=CHGDET=proxy, val=1 
+[ 0:    1.504175] I/KERNEL       (K   9): Proximity Value = 1
+[ 0:    1.504544] I/KERNEL       (K   1): lsm330_acc 5-001e: lsm330_acc: probed
+[ 0:    1.504573] I/KERNEL       (K   1): i2c-core: driver [lsm330_acc] using legacy suspend method
+[ 0:    1.504580] I/KERNEL       (K   1): i2c-core: driver [lsm330_acc] using legacy resume method
+[ 0:    1.504591] I/KERNEL       (K   1): lsm330_gyr: gyroscope sysfs driver init
+[ 0:    1.504634] I/KERNEL       (K   1): lsm330_gyr 5-006a: probe start.
+[ 0:    1.504663] I/KERNEL       (K   1): lsm330_gyr 5-006a: lsm330_gyr probed: device created successfully
+[ 0:    1.504812] I/KERNEL       (K   1): read time 2016.04.04 06:33:00
+[ 0:    1.504832] I/KERNEL       (K   1): read time 2016.04.04 06:33:00
+[ 0:    1.504848] I/KERNEL       (K   1): read time 2016.04.04 06:33:00
+[ 0:    1.505021] I/KERNEL       (K   1): drime5-rtc drime5-rtc: rtc core: registered drime5 as rtc0
+[ 0:    1.505039] I/KERNEL       (K   1): read time 2016.04.04 06:33:00
+[ 0:    1.505133] I/KERNEL       (K   1): i2c /dev entries driver
+[ 0:    2.187136] I/KERNEL       (K   1):  [d5_hevc] device probed successfully 
+[ 0:    2.187372] I/KERNEL       (K   1): mipi_csim_irq_num : 57
+[ 0:    2.187525] I/KERNEL       (K   1): mipi_csim_dma_irq_num : 58
+[ 0:    2.187688] I/KERNEL       (K   1): mipi_csis_irq_num : 56
+[ 0:    2.187840] I/KERNEL       (K   1): mipi_csis_dma_irq_num : 59
+[ 0:    2.187981] I/KERNEL       (K   1): mipi_dsim0_irq_num : 60
+[ 0:    2.188168] I/KERNEL       (K   1): mipi_dsim1_irq_num : 61
+[ 0:    2.188692] I/KERNEL       (K   1): drime5_wdt: Drime5 Watchdog Timer enabled (5 seconds)
+[ 0:    2.188787] I/KERNEL       (K   1): sdhci: Secure Digital Host Controller Interface driver
+[ 0:    2.188794] I/KERNEL       (K   1): sdhci: Copyright(c) Pierre Ossman
+[ 0:    2.189905] I/KERNEL       (K   1): mmc0: no vqmmc regulator found
+[ 0:    2.189916] I/KERNEL       (K   1): mmc0: no vmmc regulator found
+[ 0:    2.191232] I/KERNEL       (K   1): mmc0: SDHCI controller on cdn-sdhci [cdn-sdhci.0] using ADMA
+[ 0:    2.191321] I/KERNEL       (K   1): Synopsys Designware Multimedia Card Interface Driver
+[ 0:    2.191563] I/KERNEL       (K   1): dw_mmc_emmc dw_mmc_emmc.0: host driver has prepare_command
+[ 0:    2.192123] I/KERNEL       (K   1): dw_mmc_emmc dw_mmc_emmc.0: Using internal DMA controller.
+[ 0:    2.192166] I/KERNEL       (K   1): dw_mmc_emmc dw_mmc_emmc.0: Version ID is 250a
+[ 0:    2.192304] I/KERNEL       (K   1): dw_mmc_emmc dw_mmc_emmc.0: DW MMC controller at irq 102, 64 bit host data width, 256 deep fifo, use workqueue
+[ 0:    2.197958] I/KERNEL       (K   1): mmc_host mmc1: current voltage : 3.3v
+[ 0:    2.211391] I/KERNEL       (K   1): mmc_host mmc1: Bus speed (slot 0) = 12500000Hz (slot req 400000Hz, actual 390625HZ div = 16)
+[ 0:    2.231464] I/KERNEL       (K   1): dw_mmc_emmc dw_mmc_emmc.0: 1 slots initialized
+[ 0:    2.231660] I/KERNEL       (K   1): dw_mmc_sdio dw_mmc_sdio.0: host driver has prepare_command
+[ 0:    2.232208] I/KERNEL       (K   1): dw_mmc_sdio dw_mmc_sdio.0: Using internal DMA controller.
+[ 0:    2.232252] I/KERNEL       (K   1): dw_mmc_sdio dw_mmc_sdio.0: Version ID is 250a
+[ 0:    2.232376] I/KERNEL       (K   1): dw_mmc_sdio dw_mmc_sdio.0: DW MMC controller at irq 101, 64 bit host data width, 256 deep fifo, use workqueue
+[ 0:    2.233649] I/KERNEL       (K   1): dw_mmc_sdio dw_mmc_sdio.0: 1 slots initialized
+[ 0:    2.233850] I/KERNEL       (K   1): dw_mmc_sdcard dw_mmc_sdcard.0: host driver has prepare_command
+[ 0:    2.236947] I/KERNEL       (K   1): dw_mmc_sdcard dw_mmc_sdcard.0: Using internal DMA controller.
+[ 0:    2.237071] I/KERNEL       (K   1): dw_mmc_sdcard dw_mmc_sdcard.0: Version ID is 250a
+[ 0:    2.237201] I/KERNEL       (K   1): dw_mmc_sdcard dw_mmc_sdcard.0: DW MMC controller at irq 155, 64 bit host data width, 256 deep fifo, use workqueue
+[ 0:    2.237423] I/KERNEL       (K   1): dw_mmc_sdcard dw_mmc_sdcard.0: 1 slots initialized
+[ 0:    2.237673] I/KERNEL       (K   1): usbcore: registered new interface driver usbhid
+[ 0:    2.237681] I/KERNEL       (K   1): usbhid: USB HID core driver
+[ 0:    2.237690] I/KERNEL       (K   1): zram: num_devices not specified. Using default: 1
+[ 0:    2.237696] I/KERNEL       (K   1): zram: Creating 1 devices ...
+[ 0:    2.238438] I/KERNEL       (K   1): logger: created 1024K log 'log_main'
+[ 0:    2.239085] I/KERNEL       (K   1): [arch/arm/mach-drime5/board-d5_nx1.c, fn:wm8962_power_enable, 2261]
+[ 0:    2.245278] I/KERNEL       (K   1): wm8962 1-001a: Device is WM8962, ID 6243 = 0x6243
+[ 0:    2.247446] I/KERNEL       (K   1): wm8962 1-001a: customer id 0 revision D
+[ 0:    2.248450] I/KERNEL       (K   1): wm8962 1-001a: snd_soc_register_codec success return: 0
+[ 0:    2.248645] I/KERNEL       (K   1): [sound/soc/drime/drime4-wm8962.c, fn:d4_wm8962_dai_probe, 255]
+[ 0:    2.248772] I/KERNEL       (K   1): 3906: clkreg_ovd = [2048]
+[ 0:    2.260274] I/KERNEL       (K   1): input: WM8962 Beep Generator as /devices/platform/drime5-i2c.1/i2c-1/1-001a/input/input3
+[ 0:    2.260444] I/KERNEL       (K   1): gpiochip_add: gpios -1..4 (wm8962) failed to register
+[ 0:    2.260462] I/KERNEL       (K   1): wm8962 1-001a: Failed to add GPIOs: -28
+[ 0:    2.260470] I/KERNEL       (K   1): [fn:wm8962_probe, 4149] force enable
+[ 0:    2.293958] I/KERNEL       (K   1): [sound/soc/drime/drime4-wm8962.c, fn:d4_wm8962_dai_init, 246]
+[ 0:    2.294346] I/KERNEL       (K  31): mmc1: BKOPS_EN bit is not set
+[ 0:    2.295822] I/KERNEL       (K   1): asoc: wm8962 <-> drime5-i2s.0 mapping ok
+[ 0:    2.296711] I/KERNEL       (K   1): soc-audio soc-audio.2: ASoC machine d4es-hdmi should use snd_soc_register_card()
+[ 0:    2.296775] I/KERNEL       (K   1): soc-audio soc-audio.2: Failed to register card
+[ 0:    2.296800] I/KERNEL       (K   1): platform soc-audio.2: Driver soc-audio requests probe deferral
+[ 0:    2.296841] I/KERNEL       (K   1): [Enter] drime4_alsa_hdmi_register
+[ 0:    2.296944] I/KERNEL       (K   1): [Enter] drime4_alsa_hdmi_probe
+[ 0:    2.296967] I/KERNEL       (K   1): [Leave] drime4_alsa_hdmi_probe
+[ 0:    2.297016] I/KERNEL       (K   1): [Leave] drime4_alsa_hdmi_register
+[ 0:    2.297257] I/KERNEL       (K   1): TCP: cubic registered
+[ 0:    2.297270] I/KERNEL       (K   1): NET: Registered protocol family 17
+[ 0:    2.297383] I/KERNEL       (K   1): Bluetooth: RFCOMM socket layer initialized
+[ 0:    2.297412] I/KERNEL       (K   1): Bluetooth: RFCOMM ver 1.11
+[ 0:    2.301222] I/KERNEL       (K  31): mmc_host mmc1: current voltage : 1.8v
+[ 0:    2.304788] I/KERNEL       (K  31): mmc_host mmc1: Bus speed (slot 0) = 200000000Hz (slot req 400000Hz, actual 400000HZ div = 250)
+[ 0:    2.304814] I/KERNEL       (K  31): mmc_host mmc1: Bus speed (slot 0) = 200000000Hz (slot req 200000000Hz, actual 200000000HZ div = 0)
+[ 0:    2.304905] I/KERNEL       (K  31): dw_mmc_emmc dw_mmc_emmc.0: execute tuning sample phase : 0, 8, 270
+[ 0:    2.305289] I/KERNEL       (K  31): mmc1: new HS200 MMC card at 008GE0 0x11 0x100 0x4 0x1 0x200000 200000000, 2014-3
+[ 0:    2.306377] I/KERNEL       (K  31): mmcblk0: mmc1:0001 008GE0 7.28 GiB 
+[ 0:    2.306642] I/KERNEL       (K  38): soc-audio soc-audio.2: ASoC machine d4es-hdmi should use snd_soc_register_card()
+[ 0:    2.306758] I/KERNEL       (K  38): d4_alsa_hdmi d4_alsa_hdmi: DRIMe4 ES HDMI Audio
+[ 0:    2.306766] I/KERNEL       (K  38): [Enter] d4es_hdmi_snd_probe
+[ 0:    2.307819] I/KERNEL       (K  38): asoc: lsi-hdmi-hifi <-> drime5-i2s.0 mapping ok
+[ 0:    2.308402] I/KERNEL       (K  31): mmcblk0boot0: mmc1:0001 008GE0 partition 1 4.00 MiB
+[ 0:    2.308650] I/KERNEL       (K  31): mmcblk0boot1: mmc1:0001 008GE0 partition 2 4.00 MiB
+[ 0:    2.308835] I/KERNEL       (K  31): mmcblk0rpmb: mmc1:0001 008GE0 partition 3 4.00 MiB
+[ 0:    2.309918] I/KERNEL       (K   1): ALSA device list:
+[ 0:    2.309935] I/KERNEL       (K   1):   #0: wm8962
+[ 0:    2.309942] I/KERNEL       (K   1):   #1: d4es-hdmi
+[ 0:    2.312621] I/KERNEL       (K  31):  mmcblk0: p1 p2 p3 p4 < p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 >
+[ 0:    2.315132] I/KERNEL       (K  31):  mmcblk0boot1: unknown partition table
+[ 0:    2.316207] I/KERNEL       (K  31):  mmcblk0boot0: unknown partition table
+[ 0:    2.319806] I/KERNEL       (K   1): EXT4-fs (mmcblk0p10): warning: mounting unchecked fs, running e2fsck is recommended
+[ 0:    2.322353] I/KERNEL       (K   1): EXT4-fs (mmcblk0p10): mounted filesystem with ordered data mode. Opts: (null)
+[ 0:    2.322407] I/KERNEL       (K   1): VFS: Mounted root (ext4 filesystem) on device 179:10.
+[ 0:    2.324328] I/KERNEL       (K   1): devtmpfs: mounted
+[ 0:    2.324599] I/KERNEL       (K   1): Freeing init memory: 116K
+[ 0:    2.449181] I/KERNEL       (K  50): EXT4-fs (mmcblk0p10): re-mounted. Opts: (null)
+[ 0:    2.473200] I/KERNEL       (K   1): tmpfs: Bad mount option smackfsroot
+[ 0:    2.481836] I/KERNEL       (K   1): tmpfs: Bad mount option smackfsroot
+[ 0:    2.777575] I/KERNEL       (K  57): systemd-modules-load[57]: Inserted module 'exfat_core'
+[ 0:    2.788638] I/KERNEL       (K  57): systemd-modules-load[57]: Inserted module 'exfat_fs'
+[ 0:    2.829623] I/KERNEL       (K  63): systemd-journald[63]: Vacuuming done, freed 0 bytes
+[ 0:    2.988838] I/KERNEL       (K  81): Adding 51196k swap on /dev/zram0.  Priority:-1 extents:1 across:51196k SS
+[ 0:    3.091747] I/KERNEL       (K  84): systemd-udevd[84]: starting version 208
+[ 0:    7.191580] I/KERNEL       (K 100): Adding 153592k swap on /dev/mmcblk0p9.  Priority:-2 extents:1 across:153592k SS
+[ 0:    7.224768] I/KERNEL       (K 101): EXT4-fs (mmcblk0p10): re-mounted. Opts: (null)
+[ 0:    7.368101] I/KERNEL       (K 109): SQUASHFS error: Xattrs in filesystem, these will be ignored
+[ 0:    7.368121] I/KERNEL       (K 109): SQUASHFS error: unable to read xattr id index table
+[ 0:    7.384509] I/KERNEL       (K 107): EXT4-fs (mmcblk0p11): warning: mounting unchecked fs, running e2fsck is recommended
+[ 0:    7.384984] I/KERNEL       (K 107): EXT4-fs (mmcblk0p11): recovery complete
+[ 0:    7.386026] I/KERNEL       (K 107): EXT4-fs (mmcblk0p11): mounted filesystem with ordered data mode. Opts: errors=panic
+[ 0:    7.533253] I/KERNEL       (K 115): EXT4-fs (mmcblk0p14): warning: checktime reached, running e2fsck is recommended
+[ 0:    7.535007] I/KERNEL       (K 115): EXT4-fs (mmcblk0p14): recovery complete
+[ 0:    7.536272] I/KERNEL       (K 115): EXT4-fs (mmcblk0p14): mounted filesystem with ordered data mode. Opts: errors=panic
+[ 0:    8.054314] I/KERNEL       (K 140): [drm:drm_lastclose] *ERROR* 
+[ 0:    8.054397] I/KERNEL       (K 140): [drm] drime5_drm_crtc_dpms:crtc[4] mode[0]
+[ 0:    8.054463] I/KERNEL       (K 140): [drm] drime5_drm_crtc_dpms:crtc[7] mode[0]
+[ 0:    8.113850] I/KERNEL       (K 140): [drm:drm_lastclose] *ERROR* 
+[ 0:    8.114084] I/KERNEL       (K 140): [drm:drm_lastclose] *ERROR* 
+[ 0:    8.140997] I/KERNEL       (K 140): drm: dma buffer alloc size=8372224!!
+[ 0:    8.155820] I/KERNEL       (K 140): PM: Registered nosave memory: 0000000093c00000 - 00000000943fc000
+[ 0:    8.204636] I/KERNEL       (K 140): [SEC][SECScreenInit] Init Screen
+[ 0:   28.517728] I/KERNEL       (K 243): PM: Syncing filesystems ... done.
+[ 0:   28.531476] I/KERNEL       (K 243): Freezing user space processes ... (elapsed 0.01 seconds) done.
+[ 0:   28.531480] I/KERNEL       (K 243): PM: Shrinking memory...  
+[ 0:   29.038638] I/KERNEL       (K 243): ...(14597 pages freed)
+[ 0:   29.342372] I/KERNEL       (K 243): ...(6486 pages freed)
+[ 0:   29.450747] I/KERNEL       (K 243): ...(2270 pages freed)
+[ 0:   29.497990] I/KERNEL       (K 243): ...(821 pages freed)
+[ 0:   29.527615] I/KERNEL       (K 243): ...(331 pages freed)
+[ 0:   29.546409] I/KERNEL       (K 243): ...(144 pages freed)
+[ 0:   29.551012] I/KERNEL       (K 243): ...(32 pages freed)
+[ 0:   29.553786] I/KERNEL       (K 243): ...(14 pages freed)
+[ 0:   29.553982] I/KERNEL       (K 243): ...(0 pages freed)
+[ 0:   29.553992] I/KERNEL       (K 243): PM: Shrinking memory is done...  
+[ 0:   29.553999] I/KERNEL       (K 243): PM: Total 24695 pages freed
+[ 0:   29.554011] I/KERNEL       (K 243): PM: Freed 98780 kbytes in 1.02 seconds (96.84 MB/s)
+[ 0:   29.554019] I/KERNEL       (K 243): total = 12799, inuse = 6490
+[ 0:   29.554025] I/KERNEL       (K 243): total = 38398, inuse = 0
+[ 0:   29.986349] I/KERNEL       (K 243): PM: Preallocating image memory... done (allocated 20711 pages)
+[ 0:   29.986368] I/KERNEL       (K 243): PM: Allocated 82844 kbytes in 0.06 seconds (1380.73 MB/s)
+[ 0:   30.004235] I/KERNEL       (K 243): Freezing remaining freezable tasks ... (elapsed 0.01 seconds) done.
+[ 0:   30.004572] I/KERNEL       (K 243): Suspending console(s) (use no_console_suspend to debug)
+[ 0:   30.004588] I/SYS_BTLOG    (K 243): dpm_suspend start!
+[ 0:   30.031475] I/KERNEL       (K 243): mmc_host mmc1: Bus speed (slot 0) = 12500000Hz (slot req 200000000Hz, actual 12500000HZ div = 0)
+[ 0:   30.032483] I/SYS_BTLOG    (K 243): dpm_suspend done!(mmc1:0001)(15ms)
+[ 0:   30.035556] I/KERNEL       (K 243): [fn:wm8962_i2c_suspend, 4441] bias+vmidsel set to 0
+[ 0:   30.036054] I/KERNEL       (K 243): [fn:wm8962_i2c_suspend, 4445] startup_bias_ena, vmid_buf_ena = 0
+[ 0:   30.101375] I/SYS_BTLOG    (K 243): power off logo end!
+[ 0:   30.101384] I/SYS_BTLOG    (K 243): dpm_suspend done!(drime5_dp_ctrl.0)(35ms)
+[ 0:   30.101611] I/SYS_BTLOG    (K 243): dpm_suspend end!
+[ 0:   30.101622] I/KERNEL       (K 243): PM: freeze of devices complete after 96.800 msecs
+[ 0:   30.101928] I/KERNEL       (K 243): PM: late freeze of devices complete after 0.400 msecs
+[ 0:   30.102299] I/KERNEL       (K 243): PM: noirq freeze of devices complete after 0.400 msecs
+[ 0:   30.102423] I/KERNEL       (K 243): start save_processor_state
+[ 0:   30.102426] I/KERNEL       (K 243): start __save_processor_state
+[ 0:   30.102428] I/KERNEL       (K 243): end __save_processor_state
+[ 0:   30.102430] I/KERNEL       (K 243): end save_processor_state
+[ 0:   30.102433] I/KERNEL       (K 243): PM: Creating hibernation image:
+[ 0:   30.155803] I/KERNEL       (K 243): PM: Need to copy 20680 pages
+[ 1:    0.915524] I/SYS_BTLOG    (K 243): kernel_resume start!
+[ 1:    0.915533] I/KERNEL       (K 243): PM: Error 1 creating hibernation image
+[ 1:    0.915539] I/KERNEL       (K 243): start restore_processor_state
+[ 1:    0.915541] I/KERNEL       (K 243): start __restore_processor_state
+[ 1:    0.915544] I/KERNEL       (K 243): end __restore_processor_state
+[ 1:    0.915545] I/KERNEL       (K 243): end restore_processor_state
+[ 1:    0.915586] I/KERNEL       (K 243): DRIME5: Adaptive Support Voltage init
+[ 1:    0.915606] I/KERNEL       (K 243): DRIME5: IDS : 35(ISP), 61(ARM) PROMISE : 103 RESULT : 9
+[ 1:    0.915608] I/KERNEL       (K 243): DRIME5 ASV : 9 Group
+[ 1:    0.916160] I/KERNEL       (K 243): PM: noirq restore of devices complete after 0.400 msecs
+[ 1:    0.916425] I/KERNEL       (K 243): PM: early restore of devices complete after 0.001 msecs
+[ 1:    0.936072] I/SYS_BTLOG    (K 243): dpm_resume start!
+[ 1:    0.936166] I/KERNEL       (K 243): read time 2014.01.01 08:23:53
+[ 1:    0.936193] I/KERNEL       (K 243): drime5-rtc drime5-rtc: resume(): set sys-clock to 2014-01-01 08:23:53 UTC (1388564633)
+[ 1:    0.937434] I/KERNEL       (K 243): pwm resueme:4
+[ 1:    0.937440] I/KERNEL       (K 243): pwm resueme:5
+[ 1:    0.937445] I/KERNEL       (K 243): pwm resueme:10
+[ 1:    0.937516] I/KERNEL       (K 243): display_control_resume started
+[ 1:    0.937530] I/KERNEL       (K 243): display send message 12 0
+[ 1:    0.938391] I/KERNEL       (K 243): Registered led device: af
+[ 1:    0.938458] I/KERNEL       (K 243): Registered led device: card
+[ 1:    0.938502] I/KERNEL       (K 243): jack jack: jack event=CHGDET=earjack, val=1 
+[ 1:    0.938561] I/KERNEL       (K 243): jack jack: jack event=CHGDET=earkey, val=1 
+[ 1:    0.940608] I/KERNEL       (K 271): key_masked (grip_back_jog)
+[ 1:    0.944592] I/KERNEL       (K   9): key_masked (tnlcd)
+[ 1:    0.946598] I/KERNEL       (K 243): not support
+[ 1:    0.954179] I/KERNEL       (K 243): mmc_host mmc1: current voltage : 3.3v
+[ 1:    0.954202] I/KERNEL       (K 243): mmc_host mmc1: Bus speed (slot 0) = 12500000Hz (slot req 400000Hz, actual 390625HZ div = 16)
+[ 1:    1.025439] I/KERNEL       (K 243): mmc1: oldcard is not matched to current
+[ 1:    1.037592] I/KERNEL       (K 243): mmc1: BKOPS_EN bit is not set
+[ 1:    1.044337] I/KERNEL       (K 243): mmc_host mmc1: current voltage : 1.8v
+[ 1:    1.044629] I/KERNEL       (K   9): m4_off_work_handler M4 Off 
+[ 1:    1.047294] I/KERNEL       (K 243): mmc_host mmc1: Bus speed (slot 0) = 200000000Hz (slot req 400000Hz, actual 400000HZ div = 250)
+[ 1:    1.047307] I/KERNEL       (K 243): mmc_host mmc1: Bus speed (slot 0) = 200000000Hz (slot req 200000000Hz, actual 200000000HZ div = 0)
+[ 1:    1.047382] I/KERNEL       (K 243): dw_mmc_emmc dw_mmc_emmc.0: execute tuning sample phase : 0, 8, 270
+[ 1:    1.047791] I/KERNEL       (K 243): dpm_resume: mmc1:0001 [31m(10 ticks, 50 ms, err=0) [m
+[ 1:    1.047795] I/SYS_BTLOG    (K 243): dpm_resume done!(mmc1:0001)(50ms)
+[ 1:    1.047831] I/SYS_BTLOG    (K 243): dpm_resume end!
+[ 1:    1.047840] I/KERNEL       (K 243): PM: restore of devices complete after 112.000 msecs
+[ 1:    1.105130] I/KERNEL       (K 243): Restarting tasks ... done.
+[ 1:    1.310616] I/KERNEL       (K 243): EXT4-fs (mmcblk0p11): warning: mounting unchecked fs, running e2fsck is recommended
+[ 1:    1.311132] I/KERNEL       (K 243): EXT4-fs (mmcblk0p11): recovery complete
+[ 1:    1.312189] I/KERNEL       (K 243): EXT4-fs (mmcblk0p11): mounted filesystem with ordered data mode. Opts: (null)
+[ 1:    1.343845] I/KERNEL       (K 243): EXT4-fs (mmcblk0p14): warning: maximal mount count reached, running e2fsck is recommended
+[ 1:    1.345585] I/KERNEL       (K 243): EXT4-fs (mmcblk0p14): recovery complete
+[ 1:    1.349445] I/KERNEL       (K 243): EXT4-fs (mmcblk0p14): mounted filesystem with ordered data mode. Opts: (null)
+[ 1:    1.421973] I/KERNEL       (K   9): cdn-sdhci cdn-sdhci.0: generate sdcard insert event
+[ 1:    1.553805] I/KERNEL       (K 264): [fn:wm8962_i2c_resume, 4500] force enable
+[ 1:    1.583804] I/KERNEL       (K 264): [fn:wm8962_i2c_resume, 4525] startup_bias_ena, vmid_buf_ena = 1
+[ 1:    1.588643] I/KERNEL       (K 264): [fn:wm8962_i2c_resume, 4531] bias_ena = 0x1, vmidsel = 0x3
+[ 1:    1.598982] I/KERNEL       (K 243): Regist Success
+[ 1:    1.606453] I/KERNEL       (K 264): [fn:wm8962_i2c_resume, 4539] vmidsel = 0x2
+[ 1:    1.626633] I/KERNEL       (K 243): set timecode onoff:0
+[ 1:    1.626974] I/KERNEL       (K 243): set timecode is_dropframe:1
+[ 1:    1.627085] I/KERNEL       (K 243): set timecode mode:2
+[ 1:    1.627097] I/KERNEL       (K 243): timecode set. mode 2 / man 0:0:0 / cur 0:0:-956104704
+[ 1:    1.627176] I/KERNEL       (K 243): set timecode mode:0
+[ 1:    1.627193] I/KERNEL       (K 243): timecode set. mode 0 / man 17:23:54 / cur 17:23:54
+[ 1:    1.652583] I/KERNEL       (K 260): ISP DVFS Off.
+[ 1:    1.772180] I/KERNEL       (K 243): display send message 7 458759
+[ 1:    1.775146] I/KERNEL       (K  31): mmc0: uhs2 interface detection fail [dormant : 0]
+[ 1:    1.904737] I/KERNEL       (K   9): dw_mmc_sdcard dw_mmc_sdcard.0: generate sdcard insert event
+[ 1:    1.914712] I/KERNEL       (K  31): mmc_host mmc3: current voltage : 3.3v
+[ 1:    1.914748] I/KERNEL       (K  31): mmc_host mmc3: Bus speed (slot 0) = 12500000Hz (slot req 400000Hz, actual 390625HZ div = 16)
+[ 1:    1.955503] I/KERNEL       (K  38): mipi_dsim0_rd_data: res=0x1c rx_data=0x3500081c
+[ 1:    2.184859] I/KERNEL       (K  38): mipi_dsim0_rd_data: res=0x1c rx_data=0x3500081c
+[ 1:    2.361189] I/KERNEL       (K 243): ISP DVFS On. 
+[ 1:    2.365900] I/KERNEL       (K 243): wdt disabled. 
+[ 1:    2.372979] I/KERNEL       (K 243): display send message 11 3
+[ 1:    2.373538] I/KERNEL       (K  38): :: d5_dp_mlcd_opu1_r2y_mode ( 553 ) : All matrices are set! 
+[ 1:    2.373558] I/KERNEL       (K  38): :: d5_dp_mlcd_opu1_r2y_mode ( 556 ) : All offsets are set! 
+[ 1:    2.373566] I/KERNEL       (K  38): :: d5_dp_mlcd_opu1_r2y_mode ( 559 ) : All ranges are set! 
+[ 1:    2.379823] I/KERNEL       (K 243): display send message 6 1
+[ 1:    2.379925] I/KERNEL       (K 243): display send message 3 0
+[ 1:    2.388612] I/KERNEL       (K   9): Battery event sent. (1 0 5 | 0 99.42 100 8062 0 | 0 00.00 0 0 0 | 1 1 0x010)
+[ 1:    2.421524] I/KERNEL       (K 243): == change_hdmi_store 226 hdmi_connect_state:0 ==
+[ 1:    2.502031] I/KERNEL       (K 243): ISP DVFS set 3 
+[ 1:    2.765257] I/KERNEL       (K  31): mmc3: cannot verify signal voltage switch
+[ 1:    2.772129] I/KERNEL       (K  31): mmc_host mmc3: current voltage : 1.8v
+[ 1:    2.964730] I/KERNEL       (K  31): mmc_host mmc3: Bus speed (slot 0) = 162000000Hz (slot req 400000Hz, actual 399014HZ div = 203)
+[ 1:    2.964757] I/KERNEL       (K  31): mmc_host mmc3: Bus speed (slot 0) = 162000000Hz (slot req 162000000Hz, actual 162000000HZ div = 0)
+[ 1:    3.024906] I/KERNEL       (K  31): dw_mmc_sdcard dw_mmc_sdcard.0: execute tuning sample phase : 0, 1, 0
+[ 1:    3.084708] I/KERNEL       (K  31): mmc3: new ultra high speed SDR104 SDXC card at SD256 0x28 0x4245 0x0 0x59b4 0x1e3bf800 162000000, 2015-9
+[ 1:    3.095510] I/KERNEL       (K  31): mmcblk1: mmc3:59b4 SD256 241 GiB 
+[ 1:    3.098664] I/KERNEL       (K  31):  mmcblk1: p1
+[ 1:    3.180406] I/KERNEL       (K   9): Battery event sent. (1 0 5 | 1 99.42 100 8056 0 | 0 00.00 0 0 0 | 0 1 0x1D3)
+[ 1:    3.275460] I/KERNEL       (K 284): [EXFAT] trying to mount...
+[ 1:    5.036659] I/KERNEL       (K 287): == change_hdmi_store 226 hdmi_connect_state:2 ==
+[ 1:    5.661194] I/KERNEL       (K 287): ISP DVFS set 25 
+[ 1:    5.661218] I/KERNEL       (K 287): ISP DVFS Off.
+[ 1:    5.977085] I/KERNEL       (K 140): [drm:dp_lcd_wait_for_vblank] *ERROR* vblank wait timed out.
+[ 1:   33.603176] I/KERNEL       (K 243): display send message 2 0
+[ 1:   41.415984] I/KERNEL       (K 243): display send message 2 1
+[ 1:   43.536888] I/KERNEL       (K1296): EXT4-fs (mmcblk0p10): warning: mounting unchecked fs, running e2fsck is recommended
+[ 1:   43.537726] I/KERNEL       (K1296): EXT4-fs (mmcblk0p10): re-mounted. Opts: data=ordered
+[ 1:   43.657514] I/KERNEL       (K  51): EXT4-fs error (device mmcblk0p10): ext4_mb_generate_buddy:741: group 3, 3907 clusters in bitmap, 3908 in gd
+[ 1:   44.347600] I/KERNEL       (K1370): EXT4-fs (mmcblk0p10): re-mounted. Opts: data=ordered

@@ -1,0 +1,7 @@
+# 7Hack Portable Film Simulation Recipe v1 (.7hr)
+# name=LUMIX_Nisebeni
+# desc=Panasonic Nisebeni: crimson-tinted shadows + deep tuned emerald greens
+# lut=lumix_nisebeni
+pref 0x3a4 2
+pref 0x604 0
+pref 0x608 0

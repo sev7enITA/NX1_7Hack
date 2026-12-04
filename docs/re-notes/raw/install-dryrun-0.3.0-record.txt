@@ -1,0 +1,5 @@
+7Hack 0.3.0-install install-dryrun 20140101-165734 body=3cb63a4c state=modified
+plan: payload -> /opt/usr/7hack; start-up hook 7hack-wake (2 small system files); NX-KS2 moved to /opt/usr/7hack-disabled; original Samsung bluetoothd restored (Bluetooth works again)
+would-put /usr/local/bin/7hack-wake 85f05184fce68f89c7e6f402468215a69c4a8fcdb7fc99a976f7319052c9090e
+would-put /etc/udev/rules.d/99-7hack.rules 0309d9d705752c6eb0d57230ea48ef26182dfc20306504b0160111f31890a9a1
+would-put /usr/sbin/bluetoothd ca93db9fb1877ae003031896d9e747a9ea82f04af93454e75292e39436fb4330

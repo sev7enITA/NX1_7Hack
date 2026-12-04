@@ -1,0 +1,12 @@
+build/
+vendor/
+firmware/*.bin
+firmware/*.Rom
+*.extracted/
+__pycache__/
+.DS_Store
+._*
+.mimosa/
+*.log
+sdcard/7hack/logs/
+sdcard/7hack-logs/

@@ -1,0 +1,101 @@
+#!/bin/sh
+# 7Hack Web Remote v2 CGI (busybox httpd, Basic-Auth protected by state/httpd.conf).
+D=${SEVENH_D:-/opt/usr/7hack}
+SD_ROOT=${SEVENH_SD:-/opt/storage/sdcard}
+ST=${SEVENH_ST:-/usr/bin/st}
+export PATH="$D/bin:$D/scripts:$PATH"
+
+qparam() {
+  echo "$QUERY_STRING" | tr '&' '\n' | sed -n "s/^$1=//p" | head -n 1 | tr -cd 'A-Za-z0-9._:+-'
+}
+
+A=$(qparam a)
+case "$A" in
+  frame)
+    TMP=/tmp/7h-lv.$$.jpg
+    if "$D/bin/7h-vision" snap "$TMP" 72 >/dev/null 2>&1 && [ -s "$TMP" ]; then
+      echo "Content-Type: image/jpeg"
+      echo "Cache-Control: no-store"
+      echo
+      cat "$TMP"
+    else
+      echo "Status: 503 Service Unavailable"
+      echo "Content-Type: text/plain"
+      echo
+      echo "live-view unavailable"
+    fi
+    rm -f "$TMP"
+    exit 0
+    ;;
+esac
+
+echo "Content-Type: text/plain"
+echo "Cache-Control: no-store"
+echo
+
+case "$A" in
+  shoot)
+    "$ST" key push s1 >/dev/null 2>&1; sleep 1
+    "$ST" key push s2 >/dev/null 2>&1; sleep 1
+    "$ST" key release s2 >/dev/null 2>&1; "$ST" key release s1 >/dev/null 2>&1
+    echo "photo taken"
+    ;;
+  rec)
+    "$ST" key click rec >/dev/null 2>&1
+    echo "REC toggled"
+    ;;
+  ettr)
+    "$D/bin/7h-vision" ettr 2>&1
+    ;;
+  af)
+    DELTA=$(qparam d)
+    if [ -n "$DELTA" ]; then
+      "$D/bin/7h-ctl" focus move "$DELTA" 2>&1
+    else
+      "$ST" key push s1 >/dev/null 2>&1; sleep 1; "$ST" key release s1 >/dev/null 2>&1
+      echo "af triggered"
+    fi
+    ;;
+  recipe)
+    NAME=$(qparam r)
+    case "$NAME" in
+      *..*|*/*) echo "invalid recipe name"; exit 0 ;;
+    esac
+    if [ -n "$NAME" ]; then
+      SEVENH_D="$D" SEVENH_SD="$SD_ROOT" sh "$D/scripts/recipe_share.sh" apply "$NAME" 2>&1
+    else
+      SEVENH_D="$D" SEVENH_SD="$SD_ROOT" sh "$D/scripts/recipe_share.sh" list 2>&1
+    fi
+    ;;
+  gps)
+    LAT=$(qparam lat); LON=$(qparam lon); ALT=$(qparam alt)
+    [ -n "$LAT" ] && [ -n "$LON" ] || { echo "gps error: need lat & lon"; exit 0; }
+    mkdir -p "$D/state"
+    echo "${LAT},${LON},${ALT:-0}" >> "$D/state/gps.csv"
+    LAST=$(busybox find "$SD_ROOT/DCIM" -maxdepth 2 -type f ! -path '*/1017HACK/*' ! -path '*/7HACK/*' ! -path '*/7H_PRECAP/*' \( -iname '*.jpg' -o -iname '*.jpeg' \) 2>/dev/null | sort | tail -n 1)
+    if [ -n "$LAST" ]; then
+      "$D/bin/7h-exif" gps "$LAST" "$LAT" "$LON" "${ALT:-0}" 2>&1
+    else
+      echo "gps saved: ${LAT},${LON},${ALT:-0}"
+    fi
+    ;;
+  time)
+    T=$(qparam t)
+    set -- $(echo "$T" | tr '-' ' ')
+    [ $# = 6 ] || { echo "bad time"; exit 0; }
+    "$ST" rtc set time "$1" "$2" "$3" "$4" "$5" "$6" >/dev/null 2>&1
+    busybox date -s "$1-$2-$3 $4:$5:$6" >/dev/null 2>&1
+    echo "camera clock set to $1-$2-$3 $4:$5:$6"
+    ;;
+  status)
+    echo "7Hack $(cat "$D/VERSION" 2>/dev/null || echo 1.0.0)"
+    echo "uptime $(cut -d' ' -f1 /proc/uptime 2>/dev/null || echo 0) s"
+    echo "battery: $("$ST" bat get_soc 2>/dev/null | tr -d '\000' | head -n 2)"
+    echo "recipe: $(cat "$D/state/active_recipe" 2>/dev/null || echo none)"
+    echo "gps: $(tail -n 1 "$D/state/gps.csv" 2>/dev/null || echo none)"
+    df -h "$SD_ROOT" 2>/dev/null | tail -n 1
+    ;;
+  *)
+    echo "unknown action"
+    ;;
+esac

@@ -1,0 +1,5 @@
+#!/bin/sh
+N=$(popup_entry "Frames" OK Cancel 100 number) || exit 0
+S=$(popup_entry "Interval (s)" OK Cancel 5 number) || exit 0
+7h-ctl shoot "$N" $((S*1000)) &
+popup_timeout "Intervalometer: $N x ${S}s" 2

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0b1116"><title>NX1 · 7Hack Remote v2</title>
+<style>
+  :root{--bg:#0b1116;--card:#131d26;--bd:#243849;--ac:#22d3ee;--fg:#eef4f8;--mut:#7c97aa}
+  *{box-sizing:border-box} body{margin:0;padding:14px;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--fg)}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  h1{font-size:16px;margin:0;letter-spacing:.03em} .badge{font-size:12px;padding:3px 8px;border-radius:99px;background:#102935;color:var(--ac);border:1px solid #1f5469}
+  .vf{position:relative;width:100%;aspect-ratio:3/2;background:#05080b;border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin-bottom:10px}
+  .vf img{width:100%;height:100%;object-fit:contain;display:block}
+  .vf .hint{position:absolute;bottom:6px;right:8px;font-size:11px;color:var(--mut);background:rgba(0,0,0,.55);padding:2px 6px;border-radius:4px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+  button,select{width:100%;font-size:15px;font-weight:600;padding:12px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer}
+  button.primary{background:#12596e;border-color:var(--ac)} button.rec{background:#5d1822;border-color:#ef4444}
+  .row{display:flex;gap:8px;margin-bottom:10px} .row select{flex:1} .row button{width:auto;min-width:92px}
+  #log{background:#070c10;border:1px solid var(--bd);border-radius:8px;padding:10px;font-family:ui-monospace,monospace;font-size:12px;color:#9cd;white-space:pre-wrap;min-height:70px}
+</style></head><body>
+<header><h1>NX1 · 7Hack Remote v2</h1><span class="badge" id="fps">Live View</span></header>
+<div class="vf" onclick="go('af')"><img id="lv" alt="Live View"><span class="hint">Tap frame to AF</span></div>
+<div class="grid">
+  <button class="primary" onclick="go('shoot')">Shoot Photo</button>
+  <button class="rec" onclick="go('rec')">REC Start/Stop</button>
+</div>
+<div class="grid3">
+  <button onclick="go('ettr')">Meter ETTR</button>
+  <button onclick="go('af','&d=-25')">Focus Near</button>
+  <button onclick="go('af','&d=25')">Focus Far</button>
+</div>
+<div class="row">
+  <select id="rec">
+    <option value="LUMIX_BlockBuster">LUMIX BlockBuster (.7hr)</option>
+    <option value="LUMIX_Smoky">LUMIX Smoky (.7hr)</option>
+    <option value="LUMIX_Nisebeni">LUMIX Nisebeni (.7hr)</option>
+    <option value="Fuji_ClassicNeg">Fuji ClassicNeg (.7hr)</option>
+    <option value="Fuji_Eterna">Fuji Eterna (.7hr)</option>
+    <option value="ClassicChrome">ClassicChrome (.7hr)</option>
+    <option value="GammaDR_Cine">GammaDR Cine (.7hr)</option>
+    <option value="PortraWarm">PortraWarm (.7hr)</option>
+    <option value="TriX_Mono">TriX Mono (.7hr)</option>
+  </select>
+  <button onclick="go('recipe','&r='+document.getElementById('rec').value)">Apply</button>
+</div>
+<div class="grid3">
+  <button onclick="sendGps()">Send Phone GPS</button>
+  <button onclick="setTime()">Sync Clock</button>
+  <button onclick="toggleLv()" id="lvbtn">Pause LV</button>
+</div>
+<div class="row">
+  <input id="mlat" type="text" placeholder="Lat (e.g. 45.4642)" style="flex:1;padding:10px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:14px">
+  <input id="mlon" type="text" placeholder="Lon (e.g. 9.1900)" style="flex:1;padding:10px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:14px">
+  <button onclick="sendManualGps()">Tag GPS</button>
+</div>
+<div class="grid"><button onclick="go('status')">Camera Status</button><button onclick="snapNow()">Refresh Frame</button></div>
+<pre id="log">Ready.</pre>
+<script>
+var lvOn=true, timer=null;
+function log(t){document.getElementById('log').textContent=t}
+function go(a,q){return fetch('/cgi-bin/7h?a='+a+(q||'')).then(r=>r.text()).then(log).catch(e=>log('err: '+e))}
+function snapNow(){document.getElementById('lv').src='/cgi-bin/7h?a=frame&_='+Date.now()}
+function loopLv(){if(!lvOn)return;var i=document.getElementById('lv');i.onload=function(){document.getElementById('fps').textContent='LV OK';timer=setTimeout(snapNow,220)};i.onerror=function(){document.getElementById('fps').textContent='LV off';timer=setTimeout(snapNow,1000)};snapNow()}
+function toggleLv(){lvOn=!lvOn;document.getElementById('lvbtn').textContent=lvOn?'Pause LV':'Resume LV';if(lvOn)loopLv();else if(timer)clearTimeout(timer)}
+function p(n){return(n<10?'0':'')+n}
+function setTime(){var d=new Date();go('time','&t='+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+'-'+p(d.getMinutes())+'-'+p(d.getSeconds()))}
+function sendGps(){if(!navigator.geolocation){log('No browser Geolocation (HTTPS or use manual Lat/Lon)');return}navigator.geolocation.getCurrentPosition(pos=>go('gps','&lat='+pos.coords.latitude.toFixed(6)+'&lon='+pos.coords.longitude.toFixed(6)+'&alt='+Math.round(pos.coords.altitude||0)),e=>log('GPS err (try manual Lat/Lon on HTTP): '+e.message))}
+function sendManualGps(){var la=document.getElementById('mlat').value.trim(),lo=document.getElementById('mlon').value.trim();if(!la||!lo){log('Enter both Lat and Lon');return}go('gps','&lat='+encodeURIComponent(la)+'&lon='+encodeURIComponent(lo)+'&alt=0')}
+loopLv();go('status');
+</script></body></html>

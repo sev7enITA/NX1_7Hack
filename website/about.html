@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Fabrizio Degni — R&amp;D Lead · Samsung NX1 · 7Hack 2026</title>
+  <meta name="description" content="About Fabrizio Degni: AI & Data Governance Manager, President Italy Chapter of GCRAI, PhD in Computer Science, EMBA at Politecnico di Milano, creator of PALO & R&D lead behind Samsung NX1 7Hack 2026.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/styles.css?v=1.3.4">
+  <script defer src="./assets/i18n.js?v=1.3.4"></script>
+  <script defer src="./assets/subpage.js?v=1.3.4"></script>
+</head>
+<body data-page-title-key="about_page_title" data-page-desc-key="about_meta_desc">
+  <a class="skip-link" href="#main-content" data-i18n="skip_link">Skip to main content</a>
+
+  <header class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <a href="./index.html" class="brand" data-i18n-aria="brand_aria" aria-label="Back to top — NX1 7Hack">
+        <span class="brand-reticle" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="4.5" stroke="#22D3EE" stroke-width="1.5"/>
+            <path d="M12 2V6M12 18V22M2 12H6M18 12H22" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </span>
+        <span class="brand-text">NX1 · 7HACK</span>
+        <span class="badge badge-mono badge-cyan" id="navFwBadge">fw 1.41</span>
+      </a>
+
+      <nav class="topnav" id="topnav" data-i18n-aria="nav_aria" aria-label="Main navigation">
+        <a href="./index.html" data-i18n="nav_home">Overview</a>
+        <a href="./index.html#architettura" data-i18n="nav_arch">Architecture</a>
+        <a href="./index.html#grafo" data-i18n="nav_graph">Entity Graph</a>
+        <a href="./index.html#customfw" data-i18n="nav_custom">Custom FW &amp; Exploits</a>
+        <a href="./index.html#competitor" data-i18n="nav_comp">2026 Competitors</a>
+        <a href="./about.html" class="nav-active" data-i18n="nav_about">About</a>
+        <a href="./credits.html" data-i18n="nav_credits">Credits</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="legend-popover-wrap">
+          <button type="button" class="btn btn-sm btn-ghost" id="legendToggle" aria-expanded="false" aria-controls="legendPopover">
+            <span class="dot dot-emerald" aria-hidden="true"></span>
+            <span data-i18n="legend_btn">Evidence</span>
+          </button>
+          <div class="legend-popover" id="legendPopover" role="dialog" data-i18n-aria="legend_title" aria-label="Technical Evidence Levels" hidden>
+            <div class="legend-popover-title" data-i18n="legend_title">Technical Evidence Levels</div>
+            <ul class="legend-list">
+              <li data-i18n-html="legend_v_html"><span class="ev-badge ev-V">[V]</span> <strong>Verified on Camera / Disassembly:</strong> confirmed by real hardware field test or direct binary disassembly.</li>
+              <li data-i18n-html="legend_s_html"><span class="ev-badge ev-S">[S]</span> <strong>Static Analysis:</strong> deduced from ELF symbols, scripts, kernel strings, or partition layout.</li>
+              <li data-i18n-html="legend_i_html"><span class="ev-badge ev-I">[I]</span> <strong>Hypothesis / Research:</strong> candidate mechanism pending hardware or donor-body validation.</li>
+              <li data-i18n-html="legend_w_html"><span class="ev-badge ev-W">[W]</span> <strong>Web / Upstream:</strong> community documentation, AGPL-3.0 repos, or competitor specs.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lang-switch" id="langSwitch" role="group" data-i18n-aria="lang_aria" aria-label="Language selector">
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true" lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ko" aria-pressed="false" lang="ko">한국어</button>
+        </div>
+
+        <button type="button" class="btn btn-sm btn-outline" id="themeToggle" data-i18n-aria="theme_aria" aria-label="Toggle light or dark theme">
+          <span class="theme-icon" id="themeIcon" aria-hidden="true">☀</span>
+          <span id="themeLabel" data-i18n="theme_light">Light</span>
+        </button>
+
+        <button type="button" class="btn btn-sm btn-ghost mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="topnav" data-i18n="menu_btn" data-i18n-aria="menu_aria" aria-label="Open navigation menu">
+          ☰ Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="subpage-hero">
+      <div class="container">
+        <div class="author-profile-grid">
+          <div>
+            <div class="hero-eyebrow" data-i18n="about_eyebrow">AUTHOR &amp; R&amp;D LEAD · FABRIZIO DEGNI</div>
+            <h1 data-i18n-html="about_h1">Connecting Strategy, Governance &amp; Low-Level Engineering</h1>
+            <p class="hero-subhead" data-i18n-html="about_lead_html">
+              I’m <strong>Fabrizio Degni</strong> — AI &amp; Data Governance Manager at Webuild, researcher, and builder. Across <strong>10+ years in international ICT</strong> across <strong>6 countries</strong> (Italy, Australia, Romania, UAE, Qatar, Libya), I connect ambitious architecture with verifiable execution — the same principle driving <strong>Samsung NX1 · 7Hack 2026</strong>.
+            </p>
+            <div class="hero-cta-row">
+              <a href="https://www.fabriziodegni.com" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="about_cta_portal">Official Portal · fabriziodegni.com ↗</a>
+              <a href="./credits.html" class="btn btn-secondary" data-i18n="about_cta_credits">Open-Source Credits</a>
+              <a href="./index.html" class="btn btn-outline" data-i18n="about_cta_home">Back to Technical Monograph</a>
+            </div>
+            <div class="author-stats-row">
+              <div class="author-stat-chip">
+                <span class="stat-val" data-i18n="about_stat_1_val">10+ yrs</span>
+                <span class="stat-lbl" data-i18n-html="about_stat_1_lbl">International ICT &amp; Governance</span>
+              </div>
+              <div class="author-stat-chip">
+                <span class="stat-val" data-i18n="about_stat_2_val">6 Countries</span>
+                <span class="stat-lbl" data-i18n="about_stat_2_lbl">IT · AU · RO · AE · QA · LY</span>
+              </div>
+              <div class="author-stat-chip">
+                <span class="stat-val" data-i18n="about_stat_3_val">PhD + EMBA</span>
+                <span class="stat-lbl" data-i18n-html="about_stat_3_lbl">CS Doctorate &amp; Polimi EMBA</span>
+              </div>
+              <div class="author-stat-chip">
+                <span class="stat-val" data-i18n="about_stat_4_val">Gold 2025</span>
+                <span class="stat-lbl" data-i18n="about_stat_4_lbl">AI Awards Italy Career Honor</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="author-monogram-card">
+            <div class="author-monogram-mark" aria-hidden="true">FD.</div>
+            <h3>Fabrizio Degni</h3>
+            <p class="muted-sm" data-i18n="about_mono_role">AI &amp; Data Governance Manager · Webuild</p>
+            <ul class="author-meta-list">
+              <li data-i18n="about_mono_gcrai">President, Italy Chapter · Global Council for Responsible AI</li>
+              <li data-i18n="about_mono_loc">Italy · Ideas Without Borders</li>
+              <li><a href="https://www.fabriziodegni.com" target="_blank" rel="noopener">https://www.fabriziodegni.com ↗</a></li>
+              <li><a href="https://www.fabriziodegni.com/about" target="_blank" rel="noopener">https://www.fabriziodegni.com/about ↗</a></li>
+              <li><a href="mailto:io@fabriziodegni.com">io@fabriziodegni.com</a></li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker" data-i18n="about_sec1_kicker">01 · BACKGROUND &amp; CREDENTIALS</div>
+          <h2 data-i18n="about_sec1_h2">From Global Infrastructure Projects to Open Hardware Research</h2>
+        </header>
+        <div class="principles-grid">
+          <article class="panel">
+            <h3 data-i18n-html="about_card1_h3">Executive &amp; Operational Remit</h3>
+            <p class="muted-sm" data-i18n-html="about_card1_p_html">At Webuild, I develop the multi-year AI roadmap aligned with corporate governance and measurable operational outcomes, leading AI Literacy, Champion Networks, and Copilot Studio delivery. Previously, I managed ICT budgets, CAPEX/OPEX planning, and engineering teams on flagship international infrastructure bids and projects from <strong>Snowy 2.0</strong> to the <strong>Doha Metro</strong>.</p>
+          </article>
+          <article class="panel">
+            <h3 data-i18n-html="about_card2_h3">Standards, Governance &amp; Frameworks</h3>
+            <p class="muted-sm" data-i18n-html="about_card2_p_html">Through <strong>UNINFO</strong>, I contribute to <strong>ISO/IEC JTC 1/SC 42</strong> and <strong>CEN/CENELEC JTC 21</strong> standardisation on AI, alongside <strong>IEEE</strong> working groups on AI, privacy, and resilience. I created <strong>PALO</strong> (<em>Principled AI Lifecycle Orchestration</em>) and <strong>PolicyWatcher</strong>, and co-authored a preprint on AI risk priorities built on a Delphi study of <strong>272 international experts</strong>.</p>
+          </article>
+          <article class="panel">
+            <h3 data-i18n-html="about_card3_h3">Education &amp; Recognition</h3>
+            <p class="muted-sm" data-i18n-html="about_card3_p_html">PhD in Computer Science paired with an International Executive MBA at <strong>Politecnico di Milano</strong>, bridging deep systems research with organisational design. Recipient of the <strong>AI Awards Italy 2025 — Gold</strong> career achievement award in the <em>“Intelligenza Permanente”</em> category.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker" data-i18n="about_sec2_kicker">02 · METHODOLOGY APPLIED TO SAMSUNG NX1</div>
+          <h2 data-i18n="about_sec2_h2">How the Same Engineering Ethos Shaped 7Hack v1.3.4</h2>
+        </header>
+        <div class="principles-grid">
+          <article class="panel">
+            <div class="credit-meta" data-i18n="about_p1_num">01 · Principle</div>
+            <h3 data-i18n="about_p1_h3">Start with the problem</h3>
+            <p class="muted-sm" data-i18n-html="about_p1_p_html">Before patching a single byte, diagnose the real constraints: <code>boot0</code> SWSUSP1 snapshot restores (<code>p9</code>), frozen <code>p10</code> ext4 metadata, MICOM/<code>drime5_wdt</code> watchdogs, and the 2014 silicons’ physical ceilings.</p>
+          </article>
+          <article class="panel">
+            <div class="credit-meta" data-i18n="about_p2_num">02 · Principle</div>
+            <h3 data-i18n="about_p2_h3">Make decisions transparent</h3>
+            <p class="muted-sm" data-i18n-html="about_p2_p_html">Every binary, memory tap, and safety rule carries an explicit evidence tag (<code>[V]/[S]/[I]/[W]</code>), Zero-Rootfs-Write isolation on <code>p14</code>, and honest separation between shipped capabilities and hardware limits.</p>
+          </article>
+          <article class="panel">
+            <div class="credit-meta" data-i18n="about_p3_num">03 · Principle</div>
+            <h3 data-i18n="about_p3_h3">Stay close to execution</h3>
+            <p class="muted-sm" data-i18n-html="about_p3_p_html">Decisions become working ARMv7 binaries (<code>7h-menu</code>, <code>7h-vision</code>, <code>7h-hud</code>, <code>7h-stack</code>, <code>7h-holygrail</code>, <code>7h-exif</code>), <strong>live NX1 verification + 215/215 QEMU tests</strong> on real camera glibc 2.13, and verifiable deliverables for real photographers.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand footer-brand">
+            <span class="brand-text">NX1 · 7HACK 2026</span>
+            <span class="badge badge-mono badge-emerald">AGPL-3.0</span>
+          </div>
+          <p class="footer-text" data-i18n-html="footer_text_html">
+            Technical monograph and research portal for Samsung NX1 custom firmware (DRIMe V / Tizen Linux, <code>fw 1.41</code>). This static site <strong>contains and redistributes zero proprietary Samsung binaries</strong> (no <code>NX1.bin</code> or extracted images); personal Wi-Fi/BT entries in <code>prefman.json</code> are redacted.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n-html="footer_lic_h4">R&amp;D, Author &amp; Credits</h4>
+          <ul class="footer-list">
+            <li data-i18n-html="footer_lic_1_html"><strong>R&amp;D &amp; Architecture:</strong> <a href="https://www.fabriziodegni.com" target="_blank" rel="noopener">Fabrizio Degni</a> — <a href="https://github.com/sev7enITA/NX1_7Hack" target="_blank" rel="noopener">GitHub Repo</a> · <a href="./about.html">About</a> · <a href="./credits.html">Open-Source Credits</a>.</li>
+            <li data-i18n-html="footer_lic_2_html"><strong>AGPL-3.0 &amp; Pioneers:</strong> derived helpers (<code>keyscan</code>, <code>mod_gui</code>, <code>popup_*</code>) use AGPL-3.0; building on research by Otto Kiksmaler, Georg Lukas, Vasile Dumitrescu, WApaperplane, KinoSeed, mewlips, and Metol.</li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n-html="footer_dep_h4_html">Hostinger Deploy Checklist (<code>public_html</code>)</h4>
+          <ul class="footer-list mono-list">
+            <li data-i18n-html="footer_dep_1_html">1. Extract <code>website-hostinger.zip</code> into <code>public_html/</code> (or subfolder).</li>
+            <li data-i18n-html="footer_dep_2_html">2. Verify <code>.htaccess</code> is active (GZIP/Brotli on <code>firmware-files.json</code>: 2.4 MB → ~320 KB).</li>
+            <li data-i18n-html="footer_dep_3_html">3. Confirm <code>index.html</code>, <code>about.html</code>, <code>credits.html</code>, <code>assets/</code>, and <code>data/en/</code> + <code>data/ko/</code> are present.</li>
+            <li data-i18n-html="footer_dep_4_html">4. Local test: <code>cd website &amp;&amp; python3 -m http.server 8080</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-author-bar">
+          <span data-i18n="footer_bottom_title">Samsung NX1 · 7Hack 2026 — Bilingual Technical Portal (EN / 한국어)</span>
+          <span class="footer-author-pill" data-i18n-html="footer_author_html">R&amp;D from <a href="https://www.fabriziodegni.com" target="_blank" rel="noopener">Fabrizio Degni</a> · <a href="https://github.com/sev7enITA/NX1_7Hack" target="_blank" rel="noopener">GitHub</a> · <a href="./about.html">About</a> · <a href="./credits.html">Credits</a></span>
+        </div>
+        <span class="mono">v1.3.4 · <a href="https://github.com/sev7enITA/NX1_7Hack" target="_blank" rel="noopener">GitHub</a> · <a href="./index.html" data-i18n="nav_home">Overview</a> · <a href="./credits.html" data-i18n="nav_credits">Credits</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
