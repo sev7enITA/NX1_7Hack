@@ -1,69 +1,760 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#0b1116"><title>NX1 · 7Hack Remote v2</title>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
+<title>NX1 · 7Hack Web Studio v3</title>
 <style>
-  :root{--bg:#0b1116;--card:#131d26;--bd:#243849;--ac:#22d3ee;--fg:#eef4f8;--mut:#7c97aa}
-  *{box-sizing:border-box} body{margin:0;padding:14px;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--fg)}
-  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-  h1{font-size:16px;margin:0;letter-spacing:.03em} .badge{font-size:12px;padding:3px 8px;border-radius:99px;background:#102935;color:var(--ac);border:1px solid #1f5469}
-  .vf{position:relative;width:100%;aspect-ratio:3/2;background:#05080b;border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin-bottom:10px}
-  .vf img{width:100%;height:100%;object-fit:contain;display:block}
-  .vf .hint{position:absolute;bottom:6px;right:8px;font-size:11px;color:var(--mut);background:rgba(0,0,0,.55);padding:2px 6px;border-radius:4px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
-  button,select{width:100%;font-size:15px;font-weight:600;padding:12px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer}
-  button.primary{background:#12596e;border-color:var(--ac)} button.rec{background:#5d1822;border-color:#ef4444}
-  .row{display:flex;gap:8px;margin-bottom:10px} .row select{flex:1} .row button{width:auto;min-width:92px}
-  #log{background:#070c10;border:1px solid var(--bd);border-radius:8px;padding:10px;font-family:ui-monospace,monospace;font-size:12px;color:#9cd;white-space:pre-wrap;min-height:70px}
-</style></head><body>
-<header><h1>NX1 · 7Hack Remote v2</h1><span class="badge" id="fps">Live View</span></header>
-<div class="vf" onclick="go('af')"><img id="lv" alt="Live View"><span class="hint">Tap frame to AF</span></div>
-<div class="grid">
-  <button class="primary" onclick="go('shoot')">Shoot Photo</button>
-  <button class="rec" onclick="go('rec')">REC Start/Stop</button>
+  :root{
+    --bg:#090d12;--panel:#101720;--card:#151f2b;--card2:#1a2736;--bd:#233447;
+    --ac:#22d3ee;--amb:#f59e0b;--red:#ef4444;--grn:#22c55e;--fg:#edf3f8;--mut:#839ab0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;line-height:1.35}
+  button,select,input{font:inherit;color:inherit}
+  .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:rgba(9,13,18,.94);border-bottom:1px solid var(--bd);backdrop-filter:blur(8px)}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:.02em}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+  .dot.ok{background:var(--grn);box-shadow:0 0 8px var(--grn)}
+  .dot.err{background:var(--red)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .chip{font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--mut)}
+  .chip b{color:var(--fg)}
+  .chip.ac{color:var(--ac);border-color:#1c4b5c;background:#0d252e}
+  .chip.warn{color:var(--amb);border-color:#5b3c0b;background:#261a06}
+  .jobbar{display:none;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#1b2634;border-bottom:1px solid var(--ac);font-size:12px}
+  .jobbar.on{display:flex}
+  .jobbar .jtxt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ac);font-weight:600}
+  .shell{display:grid;grid-template-columns:1fr;gap:12px;padding:12px;max-width:1440px;margin:0 auto}
+  @media(min-width:940px){.shell{grid-template-columns:minmax(440px,1.25fr) minmax(380px,1fr);align-items:start}.mon-col{position:sticky;top:54px}}
+  .panel{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:10px}
+  .vf-wrap{position:relative;width:100%;aspect-ratio:3/2;background:#040608;border:1px solid var(--bd);border-radius:10px;overflow:hidden;cursor:crosshair}
+  .vf-wrap canvas{width:100%;height:100%;display:block;object-fit:contain}
+  .vf-hud{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+  .vf-pill{font-size:11px;padding:2px 7px;border-radius:5px;background:rgba(0,0,0,.65);color:var(--fg);border:1px solid rgba(255,255,255,.12)}
+  .vf-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .btn{background:var(--card);border:1px solid var(--bd);color:var(--fg);border-radius:8px;padding:9px 10px;font-weight:600;font-size:13px;cursor:pointer;transition:.12s transform,.12s background;text-align:center}
+  .btn:active{transform:scale(.97)}
+  .btn.pri{background:#124e63;border-color:var(--ac);color:#fff}
+  .btn.rec{background:#5d1620;border-color:var(--red);color:#fff}
+  .btn.amb{background:#472f08;border-color:var(--amb);color:#fde68a}
+  .btn.grn{background:#124026;border-color:var(--grn);color:#dcfce7}
+  .btn.on{background:#16465c;border-color:var(--ac);color:var(--ac)}
+  .btn.sm{padding:6px 8px;font-size:12px}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .row{display:flex;gap:7px;align-items:center}
+  .row>*{min-width:0}
+  .grow{flex:1}
+  select,input[type=text],input[type=number]{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 9px;width:100%;font-size:13px}
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px}
+  .tab{padding:9px 4px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--mut);font-weight:700;font-size:12px;cursor:pointer;text-align:center}
+  .tab.act{background:#143e50;border-color:var(--ac);color:var(--fg)}
+  .pane{display:none;flex-direction:column;gap:10px}
+  .pane.act{display:flex}
+  .sec{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .sec h3{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
+  .dpad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:2px auto}
+  .mod-row{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:var(--panel);border:1px solid var(--bd)}
+  .mod-row span{font-size:12px;font-weight:600}
+  .flist{display:flex;flex-direction:column;gap:5px;max-height:420px;overflow-y:auto}
+  .fitem{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;background:var(--panel);border:1px solid var(--bd);cursor:pointer;text-align:left;width:100%}
+  .fitem:hover{border-color:var(--ac)}
+  .fbadge{font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;background:#1e3a5f;color:#fff;min-width:34px;text-align:center}
+  .fbadge.sr{background:#9a3412} .fbadge.lut{background:#92400e} .fbadge.jpg{background:#166534}
+  .fbadge.srw{background:#5b21b6} .fbadge.vid{background:#9f1239} .fbadge.dir{background:#1d4ed8}
+  .fbadge.hid{background:#6b21a8} .fbadge.txt{background:#0e7490}
+  .fname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:12px}
+  .fmeta{font-size:11px;color:var(--mut);white-space:nowrap}
+  .logbox{background:#05080c;border:1px solid var(--bd);border-radius:8px;padding:8px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:11px;color:#9cd;white-space:pre-wrap;max-height:190px;overflow-y:auto;margin:0}
+  .modal{display:none;position:fixed;inset:0;z-index:60;background:rgba(4,7,10,.92);padding:14px;flex-direction:column;gap:10px}
+  .modal.on{display:flex}
+  .mbody{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto}
+  .mbody img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+  .mbody pre{width:100%;height:100%;overflow:auto;background:#0a1017;border:1px solid var(--bd);border-radius:8px;padding:12px;font-family:ui-monospace,monospace;font-size:12px;color:#d6e4f0;margin:0;white-space:pre-wrap}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .kv>div{background:var(--panel);border:1px solid var(--bd);border-radius:7px;padding:6px 8px;font-size:12px}
+  .kv b{display:block;color:var(--ac);font-size:13px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><span class="dot" id="connDot"></span>NX1 · 7Hack Studio <span class="chip ac" id="verChip">v1.5</span></div>
+  <div class="chips">
+    <span class="chip">Bat <b id="stBat">--</b>%</span>
+    <span class="chip">RAM <b id="stRam">--</b>MB</span>
+    <span class="chip">SD <b id="stSd">--</b></span>
+    <span class="chip">AF <b id="stAf">--</b></span>
+    <span class="chip" id="clkChip">Ora <b id="stClk">--</b></span>
+  </div>
 </div>
-<div class="grid3">
-  <button onclick="go('ettr')">Meter ETTR</button>
-  <button onclick="go('af','&d=-25')">Focus Near</button>
-  <button onclick="go('af','&d=25')">Focus Far</button>
+
+<div class="jobbar" id="jobBar">
+  <span class="jtxt" id="jobTxt">Operazione in corso...</span>
+  <button class="btn sm rec" onclick="stopJob()">STOP</button>
 </div>
-<div class="row">
-  <select id="rec">
-    <option value="LUMIX_BlockBuster">LUMIX BlockBuster (.7hr)</option>
-    <option value="LUMIX_Smoky">LUMIX Smoky (.7hr)</option>
-    <option value="LUMIX_Nisebeni">LUMIX Nisebeni (.7hr)</option>
-    <option value="Fuji_ClassicNeg">Fuji ClassicNeg (.7hr)</option>
-    <option value="Fuji_Eterna">Fuji Eterna (.7hr)</option>
-    <option value="ClassicChrome">ClassicChrome (.7hr)</option>
-    <option value="GammaDR_Cine">GammaDR Cine (.7hr)</option>
-    <option value="PortraWarm">PortraWarm (.7hr)</option>
-    <option value="TriX_Mono">TriX Mono (.7hr)</option>
-  </select>
-  <button onclick="go('recipe','&r='+document.getElementById('rec').value)">Apply</button>
+
+<div class="shell">
+  <!-- LEFT: LIVE VIEW MONITOR -->
+  <div class="panel mon-col">
+    <div class="vf-wrap" id="vfBox" onclick="tapAf(event)">
+      <canvas id="vfCan" width="720" height="480"></canvas>
+      <div class="vf-hud">
+        <span class="vf-pill" id="lvBadge">LV avvio...</span>
+        <span class="vf-pill" id="ettrBadge">Tap frame = AF · Spazio = Scatta</span>
+      </div>
+    </div>
+
+    <div class="vf-tools">
+      <button class="btn sm" id="btnLv" onclick="toggleLv()">Pausa LV</button>
+      <select id="lvQual" style="width:auto;padding:5px 8px;font-size:12px">
+        <option value="65">LV Veloce (Q65)</option>
+        <option value="78" selected>LV Standard (Q78)</option>
+        <option value="92">LV HQ (Q92)</option>
+      </select>
+      <select id="ovGuide" onchange="drawOverlay()" style="width:auto;padding:5px 8px;font-size:12px">
+        <option value="none">Guide: Off</option>
+        <option value="thirds">Guide: Terzi</option>
+        <option value="239">Guide: 2.39:1</option>
+        <option value="916">Guide: 9:16</option>
+        <option value="11">Guide: 1:1</option>
+      </select>
+      <button class="btn sm" id="btnHist" onclick="toggleScope('hist')">Hist</button>
+      <button class="btn sm" id="btnZeb" onclick="toggleScope('zebra')">Zebra</button>
+      <button class="btn sm" id="btnPeak" onclick="toggleScope('peak')">Peaking</button>
+      <button class="btn sm" onclick="fullVf()">Schermo Int.</button>
+    </div>
+
+    <div class="g4" style="margin-top:8px">
+      <button class="btn pri" onclick="shootNow()">SCATTA</button>
+      <button class="btn" onclick="go('af')">AF (S1)</button>
+      <button class="btn rec" onclick="go('rec')">REC ●</button>
+      <button class="btn amb" onclick="go('ettr')">ETTR</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: FULL CONTROL DECK -->
+  <div class="panel">
+    <div class="tabs">
+      <button class="tab act" onclick="switchTab('shoot',this)">Scatto</button>
+      <button class="tab" onclick="switchTab('focus',this)">Focus</button>
+      <button class="tab" onclick="switchTab('look',this)">Look/Vid</button>
+      <button class="tab" onclick="switchTab('files',this)">Galleria</button>
+      <button class="tab" onclick="switchTab('sys',this)">Sistema</button>
+    </div>
+
+    <!-- TAB 1: SCATTO & TASTIERA -->
+    <div class="pane act" id="tab-shoot">
+      <div class="sec">
+        <h3>Scatto &amp; Qualità <span id="lblQual" style="color:var(--ac)">--</span></h3>
+        <div class="g4">
+          <select id="shDelay"><option value="0">Timer 0s</option><option value="2">Timer 2s</option><option value="5">Timer 5s</option><option value="10">Timer 10s</option></select>
+          <button class="btn sm" onclick="go('drive','&m=single')">Single</button>
+          <button class="btn sm" onclick="go('drive','&m=cont')">Burst</button>
+          <button class="btn sm" onclick="go('drive','&m=bracket')">AEB</button>
+        </div>
+        <div class="g4">
+          <button class="btn sm" onclick="go('quality','&m=none')">Q100 RAW</button>
+          <button class="btn sm" onclick="go('quality','&m=low')">Q96 SF</button>
+          <button class="btn sm" onclick="go('quality','&m=med')">Q88 Fine</button>
+          <button class="btn sm" onclick="go('quality','&m=high')">Q75 Norm</button>
+        </div>
+        <div class="g2">
+          <button class="btn sm" onclick="go('trigger','&m=shutter')">Trigger Menu: S2</button>
+          <button class="btn sm" onclick="go('trigger','&m=countdown5')">Trigger Menu: 5s</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>Super-Resolution &amp; Stack (in-camera)</h3>
+        <div class="g2">
+          <button class="btn pri" onclick="goJob('superres','&scale=1.4&mode=shoot&n=4')">56MP Multi-Shot (1.4x)</button>
+          <button class="btn pri" onclick="goJob('superres','&scale=2.0&mode=shoot&n=4')">112MP Ultra-Res (2.0x)</button>
+          <button class="btn" onclick="goJob('superres','&scale=1.0&mode=shoot&n=4')">28MP Clean Stack</button>
+          <button class="btn" onclick="goJob('superres','&scale=1.4&mode=merge&n=4')">Unisci Ultimi 4 JPG</button>
+        </div>
+        <div class="g3">
+          <button class="btn sm" onclick="goJob('stack','&m=composite&n=4')">Live Composite</button>
+          <button class="btn sm" onclick="goJob('stack','&m=nd&n=4')">Live ND</button>
+          <button class="btn sm" onclick="goJob('stack','&m=gnd&n=2')">Live GND</button>
+          <button class="btn sm" onclick="goJob('stack','&m=astro&n=6')">Astro Stack</button>
+          <button class="btn sm" onclick="go('stack','&m=set-dark')">Salva Dark</button>
+          <button class="btn sm" onclick="go('stack','&m=precap-flush')">Salva Pre-Cap</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>Bulb · Intervallometro · HDR</h3>
+        <div class="row">
+          <input id="bulbSec" type="number" value="30" min="1" max="3600" style="width:82px">
+          <button class="btn grow" onclick="goJob('bulb','&sec='+val('bulbSec'))">Bulb (s)</button>
+          <input id="hdrCnt" type="number" value="1" min="1" max="10" style="width:68px">
+          <button class="btn grow" onclick="goJob('hdr','&b='+val('hdrCnt'))">HDR Burst</button>
+        </div>
+        <div class="row">
+          <input id="ivN" type="number" value="10" min="1" max="999" style="width:74px" placeholder="Scatti">
+          <input id="ivS" type="number" value="5" min="1" max="3600" style="width:74px" placeholder="Sec">
+          <button class="btn grow" onclick="goJob('interval','&n='+val('ivN')+'&s='+val('ivS'))">Avvia Intervallometro</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>Tastiera Virtuale NX1</h3>
+        <div class="dpad">
+          <button class="btn sm" onclick="vkey('menu')">MENU</button>
+          <button class="btn sm" onclick="vkey('up')">▲</button>
+          <button class="btn sm" onclick="vkey('fn')">FN</button>
+          <button class="btn sm" onclick="vkey('left')">◀</button>
+          <button class="btn sm pri" onclick="vkey('ok')">OK</button>
+          <button class="btn sm" onclick="vkey('right')">▶</button>
+          <button class="btn sm" onclick="vkey('pb')">PLAY</button>
+          <button class="btn sm" onclick="vkey('down')">▼</button>
+          <button class="btn sm" onclick="vkey('del')">DEL</button>
+        </div>
+        <div class="g4">
+          <button class="btn sm" onclick="vkey('iso')">ISO</button>
+          <button class="btn sm" onclick="vkey('wb')">WB</button>
+          <button class="btn sm" onclick="vkey('ev')">+/- EV</button>
+          <button class="btn sm" onclick="vkey('ael')">AEL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: FOCUS -->
+    <div class="pane" id="tab-focus">
+      <div class="sec">
+        <h3>Controllo Fuoco &amp; Encoder <span id="lblAfPos" style="color:var(--ac)">--</span></h3>
+        <div class="g3">
+          <button class="btn sm" onclick="go('afmode','&m=single')">Single AF</button>
+          <button class="btn sm" onclick="go('afmode','&m=caf')">Continuous AF</button>
+          <button class="btn sm" onclick="go('afmode','&m=manual')">Manual MF</button>
+        </div>
+        <div class="g3">
+          <button class="btn sm" onclick="go('af','&d=-100')">◀◀ -100</button>
+          <button class="btn sm" onclick="go('af','&d=-25')">◀ -25</button>
+          <button class="btn sm" onclick="go('af','&d=-5')">◀ -5</button>
+          <button class="btn sm" onclick="go('af','&d=5')">+5 ▶</button>
+          <button class="btn sm" onclick="go('af','&d=25')">+25 ▶</button>
+          <button class="btn sm" onclick="go('af','&d=100')">+100 ▶▶</button>
+        </div>
+        <div class="g3">
+          <button class="btn pri sm" onclick="goJob('af_pro','&m=center')">Precision CDAF</button>
+          <button class="btn pri sm" onclick="goJob('af_pro','&m=upper')">Occhio/Ritratto</button>
+          <button class="btn pri sm" onclick="goJob('af_pro','&m=starry')">Starry AF</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>Memorie A / B / INF &amp; Cinema Rack</h3>
+        <div class="g3">
+          <button class="btn sm" onclick="go('focus_mem','&op=set&slot=A')">Salva A</button>
+          <button class="btn sm" onclick="go('focus_mem','&op=set&slot=B')">Salva B</button>
+          <button class="btn sm" onclick="go('focus_mem','&op=set&slot=INF')">Salva INF</button>
+          <button class="btn sm" onclick="go('focus_mem','&op=go&slot=A')">Vai A <span id="lblFA"></span></button>
+          <button class="btn sm" onclick="go('focus_mem','&op=go&slot=B')">Vai B <span id="lblFB"></span></button>
+          <button class="btn sm" onclick="go('focus_mem','&op=go&slot=INF')">Vai INF <span id="lblFI"></span></button>
+        </div>
+        <div class="g3">
+          <button class="btn amb sm" onclick="goJob('rack','&dur=1500')">Rack 1.5s</button>
+          <button class="btn amb sm" onclick="goJob('rack','&dur=2500')">Rack 2.5s</button>
+          <button class="btn amb sm" onclick="goJob('rack','&dur=5000')">Rack 5.0s</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>Focus Stacking Automatico</h3>
+        <div class="g3">
+          <button class="btn sm" onclick="goJob('stack','&m=smart-stack&n=5')">Smart A→B (5)</button>
+          <button class="btn sm" onclick="goJob('stack','&m=smart-stack&n=7')">Smart A→B (7)</button>
+          <button class="btn sm" onclick="goJob('stack','&m=smart-stack&n=11')">Smart A→B (11)</button>
+        </div>
+        <button class="btn sm" onclick="goJob('stack','&m=focus-merge&n=5')">Focus Merge ultimi 5 JPG</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: LOOK, LUT, VIDEO & DISPLAY -->
+    <div class="pane" id="tab-look">
+      <div class="sec">
+        <h3>3D LUT Pellicola (LUMIX / Fuji / Kodak)</h3>
+        <select id="lutSel">
+          <option value="lumix_blockbuster">LUMIX BlockBuster-S</option>
+          <option value="lumix_smoky">LUMIX Smoky Color-S</option>
+          <option value="lumix_bloom">LUMIX Bloom</option>
+          <option value="lumix_backlight">LUMIX Backlight-N</option>
+          <option value="lumix_nisebeni">LUMIX Nisebeni</option>
+          <option value="lumix_classic_neo">LUMIX L.ClassicNeo</option>
+          <option value="lumix_mono_d">LUMIX L.Monochrome D</option>
+          <option value="fuji_classic_chrome">Fuji Classic Chrome</option>
+          <option value="fuji_classic_neg">Fuji Classic Neg</option>
+          <option value="fuji_velvia">Fuji Velvia Vivid</option>
+          <option value="fuji_eterna">Fuji Eterna Cinema</option>
+          <option value="fuji_nostalgic_neg">Fuji Nostalgic Neg</option>
+          <option value="fuji_reala_ace">Fuji Reala Ace</option>
+          <option value="fuji_acros">Fuji Acros B&amp;W</option>
+          <option value="builtin:portra">Kodak Portra 400</option>
+          <option value="builtin:tri-x">Kodak Tri-X 400 B&amp;W</option>
+          <option value="builtin:rec709">Rec.709 S-Curve</option>
+        </select>
+        <div class="g3">
+          <button class="btn pri sm" onclick="goJob('lut','&op=develop&name='+val('lutSel'))">Applica su Ultimo JPG</button>
+          <button class="btn sm" onclick="go('lut','&op=live&name='+val('lutSel'))">Live LUT su LCD</button>
+          <button class="btn sm" onclick="go('lut','&op=off')">Live LUT OFF</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>Ricette Colore (.7hr) &amp; Slot</h3>
+        <div class="row">
+          <select id="recSel" class="grow">
+            <option value="LUMIX_BlockBuster">LUMIX BlockBuster</option>
+            <option value="LUMIX_Smoky">LUMIX Smoky</option>
+            <option value="LUMIX_Nisebeni">LUMIX Nisebeni</option>
+            <option value="Fuji_ClassicNeg">Fuji ClassicNeg</option>
+            <option value="Fuji_Eterna">Fuji Eterna</option>
+            <option value="ClassicChrome">ClassicChrome</option>
+            <option value="GammaDR_Cine">GammaDR Cine</option>
+            <option value="PortraWarm">PortraWarm</option>
+            <option value="TriX_Mono">TriX Mono</option>
+          </select>
+          <button class="btn sm pri" onclick="go('recipe','&r='+val('recSel'))">Applica</button>
+        </div>
+        <div class="row">
+          <input id="expName" type="text" placeholder="Nome export (es. MiaRicetta)" class="grow">
+          <button class="btn sm" onclick="go('recipe_export','&r='+val('expName'))">Esporta .7hr</button>
+        </div>
+        <div class="g3">
+          <button class="btn sm" onclick="go('recipe_slot','&op=load&n=1')">Carica Slot 1</button>
+          <button class="btn sm" onclick="go('recipe_slot','&op=load&n=2')">Carica Slot 2</button>
+          <button class="btn sm" onclick="go('recipe_slot','&op=save&n=1')">Salva Slot 1</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>Video Bitrate &amp; Schermo Camera <span id="lblBr" style="color:var(--amb)">--</span></h3>
+        <div class="g4">
+          <button class="btn sm rec" onclick="go('bitrate','&p=cinema4k')">4K 200M</button>
+          <button class="btn sm" onclick="go('bitrate','&p=fhd120')">120p 180M</button>
+          <button class="btn sm" onclick="go('bitrate','&p=nxks2')">NX-KS2 160M</button>
+          <button class="btn sm" onclick="go('bitrate','&p=stock')">Stock 80M</button>
+        </div>
+        <div class="g3">
+          <button class="btn sm" onclick="go('stealth')">Stealth REC</button>
+          <button class="btn sm" onclick="go('disp','&t=lcd&m=video')">LCD Clean Feed</button>
+          <button class="btn sm" onclick="go('disp','&t=lcd&m=on')">LCD Normale</button>
+        </div>
+        <div class="g4">
+          <button class="btn sm" onclick="go('hud','&op=scope&v=waveform')">Waveform</button>
+          <button class="btn sm" onclick="go('hud','&op=scope&v=falsecolor')">FalseColor</button>
+          <button class="btn sm" onclick="go('hud','&op=ghost&v=full')">Ghost 38%</button>
+          <button class="btn sm" onclick="go('hud','&op=off')">HUD OFF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: GALLERIA & FILE BROWSER SD -->
+    <div class="pane" id="tab-files">
+      <div class="sec">
+        <h3>Browser SD Camera (Default: Più Recenti)</h3>
+        <div class="g3" id="scopeBtns">
+          <button class="btn sm on" onclick="setScope('7hack',this)">7HACK</button>
+          <button class="btn sm" onclick="setScope('dcim',this)">DCIM</button>
+          <button class="btn sm" onclick="setScope('all',this)">TUTTA SD (+Hid)</button>
+        </div>
+        <div class="g2">
+          <select id="fFilter" onchange="loadFiles(0)">
+            <option value="all">Filtro: Tutti i file</option>
+            <option value="img">Solo Foto (JPG/SRW)</option>
+            <option value="sr">Super-Res / Stack</option>
+            <option value="lut">Foto con LUT</option>
+            <option value="vid">Video (MP4/MOV)</option>
+            <option value="txt">Log / Testo / Ricette</option>
+            <option value="hidden">Solo Nascosti (.*)</option>
+          </select>
+          <select id="fSort" onchange="loadFiles(0)">
+            <option value="newest">Ordine: Più recenti</option>
+            <option value="oldest">Ordine: Più vecchi</option>
+            <option value="name">Ordine: Nome A-Z</option>
+            <option value="size">Ordine: Dimensione</option>
+          </select>
+        </div>
+        <div class="row" style="font-size:12px;color:var(--mut)">
+          <span class="grow" id="fPath">SD:/</span>
+          <button class="btn sm" id="btnUpDir" onclick="upDir()" style="display:none">↑ Su</button>
+          <button class="btn sm pri" onclick="loadFiles(0)">Aggiorna</button>
+        </div>
+        <div class="flist" id="fileList"><div style="color:var(--mut);padding:12px;text-align:center">Premi Aggiorna o cambia tab per caricare i file dalla SD...</div></div>
+        <div class="row" id="fPager" style="display:none">
+          <button class="btn sm grow" id="btnPrevP" onclick="loadFiles(Math.max(0,fOff-50))">← Precedenti</button>
+          <span class="chip" id="fCount">0/0</span>
+          <button class="btn sm grow" id="btnNextP" onclick="loadFiles(fOff+50)">Successivi →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: SISTEMA, MOD, OROLOGIO, GPS & LOG -->
+    <div class="pane" id="tab-sys">
+      <div class="sec">
+        <h3>Orologio &amp; Geotag GPS</h3>
+        <div class="g2">
+          <button class="btn pri" onclick="setTime()">Sincronizza Orologio</button>
+          <button class="btn" onclick="sendGps()">GPS dal Dispositivo</button>
+        </div>
+        <div class="row">
+          <input id="mlat" type="text" placeholder="Lat (es. 45.4642)">
+          <input id="mlon" type="text" placeholder="Lon (es. 9.1900)">
+          <button class="btn sm" onclick="sendManualGps()">Tag</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>Mod Camera (Runtime &amp; Avvio)</h3>
+        <div id="modsList" class="g2"></div>
+      </div>
+
+      <div class="sec">
+        <h3>Diagnostica &amp; Log Camera</h3>
+        <div class="g3">
+          <button class="btn grn sm" onclick="go('selftest')">Self-Test HW</button>
+          <button class="btn sm" onclick="goJob('bitrate','&p=bench')">Bench SD</button>
+          <button class="btn sm" onclick="refreshStatus()">Aggiorna Stato</button>
+        </div>
+        <div class="row">
+          <select id="logSel" class="grow">
+            <option value="actions">actions.log</option>
+            <option value="trace">trace.log</option>
+            <option value="selftest">selftest.txt</option>
+            <option value="viewer">viewer.log</option>
+            <option value="boot">boot.log</option>
+          </select>
+          <button class="btn sm pri" onclick="go('logs','&f='+val('logSel'))">Leggi Log</button>
+        </div>
+      </div>
+    </div>
+
+    <pre class="logbox" id="log" style="margin-top:10px">Connessione a 7Hack Web Studio...</pre>
+  </div>
 </div>
-<div class="grid3">
-  <button onclick="sendGps()">Send Phone GPS</button>
-  <button onclick="setTime()">Sync Clock</button>
-  <button onclick="toggleLv()" id="lvbtn">Pause LV</button>
+
+<!-- FULLSCREEN MEDIA / TEXT MODAL -->
+<div class="modal" id="modal">
+  <div class="row">
+    <b class="grow" id="mTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">File</b>
+    <a id="mDl" class="btn sm pri" download style="text-decoration:none">Scarica</a>
+    <button class="btn sm rec" id="mDel" onclick="delCurrent()">Elimina</button>
+    <button class="btn sm" onclick="closeModal()">Chiudi</button>
+  </div>
+  <div class="mbody" id="mBody"></div>
 </div>
-<div class="row">
-  <input id="mlat" type="text" placeholder="Lat (e.g. 45.4642)" style="flex:1;padding:10px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:14px">
-  <input id="mlon" type="text" placeholder="Lon (e.g. 9.1900)" style="flex:1;padding:10px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:14px">
-  <button onclick="sendManualGps()">Tag GPS</button>
-</div>
-<div class="grid"><button onclick="go('status')">Camera Status</button><button onclick="snapNow()">Refresh Frame</button></div>
-<pre id="log">Ready.</pre>
+
 <script>
-var lvOn=true, timer=null;
-function log(t){document.getElementById('log').textContent=t}
-function go(a,q){return fetch('/cgi-bin/7h?a='+a+(q||'')).then(r=>r.text()).then(log).catch(e=>log('err: '+e))}
-function snapNow(){document.getElementById('lv').src='/cgi-bin/7h?a=frame&_='+Date.now()}
-function loopLv(){if(!lvOn)return;var i=document.getElementById('lv');i.onload=function(){document.getElementById('fps').textContent='LV OK';timer=setTimeout(snapNow,220)};i.onerror=function(){document.getElementById('fps').textContent='LV off';timer=setTimeout(snapNow,1000)};snapNow()}
-function toggleLv(){lvOn=!lvOn;document.getElementById('lvbtn').textContent=lvOn?'Pause LV':'Resume LV';if(lvOn)loopLv();else if(timer)clearTimeout(timer)}
-function p(n){return(n<10?'0':'')+n}
-function setTime(){var d=new Date();go('time','&t='+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+'-'+p(d.getMinutes())+'-'+p(d.getSeconds()))}
-function sendGps(){if(!navigator.geolocation){log('No browser Geolocation (HTTPS or use manual Lat/Lon)');return}navigator.geolocation.getCurrentPosition(pos=>go('gps','&lat='+pos.coords.latitude.toFixed(6)+'&lon='+pos.coords.longitude.toFixed(6)+'&alt='+Math.round(pos.coords.altitude||0)),e=>log('GPS err (try manual Lat/Lon on HTTP): '+e.message))}
-function sendManualGps(){var la=document.getElementById('mlat').value.trim(),lo=document.getElementById('mlon').value.trim();if(!la||!lo){log('Enter both Lat and Lon');return}go('gps','&lat='+encodeURIComponent(la)+'&lon='+encodeURIComponent(lo)+'&alt=0')}
-loopLv();go('status');
-</script></body></html>
+const MODS=[
+  ['norec.sh','No Limite Video 29:59'],['bitrate.sh','Bitrate Video Sbloccato'],
+  ['nolens.sh','Scatto Senza Obiettivo'],['bbaf.sh','Back-Button AF (AF-ON)'],
+  ['camcorder.sh','Tasto Scatto = Video REC'],['nopoweroff.sh','No Auto Power-Off'],
+  ['precapture.sh','Pre-Capture Ring RAM'],['film_mode.sh','Film Mode (36 Pose)'],
+  ['auto_lut.sh','Auto-LUT Nuovi Scatti'],['onscreen.sh','Pulsante Touch 7Hack'],
+  ['telnet_on.sh','Telnet all\'Avvio'],['webremote.sh','Web Studio all\'Avvio']
+];
+let lvOn=true, lvTimer=null, lvImg=new Image(), lastCanvasOk=false;
+let scopes={hist:false,zebra:false,peak:false};
+let fScope='7hack', fDir='', fOff=0, fTotal=0, curFile=null, jobTimer=null;
+
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value.trim();
+function log(t){$('log').textContent=t;}
+
+function go(a,q){
+  return fetch('/cgi-bin/7h?a='+a+(q||''),{cache:'no-store'})
+    .then(r=>r.text()).then(t=>{log(t);setTimeout(refreshStatus,350);return t;})
+    .catch(e=>log('Errore rete: '+e));
+}
+
+function goJob(a,q){
+  fetch('/cgi-bin/7h?a='+a+(q||''),{cache:'no-store'}).then(r=>r.json()).then(j=>{
+    if(j.ok){$('jobBar').classList.add('on');$('jobTxt').textContent='Avviato: '+j.started;pollJob();}
+    else log(JSON.stringify(j));
+  }).catch(e=>log('Errore job: '+e));
+}
+
+function pollJob(){
+  if(jobTimer)clearTimeout(jobTimer);
+  fetch('/cgi-bin/7h?a=job',{cache:'no-store'}).then(r=>r.json()).then(j=>{
+    if(j.running){
+      $('jobBar').classList.add('on');
+      $('jobTxt').textContent=(j.meta||'').replace(/^1\|/,'In corso: ');
+      if(j.log)log(j.log);
+      jobTimer=setTimeout(pollJob,1400);
+    }else{
+      $('jobBar').classList.remove('on');
+      if(j.log)log((j.meta||'')+'\n'+j.log);
+      refreshStatus();
+      if($('tab-files').classList.contains('act'))loadFiles(fOff);
+    }
+  }).catch(()=>{});
+}
+function stopJob(){fetch('/cgi-bin/7h?a=job_stop').then(r=>r.json()).then(j=>{log('Stop job: '+JSON.stringify(j));$('jobBar').classList.remove('on');refreshStatus();});}
+
+function vkey(k){go('key','&k='+k);}
+function shootNow(){go('shoot','&delay='+val('shDelay'));}
+
+function switchTab(name,el){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('act'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('act'));
+  el.classList.add('act'); $('tab-'+name).classList.add('act');
+  if(name==='files')loadFiles(fOff);
+}
+
+/* --- LIVE VIEW + CLIENT-SIDE PRO SCOPES --- */
+function snapNow(){
+  if(!lvOn)return;
+  lvImg.src='/cgi-bin/7h?a=frame&q='+val('lvQual')+'&_='+Date.now();
+}
+lvImg.onload=function(){
+  lastCanvasOk=true;
+  $('connDot').className='dot ok';
+  $('lvBadge').textContent='LV '+lvImg.naturalWidth+'x'+lvImg.naturalHeight;
+  drawOverlay();
+  if(lvOn)lvTimer=setTimeout(snapNow,180);
+};
+lvImg.onerror=function(){
+  $('lvBadge').textContent='LV non attivo / EVF';
+  if(lvOn)lvTimer=setTimeout(snapNow,1200);
+};
+function toggleLv(){
+  lvOn=!lvOn;
+  $('btnLv').textContent=lvOn?'Pausa LV':'Riprendi LV';
+  if(lvOn)snapNow(); else if(lvTimer)clearTimeout(lvTimer);
+}
+function toggleScope(k){
+  scopes[k]=!scopes[k];
+  $('btn'+(k==='hist'?'Hist':k==='zebra'?'Zeb':'Peak')).classList.toggle('on',scopes[k]);
+  drawOverlay();
+}
+function fullVf(){
+  const el=$('vfBox');
+  if(el.requestFullscreen)el.requestFullscreen();
+}
+function tapAf(ev){
+  if(ev.target.tagName==='BUTTON')return;
+  go('af');
+}
+
+function drawOverlay(){
+  const c=$('vfCan'), ctx=c.getContext('2d'), w=c.width, h=c.height;
+  ctx.fillStyle='#040608'; ctx.fillRect(0,0,w,h);
+  if(lastCanvasOk && lvImg.naturalWidth>0){
+    const ar=lvImg.naturalWidth/lvImg.naturalHeight, dw=w, dh=Math.round(w/ar), dy=Math.round((h-dh)/2);
+    ctx.drawImage(lvImg,0,dy,dw,dh);
+    if(scopes.zebra || scopes.peak || scopes.hist){
+      try{
+        const id=ctx.getImageData(0,dy,dw,dh), d=id.data, bins=new Uint32Array(64);
+        if(scopes.zebra||scopes.peak){
+          const out=new Uint8ClampedArray(d);
+          for(let y=1;y<dh-1;y+=2){
+            for(let x=1;x<dw-1;x+=2){
+              const i=(y*dw+x)*4, lum=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;
+              bins[lum>>2]++;
+              if(scopes.zebra && lum>=244 && ((x+y)&4)){
+                out[i]=255; out[i+1]=60; out[i+2]=60;
+              }
+              if(scopes.peak){
+                const gx=Math.abs(d[i+4]-d[i-4]), gy=Math.abs(d[i+dw*4]-d[i-dw*4]);
+                if(gx+gy>75){ out[i]=34; out[i+1]=230; out[i+2]=255; }
+              }
+            }
+          }
+          id.data.set(out); ctx.putImageData(id,0,dy);
+        }else{
+          for(let i=0;i<d.length;i+=16){
+            const lum=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;
+            bins[lum>>2]++;
+          }
+        }
+        if(scopes.hist){
+          const hw=160, hh=56, hx=w-hw-12, hy=12;
+          ctx.fillStyle='rgba(8,12,18,.78)'; ctx.fillRect(hx,hy,hw,hh);
+          ctx.strokeStyle='rgba(34,211,238,.5)'; ctx.strokeRect(hx,hy,hw,hh);
+          let mx=1; for(let b=0;b<64;b++)if(bins[b]>mx)mx=bins[b];
+          ctx.fillStyle='rgba(235,245,255,.88)';
+          for(let b=0;b<64;b++){
+            const bh=Math.round((bins[b]/mx)*(hh-6));
+            ctx.fillRect(hx+2+b*2.4, hy+hh-2-bh, 2, bh);
+          }
+        }
+      }catch(e){}
+    }
+  }
+  const g=val('ovGuide');
+  ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=1.5;
+  if(g==='thirds'){
+    [1/3,2/3].forEach(t=>{ctx.beginPath();ctx.moveTo(w*t,0);ctx.lineTo(w*t,h);ctx.moveTo(0,h*t);ctx.lineTo(w,h*t);ctx.stroke();});
+  }else if(g==='239'){
+    const gh=Math.round(w/2.39), gy=Math.round((h-gh)/2);
+    ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,0,w,gy); ctx.fillRect(0,gy+gh,w,h-gy-gh);
+    ctx.strokeRect(1,gy,w-2,gh);
+  }else if(g==='916'){
+    const gw=Math.round(h*9/16), gx=Math.round((w-gw)/2);
+    ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,0,gx,h); ctx.fillRect(gx+gw,0,w-gx-gw,h);
+    ctx.strokeRect(gx,1,gw,h-2);
+  }else if(g==='11'){
+    const gx=Math.round((w-h)/2);
+    ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,0,gx,h); ctx.fillRect(gx+h,0,w-gx-h,h);
+    ctx.strokeRect(gx,1,h,h-2);
+  }
+}
+
+/* --- STATUS & MODS --- */
+function refreshStatus(){
+  fetch('/cgi-bin/7h?a=status_json',{cache:'no-store'}).then(r=>r.json()).then(s=>{
+    $('connDot').className='dot ok';
+    $('verChip').textContent='v'+s.version;
+    $('stBat').textContent=s.battery;
+    $('stRam').textContent=s.ram_free_mb+'/'+s.ram_total_mb;
+    $('stSd').textContent=s.sd_free;
+    $('stAf').textContent=s.af_pos;
+    $('lblAfPos').textContent='Pos: '+s.af_pos;
+    $('lblFA').textContent=s.focus_a?'('+s.focus_a+')':'';
+    $('lblFB').textContent=s.focus_b?'('+s.focus_b+')':'';
+    $('lblFI').textContent=s.focus_inf?'('+s.focus_inf+')':'';
+    $('lblQual').textContent=s.jpeg_comp+' · '+s.trigger_mode;
+    $('lblBr').textContent=(s.bitrate||'').replace('bitrate: caps now (Mbps): ','');
+    const yr=parseInt((s.cam_time||'').slice(0,4),10)||0;
+    $('stClk').textContent=(s.cam_time||'').slice(0,16);
+    $('clkChip').className=(yr<2020)?'chip warn':'chip';
+    const act=new Set((s.auto_mods||'').split(',').filter(Boolean));
+    renderMods(act);
+    if(s.job_running && !jobTimer){$('jobBar').classList.add('on');pollJob();}
+  }).catch(()=>{$('connDot').className='dot err';});
+}
+
+function renderMods(actSet){
+  const el=$('modsList'); el.innerHTML='';
+  MODS.forEach(([m,lbl])=>{
+    const on=actSet.has(m);
+    const d=document.createElement('div'); d.className='mod-row';
+    const sp=document.createElement('span'); sp.textContent=lbl;
+    const b=document.createElement('button'); b.className='btn sm '+(on?'grn':''); b.textContent=on?'ON':'OFF';
+    b.onclick=()=>go('mod','&m='+m+'&v='+(on?'off':'on'));
+    d.appendChild(sp); d.appendChild(b); el.appendChild(d);
+  });
+}
+
+/* --- FILE BROWSER & LIGHTBOX --- */
+function setScope(sc,btn){
+  fScope=sc; fDir=''; fOff=0;
+  document.querySelectorAll('#scopeBtns .btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  loadFiles(0);
+}
+function upDir(){
+  if(!fDir)return;
+  const i=fDir.lastIndexOf('/');
+  fDir=(i>0)?fDir.slice(0,i):'';
+  loadFiles(0);
+}
+function fmtSz(b){if(b>=1048576)return(b/1048576).toFixed(1)+' MB';if(b>=1024)return Math.round(b/1024)+' KB';return b+' B';}
+function fmtDt(ts){if(!ts)return'--';const d=new Date(ts*1000),p=n=>(n<10?'0':'')+n;return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());}
+
+function loadFiles(off){
+  fOff=off||0;
+  const q='&scope='+fScope+'&filter='+val('fFilter')+'&sort='+val('fSort')+'&dir='+encodeURIComponent(fDir)+'&offset='+fOff+'&limit=50';
+  $('fileList').innerHTML='<div style="color:var(--mut);padding:12px;text-align:center">Caricamento...</div>';
+  fetch('/cgi-bin/7h?a=ls'+q,{cache:'no-store'}).then(r=>r.json()).then(res=>{
+    if(res.error){$('fileList').innerHTML='<div style="color:var(--red);padding:12px">'+res.error+'</div>';return;}
+    fTotal=res.total||0;
+    $('fPath').textContent='SD:/'+(res.dir||'')+' ('+fTotal+' elementi)';
+    $('btnUpDir').style.display=(fScope==='all'&&fDir)?'inline-block':'none';
+    $('fPager').style.display=fTotal>0?'flex':'none';
+    $('fCount').textContent=(fOff+1)+'-'+Math.min(fTotal,fOff+res.items.length)+' / '+fTotal;
+    $('btnPrevP').disabled=(fOff<=0); $('btnNextP').disabled=(fOff+50>=fTotal);
+    const fl=$('fileList'); fl.innerHTML='';
+    if(!res.items.length){fl.innerHTML='<div style="color:var(--mut);padding:12px;text-align:center">Nessun file trovato con questi filtri.</div>';return;}
+    res.items.forEach(it=>{
+      const b=document.createElement('button'); b.className='fitem';
+      let bc=it.is_dir?'dir':it.sr?'sr':it.lut?'lut':it.hidden?'hid':it.kind;
+      let bt=it.is_dir?'DIR':it.sr?'SR':it.lut?'LUT':it.kind.toUpperCase();
+      b.innerHTML=`<span class="fbadge ${bc}">${bt}</span><span class="fname"></span><span class="fmeta">${it.is_dir?'&lt;DIR&gt;':fmtSz(it.size)} · ${fmtDt(it.mtime)}</span>`;
+      b.querySelector('.fname').textContent=(it.hidden?'[H] ':'')+it.name;
+      b.onclick=()=>{
+        if(it.kind==='parent'){upDir();return;}
+        if(it.is_dir){fScope='all';fDir=it.rel;document.querySelectorAll('#scopeBtns .btn').forEach((x,idx)=>x.classList.toggle('on',idx===2));loadFiles(0);return;}
+        openFile(it);
+      };
+      fl.appendChild(b);
+    });
+  }).catch(e=>{$('fileList').innerHTML='<div style="color:var(--red);padding:12px">Errore: '+e+'</div>';});
+}
+
+function openFile(it){
+  curFile=it;
+  $('mTitle').textContent=it.name+' ('+fmtSz(it.size)+')';
+  const url='/cgi-bin/7h?a=file&p='+encodeURIComponent(it.rel);
+  $('mDl').href=url+'&dl=1';
+  $('mDl').setAttribute('download',it.name);
+  const mb=$('mBody'); mb.innerHTML='';
+  if(it.kind==='jpg'){
+    const img=document.createElement('img'); img.src=url; mb.appendChild(img);
+  }else if(it.kind==='txt'){
+    const pre=document.createElement('pre'); pre.textContent='Caricamento testo...'; mb.appendChild(pre);
+    fetch(url).then(r=>r.text()).then(t=>{pre.textContent=t;});
+  }else if(it.kind==='vid'){
+    const v=document.createElement('video'); v.src=url; v.controls=true; v.style.maxWidth='100%'; v.style.maxHeight='100%'; mb.appendChild(v);
+  }else{
+    const card=document.createElement('div'); card.className='sec'; card.style.maxWidth='460px';
+    const h=document.createElement('h3'); h.textContent=it.name; card.appendChild(h);
+    const d1=document.createElement('div'); d1.textContent='Percorso SD: '+it.rel; card.appendChild(d1);
+    const d2=document.createElement('div'); d2.textContent='Dimensione: '+fmtSz(it.size)+' · Data: '+fmtDt(it.mtime); card.appendChild(d2);
+    const d3=document.createElement('div'); d3.textContent='Usa "Scarica" in alto per salvare il file originale su PC o smartphone.'; card.appendChild(d3);
+    mb.appendChild(card);
+  }
+  $('modal').classList.add('on');
+}
+function closeModal(){$('modal').classList.remove('on');$('mBody').innerHTML='';curFile=null;}
+function delCurrent(){
+  if(!curFile)return;
+  if(!confirm('Eliminare definitivamente '+curFile.name+' dalla SD?'))return;
+  const rel=curFile.rel; closeModal();
+  go('del','&p='+encodeURIComponent(rel)).then(()=>loadFiles(fOff));
+}
+
+/* --- CLOCK & GPS --- */
+function p2(n){return(n<10?'0':'')+n;}
+function setTime(){
+  const d=new Date();
+  go('time','&t='+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'-'+p2(d.getHours())+'-'+p2(d.getMinutes())+'-'+p2(d.getSeconds()));
+}
+function sendGps(){
+  if(!navigator.geolocation){log('Geolocalizzazione browser non disponibile su HTTP: inserisci Lat/Lon manuali.');return;}
+  navigator.geolocation.getCurrentPosition(
+    pos=>go('gps','&lat='+pos.coords.latitude.toFixed(6)+'&lon='+pos.coords.longitude.toFixed(6)+'&alt='+Math.round(pos.coords.altitude||0)),
+    e=>log('GPS bloccato su HTTP ('+e.message+'): usa Lat/Lon manuali.')
+  );
+}
+function sendManualGps(){
+  const la=val('mlat'),lo=val('mlon');
+  if(!la||!lo){log('Inserisci Lat e Lon');return;}
+  go('gps','&lat='+encodeURIComponent(la)+'&lon='+encodeURIComponent(lo)+'&alt=0');
+}
+
+/* --- DESKTOP SHORTCUTS --- */
+document.addEventListener('keydown',e=>{
+  if(['INPUT','SELECT','TEXTAREA'].includes((e.target||{}).tagName))return;
+  if(e.code==='Space'){e.preventDefault();shootNow();}
+  else if(e.key==='r'||e.key==='R'){go('rec');}
+  else if(e.key==='f'||e.key==='F'){go('af');}
+  else if(e.key==='['){go('af','&d=-25');}
+  else if(e.key===']'){go('af','&d=25');}
+  else if(e.key==='Escape'&&$('modal').classList.contains('on')){closeModal();}
+});
+
+renderMods(new Set());
+refreshStatus();
+setInterval(refreshStatus,5000);
+snapNow();
+</script>
+</body>
+</html>

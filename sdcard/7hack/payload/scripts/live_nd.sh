@@ -9,7 +9,7 @@ FILES=$(latest_jpgs "$N")
 msg "Averaging $N frames (Live ND)..." 2
 if run_stack nd "$OUT" $FILES; then
   echo "live_nd_ok out=$OUT"
-  msg "Saved 1017HACK/$(basename "$OUT") - see Playback!" 4
+  msg "Saved 1017HACK/$(basename "$OUT") - Open 7Hack Browser!" 4
 else
   msg "Live ND failed" 4; exit 1
 fi

@@ -340,7 +340,7 @@
     ];
     const results = await Promise.all(
       files.map(f =>
-        fetch(`${base}/${f}?v=1.3.4`).then(r => {
+        fetch(`${base}/${f}?v=1.5.0`).then(r => {
           if (!r.ok) throw new Error(`HTTP ${r.status} on ${base}/${f}`);
           return r.json();
         })

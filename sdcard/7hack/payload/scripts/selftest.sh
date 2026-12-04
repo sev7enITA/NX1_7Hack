@@ -50,9 +50,11 @@ FAIL=0
   if [ -n "$SEVENH_DYN_RUN" ]; then
     HUD_OUT=$($SEVENH_DYN_RUN "$D/bin/7h-hud" --probe 2>&1)
     STK_OUT=$($SEVENH_DYN_RUN "$D/bin/7h-stack" 2>&1 || true)
+    VWR_OUT=$($SEVENH_DYN_RUN "$D/bin/7h-viewer" --probe 2>&1 || true)
   else
     HUD_OUT=$("$D/bin/7h-hud" --probe 2>&1)
     STK_OUT=$("$D/bin/7h-stack" 2>&1 || true)
+    VWR_OUT=$("$D/bin/7h-viewer" --probe 2>&1 || true)
   fi
   if echo "$HUD_OUT" | grep -q "elm_init=1"; then
     echo "[PASS] 7h-hud --probe: $HUD_OUT"
@@ -68,6 +70,15 @@ FAIL=0
     PASS=$((PASS + 1))
   else
     echo "[FAIL] 7h-stack probe: $STK_OUT"
+    FAIL=$((FAIL + 1))
+  fi
+
+  # 6. 7h-viewer --probe
+  if echo "$VWR_OUT" | grep -q "viewer_probe=1"; then
+    echo "[PASS] 7h-viewer --probe: $VWR_OUT"
+    PASS=$((PASS + 1))
+  else
+    echo "[FAIL] 7h-viewer --probe: ${VWR_OUT:-missing}"
     FAIL=$((FAIL + 1))
   fi
   BR_OUT=$(NX7_BOOT=1 "$D/scripts/bitrate.sh" status 2>&1 | tr '\n' '; ')

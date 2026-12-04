@@ -1,49 +1,54 @@
-# Samsung NX1 · 7Hack (`v1.3.4`)
+# Samsung NX1 · 7Hack (`v1.5.0`)
 
 [![Firmware](https://img.shields.io/badge/Samsung%20NX1-fw%201.41-0ea5e9)](#quick-start-default-package-modestart)
-[![Verification](https://img.shields.io/badge/Tests-215%2F215%20QEMU%20%2B%20Live%20NX1-10b981)](#live-hardware-verification-v134)
+[![Verification](https://img.shields.io/badge/Tests-220%2F220%20QEMU%20%2B%20Live%20NX1%20v1.4.1-10b981)](#verification-status)
 [![License](https://img.shields.io/badge/License-GPLv3%20%2F%20AGPL--3.0-f59e0b)](#credits)
 
-**Bringing the 2014 Samsung NX1 flagship (DRIMe V / Tizen Linux) safely to a 2026 feature set — zero rootfs writes on `p10`, verified live on real NX1 hardware.**
+**Bringing the 2014 Samsung NX1 flagship (DRIMe V / Tizen Linux) safely to a 2026 feature set — zero rootfs writes on `p10`, verified live on real NX1 hardware through `v1.4.1` and tested `220/220` in Docker/QEMU for `v1.5.0`.**
 
-Repository: **https://github.com/sev7enITA/NX1_7Hack** · Full Changelog: [`CHANGELOG.md`](CHANGELOG.md) · Release Notes: [`RELEASE-NOTES-v1.3.4.md`](RELEASE-NOTES-v1.3.4.md) · Italian User Guide: [`docs/GUIDA-UTENTE-IT.md`](docs/GUIDA-UTENTE-IT.md)
+Repository: **https://github.com/sev7enITA/NX1_7Hack** · Full Changelog: [`CHANGELOG.md`](CHANGELOG.md) · Release Notes: [`RELEASE-NOTES-v1.5.0.md`](RELEASE-NOTES-v1.5.0.md) · Italian User Guide: [`docs/GUIDA-UTENTE-IT.md`](docs/GUIDA-UTENTE-IT.md)
 
-7Hack is a standalone, community firmware-extension project for the Samsung NX1 (`NX1GLU0APD1` / fw `1.41`). It builds on a decade of NX modding (`nx500_nx1_modding`, `samsung-nx-hacks`, `nx-patch`, `nx-on-wake`, `NX-KS2`) and adds native `softfp` EFL overlays, computational multi-frame stacking, 14 real-time 3D LUTs, non-destructive EXIF geotagging, and live Wi-Fi diagnostics.
+7Hack is a standalone, community firmware-extension project for the Samsung NX1 (`NX1GLU0APD1` / fw `1.41`). It builds on a decade of NX modding (`nx500_nx1_modding`, `samsung-nx-hacks`, `nx-patch`, `nx-on-wake`, `NX-KS2`) and adds native `softfp` EFL overlays, shutter-armed computational multi-frame stacking, an offline Web Studio PWA (`:8080`), a native SD/hidden File Browser & Viewer (`7h-viewer`), 14 real-time 3D LUTs, non-destructive EXIF geotagging, and live Wi-Fi diagnostics.
 
 > ⚠️ **Experimental. Use at your own risk.** Read [`docs/04-safety-and-recovery.md`](docs/04-safety-and-recovery.md) first.
 > The default package copies 7Hack exclusively into the camera's **user data partition** (`/opt/usr/7hack` on `p14`) and starts it from the SD card on every cold boot. It **never** writes the rootfs (`p10`), the kernel, `boot0`, or Samsung's firmware files.
 
 ---
 
-## Live Hardware Verification (`v1.3.4`)
+## Verification Status
 
-Validated directly over live Wi-Fi (`mlan0` @ `192.168.188.52`) on a physical **Samsung NX1 (fw 1.41)** in addition to **215/215** cross-compiled QEMU checks (`5` SLP firmware + `143` installer + `67` cutting-edge):
+Validated in Docker/QEMU (**220/220**: `5` SLP firmware + `143` installer + `72` cutting-edge) for **`v1.5.0` (`7Hack Web Studio v3`)**, building on live Telnet/Wi-Fi verification (`mlan0` @ `192.168.188.52`) on physical **Samsung NX1 (fw 1.41)** through **`v1.4.1`**:
 
 | Subsystem | Verification Result | Notes |
 |---|---|---|
-| Hardware Self-Test (`selftest.sh`) | **PASS (5/5)** | `MONITOROUT=LCD`, `LV_TAP_0x20830000`, `AF_POS=1540`, `7h-hud elm_init=1`, `7h-stack ok` |
-| Live-View PPU Tap (`7h-vision hist`) | **PASS (`rc=0`)** | Real PPU buffer at `0xFB2E4AE0` (`720x404` NV12) via unsigned `SYS_mmap2` |
-| Live HUD (`scopes.sh waveform`, `lut_live.sh`) | **PASS (`rc=0`)** | `ELM_WIN_NOTIFICATION=11` + `libgui.so`-matched `alpha`/`borderless` (zero `layer_set`) |
-| Super-Resolution (`superres.sh merge 1.4 4`) | **PASS (`rc=0`)** | 4× real 28 MP frames fused into `DCIM/1017HACK/SR560001.JPG` (`9072x5108`, `11.6 MB`) |
-| 3D LUT Develop (`lut_develop.sh`) | **PASS (`rc=0`)** | `fuji_classic_neg.cube` baked onto `6480x3648` JPEG (`DCIM/1017HACK/LUT_0001.JPG`, `6.1 MB`) |
-| Wi-Fi Telnet & Web Remote (`:23`, `:8080`) | **PASS (`HTTP 200`)** | Auto-detects `mlan0`; default engineering password `sev7en@lab` (override on SD) |
+| Hardware Self-Test (`selftest.sh`) | **PASS Live NX1 `v1.4.1` (6/6)** | `MONITOROUT=LCD`, `LV_TAP_0x20830000`, `AF_POS=1540`, `7h-hud elm_init=1`, `7h-stack ok`, `7h-viewer --probe` |
+| Native File Browser (`7h-viewer`) | **PASS Live NX1 `v1.4.1`** | Tested live on `3,372` DCIM files / `1,168` images, `56MP` 1×/2× scanline zoom & `.SRW` preview |
+| Live-View PPU Tap (`7h-vision hist`) | **PASS Live NX1 `v1.3.4`** | Real PPU buffer at `0xFB2E4AE0` (`720x404` NV12) via unsigned `SYS_mmap2` |
+| Live HUD (`scopes.sh`, `lut_live.sh`) | **PASS Live NX1 `v1.3.4`** | `ELM_WIN_NOTIFICATION=11` + `libgui.so`-matched `alpha`/`borderless` (zero `layer_set`) |
+| Super-Resolution (`superres.sh merge 1.4 4`) | **PASS Live NX1 `v1.3.4`** | 4× real 28 MP frames fused into `DCIM/1017HACK/SR560001.JPG` (`9072x5108`, `11.6 MB`) |
+| 3D LUT Develop (`lut_develop.sh`) | **PASS Live NX1 `v1.3.4`** | `fuji_classic_neg.cube` baked onto `6480x3648` JPEG (`DCIM/1017HACK/LUT_0001.JPG`, `6.1 MB`) |
+| Shutter `S2` Arming & `5s` Countdown (`v1.4.0`) | **PASS QEMU (`220/220`)** | `7h-ctl wait-shutter` (keeps `S1` AF/metering active, `MENU`/`PB`/`DEL` cancels with 0 shots) |
+| **7Hack Web Studio v3 (`:8080`, `v1.5.0`)** | **PASS Docker/QEMU (`220/220`)** | Offline PWA, Canvas scopes/guides, full CGI + Virtual Keypad, `7h-viewer --list-json` (live NX1 check pending Wi-Fi session) |
 
 ---
 
 ## Quick start (default package, `MODE=start`)
 1. Camera on official firmware **1.41**. Battery charged, USB cable **unplugged from the camera**.
-2. Unpack `NX1-7Hack-1.3.4-sdcard.zip` cleanly to the SD card root:
+2. Unpack `NX1-7Hack-1.5.0-sdcard.zip` cleanly to the SD card root:
    ```bash
-   tools/copy-to-sd.sh build/NX1-7Hack-1.3.4-sdcard.zip /Volumes/<card>
+   tools/copy-to-sd.sh build/NX1-7Hack-1.5.0-sdcard.zip /Volumes/<card>
    ```
    The card root must show `info.tg`, `nx_cs.adj`, `7h.sh`, `7hack/` and `nx-on-wake/`.
 3. **Cold boot**: switch off, remove the battery for 5 s, reinsert, and switch on. A normal off/on only resumes SWSUSP1 hibernation and does not execute the SD trigger.
-4. On boot you will briefly see green factory OSD text (`7Hack 1.3.4: SD trigger OK...`), then the 4-second *7Hack 1.3.4 active* popup. Every action executed from the Sony-style 3-column menu (`7h-menu`) is logged persistently to `SD/7hack/logs/trace.log` (and errors to `SD/7hack/logs/actions.log`).
-5. **Open the 7Hack menu**: swipe down from the top edge of the LCD, tap with two fingers, press **`+/-` twice**, or hold **`+/-` + `OK`**. Exit with **MENU** or half-press shutter. Press **`DEL` / `FN` / `AEL`** (or tap **`? GUIDE`**) on any of the 187 items for built-in usage help.
-6. **Wi-Fi Engineering Access (`v1.3.4`)**:
-   - **Telnet (`:23`)**: `CONN > Telnet Shell > Telnet Now + IP` — default password **`sev7en@lab`** (override by placing a 6+ char line in `SD/7hack/telnet_pass.txt`). Run live tests from macOS/Linux via `python3 tools/cam-test.py --scan 192.168.188 --diag`.
-   - **Web Remote (`:8080`)**: default credentials **`7hack`** / **`sev7en@lab`** (override via `SD/7hack/webremote_pass.txt` or menu).
-7. **Disable / Uninstall**: create an empty file `7hack-off` in the SD root (kill switch), or remove the SD card cleanly (`MODE=uninstall` is disabled on-camera for rootfs safety; see `RESTORE.md`).
+4. On boot you will briefly see green factory OSD text (`7Hack 1.5.0: SD trigger OK...`), then the 4-second *7Hack 1.5.0 active* popup. Every action executed from the Sony-style 3-column menu (`7h-menu`) is logged persistently to `SD/7hack/logs/trace.log` (and errors to `SD/7hack/logs/actions.log`).
+5. **Open the 7Hack menu**: swipe down from the top edge of the LCD, tap with two fingers, press **`+/-` twice**, or hold **`+/-` + `OK`**. Exit with **MENU** or half-press shutter. Press **`DEL` / `FN` / `AEL`** (or tap **`? GUIDE`**) on any of the **194 items** (`32` groups) for built-in usage help.
+6. **Shutter-Armed Capture & SD Browser (`v1.4.0`–`v1.4.1`)**:
+   - Multi-shot modes arm cleanly and wait for your physical shutter press (`S2`), or switch to **`Trigger: 5s Countdown`** (`MENU` cancels with 0 shots fired).
+   - Open **`File Browser & Viewer`** (`Shooting > Super-Res`, `Look & Color > Live LUT`, or `System > Status & Log`) to browse `7HACK`, `DCIM`, and `ALL SD` including hidden files sorted newest-first.
+7. **Wi-Fi Engineering & 7Hack Web Studio v3 (`v1.5.0`)**:
+   - **7Hack Web Studio v3 (`:8080`)**: `CONN > Web Remote > Start Web Studio v3` (or enable **`Web Studio at Boot`**). Open `http://<CAMERA_IP>:8080` over Wi-Fi (`mlan0`) or `http://192.168.77.1:8080` over USB RNDIS — default credentials **`7hack`** / **`sev7en@lab`** (override via `SD/7hack/webremote_pass.txt`). Features live MJPEG/frame view with client-side Canvas overlays, Tap-to-AF, Virtual NX1 Keypad, full shooting/Super-Res/Focus/LUT/Recipe controls, SD File Browser/Lightbox, RTC clock sync, and Job STOP.
+   - **Telnet (`:23`)**: `CONN > Telnet Shell > Telnet Now + IP` — default password **`sev7en@lab`** (override via `SD/7hack/telnet_pass.txt`). Run live tests from macOS/Linux via `python3 tools/cam-test.py --scan 192.168.188 --diag`.
+8. **Disable / Uninstall**: create an empty file `7hack-off` in the SD root (kill switch), or remove the SD card cleanly (`MODE=uninstall` is disabled on-camera for rootfs safety; see `RESTORE.md`).
 
 Note on coexistence (`docs/re-notes/nx1-live-1.41.md`): If `NX-KS2` is installed, its `[NX-KS]` button remains functional while key combos are handled by `7h-keys`. Video bitrate overrides (160 / 180 / 90 Mbps) apply purely in RAM until cold boot.
 
@@ -81,7 +86,7 @@ The other SD modes (`7hack/MODE`): `backup` (read-only body backup with `15/15` 
 | `tools/slpfw.py` | SLP firmware tool: info / verify / extract / repack / roundtrip |
 | `toolchain/` | Docker cross-compiler (ARMv7-A armel, glibc 2.13 target) |
 | `src/common/` | `nx7` runtime: native `st` IPC, focus, logging |
-| `src/dyn/`, `toolchain/crt0-dyn.S` | "Camera-dynamic" `softfp` builds (`make all` / `make dyn`): `7h-menu`, `7h-hud`, `7h-popup`, `7h-button`, `7h-stack`, `7h-lut3d` linked against the camera's own glibc 2.13, EFL 1.7.99, libjpeg8, and libudd5 |
+| `src/dyn/`, `toolchain/crt0-dyn.S` | "Camera-dynamic" `softfp` builds (`make all` / `make dyn`): `7h-menu`, `7h-hud`, `7h-popup`, `7h-button`, `7h-stack`, `7h-lut3d`, `7h-viewer` linked against the camera's own glibc 2.13, EFL 1.7.99, libjpeg8, and libudd5 |
 | `src/mods/` | Native mods (one C file per binary) |
 | `sdcard/` | SD payload: loader, menus, scripts |
 

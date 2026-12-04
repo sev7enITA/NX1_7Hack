@@ -6,10 +6,10 @@ cp -R $D/log/. $T/ 2>/dev/null; cp /tmp/7hack-wake.log $T/ 2>/dev/null; dmesg > 
 # it runs: on a real camera this is the file that tells whether the touchscreen delivers events to a second reader
 cp /tmp/7h-keys.status $T/ 2>/dev/null; cp /tmp/7h-keys.log $T/ 2>/dev/null
 cp /tmp/7h-menu.log /tmp/7h-popup.log /tmp/7h-hud.log /tmp/7h-motion.log /tmp/7h-precap.log /tmp/7h-focustrap.log /tmp/7h-autolut.log $T/ 2>/dev/null
-cp "$SD/7hack/logs/actions.log" "$SD/7hack/logs/trace.log" "$SD/7hack/logs/telnet_ip.txt" "$SD/7hack-logs/selftest.txt" $T/ 2>/dev/null
+cp "$SD/7hack/logs/actions.log" "$SD/7hack/logs/trace.log" "$SD/7hack/logs/viewer.log" "$SD/7hack/logs/telnet_ip.txt" "$SD/7hack-logs/selftest.txt" $T/ 2>/dev/null
 {
   cat /proc/bus/input/devices 2>/dev/null; echo
-  for p in $(pidof 7h-keys 7h-hud 7h-menu 7h-button onscreen_key mod_gui telnetd 2>/dev/null); do
+  for p in $(pidof 7h-keys 7h-hud 7h-menu 7h-viewer 7h-button onscreen_key mod_gui telnetd 2>/dev/null); do
     echo "$p: $(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null) | $(grep name=systemd /proc/$p/cgroup 2>/dev/null)"
   done
 } > $T/processes.txt 2>/dev/null

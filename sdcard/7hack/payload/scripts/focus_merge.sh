@@ -10,7 +10,7 @@ set -- $FILES
 msg "Focus-merging $# frames..." 2
 if run_stack focus-merge "$OUT" $@; then
   echo "focus_merge_ok out=$OUT"
-  msg "Saved 1017HACK/$(basename "$OUT") - see Playback!" 4
+  msg "Saved 1017HACK/$(basename "$OUT") - Open 7Hack Browser!" 4
 else
   msg "Focus Merge failed" 4; exit 1
 fi

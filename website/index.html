@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/styles.css?v=1.3.4">
-  <script defer src="./assets/i18n.js?v=1.3.4"></script>
-  <script defer src="./assets/app.js?v=1.3.4"></script>
+  <link rel="stylesheet" href="./assets/styles.css?v=1.5.0">
+  <script defer src="./assets/i18n.js?v=1.5.0"></script>
+  <script defer src="./assets/app.js?v=1.5.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skip_link">Skip to main content</a>
@@ -121,7 +121,7 @@
             <div class="hero-telemetry-meta" id="heroMetaBar">
               <div class="meta-chip">
                 <span class="meta-label" data-i18n="meta_rev_lbl">Analyzed Revision</span>
-                <code id="metaRevision">v1.3.4 (Live NX1 Hardware Verified)</code>
+                <code id="metaRevision">v1.5.0 (Web Studio v3 · 220/220 QEMU · Live NX1 v1.4.1)</code>
               </div>
               <div class="meta-chip">
                 <span class="meta-label" data-i18n="meta_sha_lbl">Firmware 1.41 SHA-256</span>
@@ -129,7 +129,7 @@
               </div>
               <div class="meta-chip">
                 <span class="meta-label" data-i18n="meta_safety_lbl">Backup &amp; Test Verification</span>
-                <code id="metaSafety">Live NX1 PASS · 15/15 SHA-256 · 215/215 QEMU</code>
+                <code id="metaSafety">Live NX1 v1.4.1 PASS · 15/15 SHA-256 · 220/220 QEMU</code>
               </div>
             </div>
           </div>
@@ -305,10 +305,10 @@
 
           <div class="panel audit-panel">
             <div class="card-head">
-              <span class="ev-badge ev-V" data-i18n="audit_badge">[V] Audit v0.5 → v1.3.4</span>
+              <span class="ev-badge ev-V" data-i18n="audit_badge">[V] Audit v0.5 → v1.5.0</span>
               <span class="mono tag-muted" data-i18n="audit_meta">4 Critical Findings</span>
             </div>
-            <h3 data-i18n="audit_h3">4 Critical Audit Findings &amp; v1.3.1–v1.3.4 Fixes</h3>
+            <h3 data-i18n="audit_h3">4 Critical Audit Findings &amp; v1.3.1–v1.5.0 Fixes</h3>
             <div class="audit-cards">
               <div class="audit-card audit-danger">
                 <div class="audit-title" data-i18n-html="audit1_title_html">
@@ -349,8 +349,8 @@
         <div class="panel trials-panel">
           <div class="panel-header-row">
             <div>
-              <h3 data-i18n-html="trials_h3_html">Field Trials &amp; Milestone Log (<code>v0.1.0 → v1.3.4</code>)</h3>
-              <p class="muted-sm" data-i18n="trials_sub">Live NX1 hardware trials (0.1.0–0.6.0 &amp; 1.3.4), QEMU-verified builds (0.7.0–1.3.4, 215/215 tests), and 15/15 SHA-256 backup.</p>
+              <h3 data-i18n-html="trials_h3_html">Field Trials &amp; Milestone Log (<code>v0.1.0 → v1.5.0</code>)</h3>
+              <p class="muted-sm" data-i18n="trials_sub">Live NX1 hardware trials (0.1.0–0.6.0 &amp; 1.3.4–1.4.1), QEMU-verified builds (0.7.0–1.5.0, 220/220 tests), and 15/15 SHA-256 backup.</p>
             </div>
           </div>
           <div class="trials-timeline" id="fieldTrialsTimeline"></div>
@@ -679,14 +679,14 @@
           </div>
         </div>
 
-        <!-- Live Hardware Verification, EFL/PPU Fixes & Binary Suite (v1.3.1–v1.3.4 Changelog) -->
+        <!-- Live Hardware Verification, Web Studio v3 & Binary Suite (v1.3.4–v1.5.0 Changelog) -->
         <div class="panel suite-panel">
           <div class="panel-header-row">
             <div>
-              <h3 data-i18n-html="suite_h3_html">Live-Verified Binary Suite &amp; Hardware Fixes (<code>v1.3.4</code>)</h3>
-              <p class="muted-sm" data-i18n="suite_sub">13 stripped ARMv7 binaries (verified live on physical NX1 1.41 + 215/215 QEMU sysroot tests) shipped inside NX1-7Hack-1.3.4-sdcard.zip (4.0M).</p>
+              <h3 data-i18n-html="suite_h3_html">Verified Binary Suite &amp; Web Studio v3 (<code>v1.5.0</code>)</h3>
+              <p class="muted-sm" data-i18n="suite_sub">14 stripped ARMv7 binaries (220/220 Docker/QEMU sysroot tests + live NX1 verified through v1.4.1) shipped inside NX1-7Hack-1.5.0-sdcard.zip (4.0M).</p>
             </div>
-            <span class="ev-badge ev-V" data-i18n="suite_badge">Live NX1 + 215/215 Verified</span>
+            <span class="ev-badge ev-V" data-i18n="suite_badge">Live NX1 v1.4.1 + 220/220 QEMU</span>
           </div>
           <div class="suite-binary-grid">
             <div class="suite-bin-card">
@@ -703,7 +703,11 @@
             </div>
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-menu</code><span class="suite-bin-tag tag-dyn">Dyn EFL</span></div>
-              <p class="muted-sm" data-i18n-html="suite_b8_desc_html">Premultiplied HD Sony Alpha 3-col menu (187 actions, 32 groups), interactive <code>? GUIDE</code> modal (<code>DEL/FN/AEL</code>/touch), D-Pad/3-dial/touch evdev &amp; <code>CLOCK_BOOTTIME</code> wake guard.</p>
+              <p class="muted-sm" data-i18n-html="suite_b8_desc_html">Premultiplied HD Sony Alpha 3-col menu (194 actions, 32 groups), interactive <code>? GUIDE</code> modal (<code>DEL/FN/AEL</code>/touch), D-Pad/3-dial/touch evdev &amp; <code>CLOCK_BOOTTIME</code> wake guard.</p>
+            </div>
+            <div class="suite-bin-card">
+              <div class="suite-bin-head"><code>7h-viewer</code><span class="suite-bin-tag tag-dyn">Dyn EFL/JPEG</span></div>
+              <p class="muted-sm" data-i18n-html="suite_b11_desc_html">Native SD &amp; hidden-file browser (<code>6,144</code> heap index, newest-first), <code>&lt;10 KB</code> scanline <code>2×</code> JPEG zoom, <code>.SRW</code> preview, log viewer &amp; <code>--list-json</code> API for Web Studio v3.</p>
             </div>
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-popup / button</code><span class="suite-bin-tag tag-dyn">Dyn EFL</span></div>
@@ -711,7 +715,7 @@
             </div>
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-ctl</code><span class="suite-bin-tag">Static</span></div>
-              <p class="muted-sm" data-i18n-html="suite_b10_desc_html">Lens focus-motor &amp; shutter daemon helper: Cinema S-Curve Rack Focus A→B (<code>rack-ease</code>) and Smart A→B Auto-Stack (<code>bracket-ab</code>).</p>
+              <p class="muted-sm" data-i18n-html="suite_b10_desc_html">Lens focus-motor &amp; shutter daemon helper: physical <code>S2</code> shutter arming (<code>wait-shutter</code>, keeps <code>S1</code> AF free), Cinema S-Curve Rack Focus A→B (<code>rack-ease</code>) &amp; Smart Stack (<code>bracket-ab</code>).</p>
             </div>
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-lut3d</code><span class="suite-bin-tag tag-dyn">Dyn libudd5</span></div>
@@ -734,8 +738,8 @@
           <h4 class="ui-gallery-title" data-i18n="suite_gallery_title">Real ARMv7-Rendered NX1 Hardware UI &amp; Scope Previews (720×480 Native)</h4>
           <div class="ui-gallery-grid">
             <figure class="ui-gallery-card">
-              <img src="./assets/ui-help-guide.png" data-i18n-alt="suite_g5_alt" alt="7Hack v1.3.1 interactive ? GUIDE modal card rendered over Sony Alpha 3-column menu" loading="lazy">
-              <figcaption data-i18n-html="suite_g5_cap_html"><strong>Interactive <code>? GUIDE</code> Modal (<code>v1.3.1</code>):</strong> press <code>DEL/FN/AEL</code> or tap <code>? GUIDE</code> on any of the 187 actions for step-by-step help.</figcaption>
+              <img src="./assets/ui-help-guide.png" data-i18n-alt="suite_g5_alt" alt="7Hack v1.5.0 interactive ? GUIDE modal card rendered over Sony Alpha 3-column menu" loading="lazy">
+              <figcaption data-i18n-html="suite_g5_cap_html"><strong>Interactive <code>? GUIDE</code> Modal (<code>v1.3.1+</code>):</strong> press <code>DEL/FN/AEL</code> or tap <code>? GUIDE</code> on any of the 194 actions for step-by-step help.</figcaption>
             </figure>
             <figure class="ui-gallery-card">
               <img src="./assets/ui-ghost-pano.png" data-i18n-alt="suite_g6_alt" alt="7Hack v1.3.1 Ghost Panorama Edge 30% alignment overlay on 720x480 HUD" loading="lazy">
@@ -759,20 +763,20 @@
             </figure>
           </div>
 
-          <h4 style="margin-top:18px" data-i18n="suite_cl_title">Key Additions &amp; Fixes (v1.3.1 → v1.3.4 Changelog)</h4>
+          <h4 style="margin-top:18px" data-i18n="suite_cl_title">Key Additions &amp; Fixes (v1.3.4 → v1.5.0 Changelog)</h4>
           <ul class="suite-changelog-list">
-            <li data-i18n-html="suite_cl_1_html"><strong>Live NX1 Hardware Fixes (<code>v1.3.4</code>):</strong> discovered physical PPU LV address at <code>0xFB2E4AE0</code> (<code>720×404</code> NV12) → widened DDR cap to <code>0xFFF00000</code> + unsigned <code>SYS_mmap2</code>; switched Wi-Fi detection to <code>mlan0</code> (<code>net_ip()</code>); seeded Web Remote default <code>7hack</code>/<code>sev7en@lab</code>; replaced missing <code>busybox nice</code> with <code>/usr/bin/nice</code> in <code>stack_common.sh</code> (verified live: <code>selftest 5/5 PASS</code>, <code>9072×5108</code> Super-Res &amp; <code>6480×3648</code> LUT develop).</li>
-            <li data-i18n-html="suite_cl_2_html"><strong>Telnet Engineering Access &amp; Persistent SD Trace (<code>v1.3.3</code>):</strong> salted SHA-256 default password <code>sev7en@lab</code> (plus SD <code>telnet_pass.txt</code>), LCD/EFL crash guards on <code>popup_entry</code>, persistent <code>7hack/logs/trace.log</code> per menu action, and Mac live test runner <code>tools/cam-test.py</code>.</li>
-            <li data-i18n-html="suite_cl_3_html"><strong>EFL Window &amp; Capture Hardening (<code>v1.3.2</code>):</strong> disassembled real <code>onscreen_key</code> / <code>libelementary.so.1</code> / <code>libgui.so</code> → <code>ELM_WIN_NOTIFICATION=11</code> with transparent <code>alpha/borderless</code> &amp; zero <code>elm_win_layer_set</code>; fixed <code>awk NR==FNR</code> bug on empty SD cards + added <code>s1</code>/<code>s2</code> fallback &amp; <code>.SRW</code> RAW-only alert.</li>
-            <li data-i18n-html="suite_cl_4_html"><strong>Audit Hardening &amp; Non-Destructive EXIF (<code>v1.3.1</code>):</strong> streaming <code>7h-exif</code> preserves Samsung MakerNote &amp; IFD1 thumbnail, SLP <code>usb_mode/usb0</code> RNDIS, <code>wperf %5.1f Mbps</code> parsing, 14 LUMIX/Fuji <code>.cube</code> LUTs, Ghost HUD, Focus Pro &amp; 215/215 QEMU verification.</li>
+            <li data-i18n-html="suite_cl_1_html"><strong>7Hack Web Studio v3 (<code>v1.5.0</code>):</strong> 100% offline Mobile+Desktop PWA served from <code>busybox httpd :8080</code> (<code>7hack/sev7en@lab</code>) with zero external CDNs: Live View + client-side Canvas Guides/Hist/Zebra/Peaking, Tap-to-AF, Virtual NX1 Keypad, Super-Res/Stacks/Focus Pro/LUTs/Recipes, <code>7h-viewer --list-json</code> SD Lightbox gallery, RTC clock sync, Self-Test &amp; job STOP (<code>220/220</code> QEMU; live NX1 check pending).</li>
+            <li data-i18n-html="suite_cl_2_html"><strong>Shutter-Armed Capture &amp; Native <code>7h-viewer</code> (<code>v1.4.0–v1.4.1</code>):</strong> <code>7h-ctl wait-shutter</code> leaves <code>S1</code> AF/metering free and shoots Frame 1 on physical <code>S2</code> press (plus 5s countdown fallback &amp; <code>MENU</code> cancel = 0 shots); native EFL/libjpeg <code>7h-viewer</code> browses <code>7HACK</code>, <code>DCIM</code> &amp; <code>ALL SD</code> including hidden files newest-first with <code>&lt;10 KB</code> scanline <code>2×</code> zoom — verified live on <code>3,372</code> DCIM files &amp; <code>selftest 6/6 PASS</code>.</li>
+            <li data-i18n-html="suite_cl_3_html"><strong>Live NX1 Hardware Fixes (<code>v1.3.4</code>):</strong> discovered physical PPU LV address at <code>0xFB2E4AE0</code> (<code>720×404</code> NV12) → widened DDR cap to <code>0xFFF00000</code> + unsigned <code>SYS_mmap2</code>; switched Wi-Fi detection to <code>mlan0</code> (<code>net_ip()</code>); replaced missing <code>busybox nice</code> with <code>/usr/bin/nice</code> (verified live: <code>9072×5108</code> Super-Res &amp; <code>6480×3648</code> LUT develop).</li>
+            <li data-i18n-html="suite_cl_4_html"><strong>EFL Parity, Engineering Telnet &amp; EXIF (<code>v1.3.1–v1.3.3</code>):</strong> <code>ELM_WIN_NOTIFICATION=11</code> with transparent <code>alpha/borderless</code> (no <code>layer_set</code>), streaming <code>7h-exif</code> MakerNote preservation, salted SHA-256 <code>sev7en@lab</code> Telnet + <code>trace.log</code>, and <code>.SRW</code> RAW-only alert.</li>
           </ul>
         </div>
 
         <!-- Releases Timeline -->
         <div class="subblock-header">
           <div>
-            <h3 data-i18n-html="rel_h3_html">Release Progression (<code>v0.6 → v1.3.4 → v2.0</code>)</h3>
-            <p class="muted-sm" data-i18n="rel_sub">Foundations (0.6–0.9), Cutting Edge (1.0.0), HD UI &amp; LUTs (1.0.3), Super-Res &amp; Focus Pro (1.1.0), Ghost &amp; JPEG Pro (1.2.0), Audit Hardening (1.3.1–1.3.3), and Live NX1 Hardware Verification (v1.3.4, 215/215).</p>
+            <h3 data-i18n-html="rel_h3_html">Release Progression (<code>v0.6 → v1.5.0 → v2.0</code>)</h3>
+            <p class="muted-sm" data-i18n="rel_sub">Foundations (0.6–0.9), Cutting Edge (1.0.0), HD UI &amp; LUTs (1.0.3), Super-Res &amp; Focus Pro (1.1.0), Ghost &amp; JPEG Pro (1.2.0), Audit &amp; Live NX1 (1.3.1–1.4.1), and 7Hack Web Studio v3 (v1.5.0, 220/220 QEMU).</p>
           </div>
         </div>
         <div class="releases-grid" id="releasesGrid"></div>
@@ -922,7 +926,7 @@
           <span data-i18n="footer_bottom_title">Samsung NX1 · 7Hack 2026 — Bilingual Technical Portal (EN / 한국어)</span>
           <span class="footer-author-pill" data-i18n-html="footer_author_html">R&amp;D from <a href="https://www.fabriziodegni.com" target="_blank" rel="noopener">Fabrizio Degni</a> · <a href="https://github.com/sev7enITA/NX1_7Hack" target="_blank" rel="noopener">GitHub</a> · <a href="./about.html">About</a> · <a href="./credits.html">Credits</a></span>
         </div>
-        <span class="mono" id="footerStats">Verified on v1.3.4 (Live NX1 + 215/215 QEMU) · 21,759 files</span>
+        <span class="mono" id="footerStats">Verified on v1.5.0 (220/220 QEMU · Live NX1 v1.4.1) · 21,759 files</span>
       </div>
     </div>
   </footer>

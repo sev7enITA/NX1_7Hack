@@ -26,5 +26,6 @@ echo $! > /tmp/7hack-httpd.pid
 IP=$(net_ip)
 mkdir -p "$SD_ROOT/7hack/logs"
 { date 2>/dev/null || true; echo "ip=${IP:-none}"; } > "$SD_ROOT/7hack/logs/webremote_ip.txt" 2>/dev/null || true
+mod_off_clear webremote.sh
 sync 2>/dev/null || true
-msg "Web remote: http://${IP:-no Wi-Fi}:8080 (7hack / sev7en@lab)" 10
+is_auto || msg "Web Studio: http://${IP:-no Wi-Fi}:8080 (7hack / sev7en@lab)" 10

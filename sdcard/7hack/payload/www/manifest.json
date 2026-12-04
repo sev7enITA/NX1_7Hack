@@ -1,0 +1,8 @@
+{
+  "name": "NX1 · 7Hack Web Studio",
+  "short_name": "NX1 Studio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d12",
+  "theme_color": "#090d12"
+}

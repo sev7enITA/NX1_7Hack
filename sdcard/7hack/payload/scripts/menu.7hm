@@ -1,4 +1,4 @@
-# 7Hack Sony Alpha Style Hierarchical Menu (7Hack v1.3.1)
+# 7Hack Sony Alpha Style Hierarchical Menu (7Hack v1.4.0)
 # Syntax:
 #   cat|<KEY>|<SHORT_6CH>|<FULL_TITLE>
 #   grp|<SUBGROUP_NAME>      (<= 12 chars so Col 2 renders without truncation)
@@ -33,6 +33,9 @@ act|56MP Multi-Shot (1.4x)|superres.sh 1.4 4|Burst 4 frames -> 56MP pixel-shift
 act|112MP Ultra-Res (2.0x)|superres.sh 2.0 4|Burst 4 frames -> 112MP Bilinear+USM
 act|28MP Clean Stack (1.0x)|superres.sh 1.0 4|Sub-pixel denoise + micro-contrast
 act|Super-Res Last 4 JPGs|superres.sh merge 1.4 4|Merge latest 4 DCIM JPEGs -> 56MP
+act|Browse 7Hack Photos|viewer.sh 7hack img|View Super-Res & LUT shots (newest first)
+act|Trigger: Shutter S2|trigger_mode.sh shutter|Arm capture: press Shutter S2 (5s fallback)
+act|Trigger: 5s Countdown|trigger_mode.sh countdown5|Use 5..4..3..2..1 timer before shooting
 grp|2026 Capture
 act|ETTR Highlight Lock|ettr.sh|Meter +EV dial shift under clip
 act|Motion-Trap Shutter|motion_capture.sh|Trigger capture on ROI luma delta
@@ -151,6 +154,7 @@ act|Live: Fuji Eterna|lut_live.sh fuji_eterna|Real-time LCD Fuji Eterna Cinema
 act|Live: Fuji Reala Ace|lut_live.sh fuji_reala_ace|Real-time LCD Fuji Reala Ace
 act|Live: Fuji Acros B&W|lut_live.sh fuji_acros|Real-time LCD Fuji Acros B&W
 chk|Auto-LUT New Shots|auto_lut.sh|Auto-bake active LUT on every photo
+act|Browse LUT Photos|viewer.sh 7hack lut|View LUT-developed JPEGs (newest first)
 act|Turn Live LUT Off|lut_live.sh off|Disable real-time LCD LUT preview
 grp|Film Recipes
 act|LUMIX BlockBuster (.7hr)|recipe_share.sh apply LUMIX_BlockBuster|Apply BlockBuster-S camera recipe
@@ -209,7 +213,8 @@ act|Ghost Overlay Off|ghost.sh off|Dismiss active ghost alignment overlay
 
 cat|CONN|CONN|Connect & Geo
 grp|Web Remote
-act|Start Web Remote v2|webremote.sh|HTTP live view, GPS & clock sync
+act|Start Web Studio v3|webremote.sh|HTTP live view, full camera control & SD gallery
+chk|Web Studio at Boot|webremote.sh|Auto-start local Web App on :8080
 act|Stop Web Remote|webremote_off.sh|Shut down httpd remote server
 act|Set Web Password|webremote_pw.sh|Configure Basic-Auth password
 chk|USB RNDIS Tether|usb_rndis.sh|Ethernet over USB (192.168.77.1)
@@ -224,6 +229,8 @@ act|Set Telnet Password|telnet_pw.sh|Set salted SHA-256 telnet pass
 
 cat|SYS|SYS|System
 grp|Status & Log
+act|SD File Browser (+Hid)|viewer.sh all all|Explore all SD files, hidden & logs
+act|Browse All DCIM Shots|viewer.sh dcim img|View camera & 7Hack photos newest first
 act|Hardware Self-Test|selftest.sh|Verify LCD, LV tap, AF, HUD & stack
 act|Camera Status|status.sh|FW, battery, RAM & free SD MB
 act|List Active Mods|mods_list.sh|Show scripts enabled in auto/

@@ -326,9 +326,16 @@ typedef struct {
 static const help_entry_t HELP_TABLE[] = {
     { "superres.sh",
       "HANDHELD SUPER-RESOLUTION (56MP / 112MP / 28MP)\n"
-      "What it does: Captures a 4-shot burst and fuses sub-pixel hand tremor into higher resolution & cleaner low-light detail via Sub-pixel Bilinear + USM + Ghost Guard.\n"
-      "How to use: Hold the camera steady handheld (do NOT shake intentionally; avoid rigid tripod for 56/112MP) and press OK.\n"
-      "Output: Saved in Playback-visible DCIM/1017HACK/SR*.JPG using your JPEG Quality setting." },
+      "What it does: Arms and waits for your Shutter S2 press (or 5s countdown if chosen/unavailable), captures 4 frames, and fuses sub-pixel tremor into higher resolution.\n"
+      "How to use: Select mode, focus with half-press S1, then press Shutter S2 when ready (MENU cancels). View results in 'Browse 7Hack Photos'!\n"
+      "Output: Saved in DCIM/1017HACK/SR*.JPG using your JPEG Quality setting." },
+    { "viewer.sh",
+      "NATIVE SD FILE BROWSER & MEDIA VIEWER (7h-viewer)\n"
+      "What it does: Explores 7Hack outputs (DCIM/1017HACK), full DCIM, and entire SD storage including hidden files/folders (.*), sorted newest-first by default.\n"
+      "Controls: UP/DN or Dials scroll | LEFT/RIGHT scope (7HACK/DCIM/ALL SD) | FN filter (ALL/IMG/SR/LUT/VID/TXT/HID) | OK open/2x zoom | DEL delete." },
+    { "trigger_mode.sh",
+      "SHOOTING TRIGGER MODE (SHUTTER S2 / 5s COUNTDOWN)\n"
+      "What it does: Selects whether shooting tools wait for your physical Shutter S2 press (default, with automatic 5s countdown fallback) or run a 5..4..3..2..1 countdown." },
     { "ghost.sh off",
       "TURN GHOST OVERLAY OFF\n"
       "What it does: Stops the active semi-transparent Live View reference overlay (Ghost / Onion-Skin) and restores an unobstructed screen.\n"

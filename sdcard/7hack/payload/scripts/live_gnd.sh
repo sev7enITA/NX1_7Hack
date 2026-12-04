@@ -10,7 +10,7 @@ set -- $(latest_jpgs 2)
 msg "Blending GND (${HORIZ}%)..." 2
 if run_stack gnd "$HORIZ" "$FEATH" "$OUT" "$1" "$2"; then
   echo "live_gnd_ok out=$OUT"
-  msg "Saved 1017HACK/$(basename "$OUT") - see Playback!" 4
+  msg "Saved 1017HACK/$(basename "$OUT") - Open 7Hack Browser!" 4
 else
   msg "Live GND failed" 4; exit 1
 fi

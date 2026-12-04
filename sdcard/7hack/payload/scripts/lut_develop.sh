@@ -29,7 +29,7 @@ msg "Baking $ARG LUT on $(basename "$SRC")..." 2
 if run_stack lut "$LUT" "$OUT" "$SRC"; then
   KB=$(busybox wc -c < "$OUT" 2>/dev/null | awk '{printf "%d", ($1+512)/1024}')
   echo "lut_develop_ok lut=$LUT in=$SRC out=$OUT kb=$KB"
-  msg "LUT OK: 1017HACK/$(basename "$OUT") (${KB:-?}KB) - see Playback!" 5
+  msg "LUT OK: 1017HACK/$(basename "$OUT") (${KB:-?}KB) - Open 7Hack Browser!" 5
 else
   msg "LUT bake failed" 4; exit 1
 fi

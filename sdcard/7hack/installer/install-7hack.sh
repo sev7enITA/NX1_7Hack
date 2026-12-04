@@ -20,7 +20,7 @@ REC=$OUT/install-record-$NOW.txt
 DRY=""; [ "$MODE" = install-dryrun ] && DRY=1
 # menu + tools: mod_gui, keyscan and popups are ottokiksmaler's GPLv3 tools (vendor/, CREDITS.md); poker writes in the
 # RAM of the camera app (bitrate mod)
-PAYLOAD_BINS="7h-ctl 7h-keys 7h-vision 7h-holygrail 7h-exif 7h-precapture 7h-hud 7h-stack 7h-lut3d 7h-menu 7h-popup 7h-button busybox mod_gui keyscan popup_ok popup_entry popup_timeout focus_buttons focus_stack onscreen_key shutter_to_rec mod_lapse poker"
+PAYLOAD_BINS="7h-ctl 7h-keys 7h-vision 7h-holygrail 7h-exif 7h-precapture 7h-hud 7h-stack 7h-lut3d 7h-menu 7h-popup 7h-button 7h-viewer busybox mod_gui keyscan popup_ok popup_entry popup_timeout focus_buttons focus_stack onscreen_key shutter_to_rec mod_lapse poker"
 RW=""
 
 # ---------- SAFETY STOP (field finding 0.4.0, see docs/08-install-mode.md section 0) ----------

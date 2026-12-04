@@ -21,13 +21,29 @@ esac
 
 if [ "$MODE" = "shoot" ]; then
   menu_settle
+  SR_PRE_JPG=/tmp/7h-sr-prejpg.$$
+  SR_PRE_SRW=/tmp/7h-sr-presrw.$$
+  busybox find "$SD_ROOT/DCIM" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) \
+    ! -path "$SD_ROOT/DCIM/1017HACK/*" ! -path "$SD_ROOT/DCIM/7HACK/*" ! -path "$SD_ROOT/DCIM/7H_PRECAP/*" \
+    2>/dev/null | sort > "$SR_PRE_JPG"
+  busybox find "$SD_ROOT/DCIM" -maxdepth 2 -type f -iname '*.srw' \
+    ! -path "$SD_ROOT/DCIM/1017HACK/*" ! -path "$SD_ROOT/DCIM/7HACK/*" ! -path "$SD_ROOT/DCIM/7H_PRECAP/*" \
+    2>/dev/null | sort > "$SR_PRE_SRW"
+  arm_shutter_or_countdown "${TAG} Super-Res" 30 || {
+    rm -f "$SR_PRE_JPG" "$SR_PRE_SRW"
+    exit 0
+  }
   msg "Shooting $N frames for ${TAG}..." 2
-  capture_wait_jpgs "$N" || {
+  USER_FIRST=0
+  [ "$ARMED_TRIGGER" = "shutter" ] && USER_FIRST=1
+  capture_wait_jpgs "$N" "$USER_FIRST" "$SR_PRE_JPG" "$SR_PRE_SRW" || {
+    rm -f "$SR_PRE_JPG" "$SR_PRE_SRW"
     mkdir -p "$SD_ROOT/7hack/logs"
     echo "superres.sh $TAG: ${CW_ERR:-Capture failed/incomplete (${CW_GOT:-0}/$N JPGs)}" >> "$SD_ROOT/7hack/logs/actions.log"
     msg "${CW_ERR:-Capture failed/incomplete (${CW_GOT:-0}/$N JPGs). Check lens/SD!}" 5
     exit 1
   }
+  rm -f "$SR_PRE_JPG" "$SR_PRE_SRW"
   FILES="$CAPTURED_FILES"
 else
   msg "Merging last $N JPGs -> ${TAG}..." 2
@@ -43,7 +59,7 @@ if OUT_LOG=$(run_stack superres "$SCALE" "$OUT" $@ 2>&1); then
   DIM=$(echo "$OUT_LOG" | sed -n 's/.*out=\([0-9]*x[0-9]*\).*/\1/p' | tail -n 1)
   MB=$(busybox wc -c < "$OUT" 2>/dev/null | awk '{printf "%.1f", $1/1048576}')
   echo "superres_sh_ok scale=$SCALE frames=$# out=$OUT dim=${DIM:-?} mb=${MB:-?}"
-  msg "${TAG} OK: 1017HACK/$(basename "$OUT") (${DIM:-?}, ${MB:-?}MB) - see Playback!" 6
+  msg "${TAG} OK: 1017HACK/$(basename "$OUT") (${DIM:-?}, ${MB:-?}MB) - Open 7Hack Browser!" 6
 else
   echo "$OUT_LOG"
   msg "Super-Res failed" 4; exit 1

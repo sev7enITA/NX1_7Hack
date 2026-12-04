@@ -192,11 +192,11 @@ SEVENH_LV_FILE="$W/grad.nx7l" "$BIN/7h-vision" scope-ppm lut "$W/sc_lut.ppm" bui
 
 # 3. Dynamic ELF GLIBC<=2.13 check + 7h-hud, 7h-menu, 7h-popup, 7h-button
 DYN_ABI=ok
-for b in "$DYN/7h-hud" "$DYN/7h-stack" "$DYN/7h-lut3d" "$DYN/7h-menu" "$DYN/7h-popup" "$DYN/7h-button"; do
+for b in "$DYN/7h-hud" "$DYN/7h-stack" "$DYN/7h-lut3d" "$DYN/7h-menu" "$DYN/7h-popup" "$DYN/7h-button" "$DYN/7h-viewer"; do
   V=$(arm-linux-gnueabi-readelf -V "$b" 2>/dev/null | grep -o 'GLIBC_[0-9.]*' | sort -u | tr '\n' ' ')
   case "$V" in *GLIBC_2.1[4-9]*|*GLIBC_2.[2-9][0-9]*) DYN_ABI=ko ;; esac
 done
-[ "$DYN_ABI" = ok ] && ok "toolchain ABI: all 6 camera-dynamic binaries <= GLIBC_2.13" || ko "toolchain ABI ($V)"
+[ "$DYN_ABI" = ok ] && ok "toolchain ABI: all 7 camera-dynamic binaries <= GLIBC_2.13" || ko "toolchain ABI ($V)"
 
 HUD_P=$($LD "$DYN/7h-hud" --probe 2>&1)
 has "$HUD_P" "elm_init=1" && ok "7h-hud --probe: initializes EFL 1.7.99 on camera glibc 2.13" || ko "7h-hud --probe ($HUD_P)"
@@ -421,6 +421,44 @@ mod_off_clear() { [ -f \$D/state/mods.off ] || return 0; grep -vxF "\$1" \$D/sta
 find_own_proc() { return 1; }
 is_auto() { [ -n "\$NX7_BOOT" ]; }
 keys_restart() { echo "keys_restart"; }
+trigger_mode_get() {
+  if [ -r "\$D/config/trigger_mode" ]; then
+    case "\$(tr -d ' \t\r\n' < "\$D/config/trigger_mode" 2>/dev/null)" in
+      countdown5) echo "countdown5"; return 0 ;;
+    esac
+  fi
+  echo "shutter"
+}
+run_countdown5() {
+  CD_LBL=\${1:-Shoot}
+  for CD_T in 5 4 3 2 1; do
+    echo "countdown_tick=\$CD_T"
+    msg "\${CD_LBL}: \${CD_T}s (Focus & hold steady!)" 1
+  done
+  ARMED_TRIGGER="countdown"
+  return 0
+}
+arm_shutter_or_countdown() {
+  ARM_LBL=\${1:-Shoot}
+  ARM_TOUT=\${2:-30}
+  ARMED_TRIGGER=""
+  if [ "\$SEVENH_FAST_TEST" = "1" ]; then
+    ARMED_TRIGGER="fast"
+    return 0
+  fi
+  if [ "\$(trigger_mode_get)" = "countdown5" ]; then
+    run_countdown5 "\$ARM_LBL"
+    return \$?
+  fi
+  msg "\${ARM_LBL} ARMED: Press SHUTTER (MENU=cancel)" 2
+  "\$D/bin/7h-ctl" wait-shutter "\$ARM_TOUT" >/dev/null 2>&1
+  WS_RC=\$?
+  case "\$WS_RC" in
+    0) ARMED_TRIGGER="shutter"; return 0 ;;
+    2|4) msg "\${ARM_LBL} cancelled" 2; return 2 ;;
+    *) msg "Shutter wait unavailable -> 5s countdown" 1; run_countdown5 "\$ARM_LBL"; return \$? ;;
+  esac
+}
 EOF
 
 REC_OUT=$(SEVENH_D="$P" SEVENH_SD="$USD" PATH="$P/bin:$PATH" sh -c '
@@ -559,7 +597,7 @@ fi
 ELF_OK=$(python3 - "$DYN" <<'PY'
 import struct, sys, os
 dyn_dir = sys.argv[1]
-for name in ('7h-hud', '7h-stack', '7h-lut3d', '7h-menu', '7h-popup', '7h-button'):
+for name in ('7h-hud', '7h-stack', '7h-lut3d', '7h-menu', '7h-popup', '7h-button', '7h-viewer'):
     p = os.path.join(dyn_dir, name)
     data = open(p, 'rb').read(4096)
     e_type, e_machine = struct.unpack_from('<HH', data, 16)
@@ -575,7 +613,7 @@ for name in ('7h-hud', '7h-stack', '7h-lut3d', '7h-menu', '7h-popup', '7h-button
 print('ELF_NONPIE_OK')
 PY
 )
-[ "$ELF_OK" = "ELF_NONPIE_OK" ] && ok "dyn ELF: all 6 binaries are non-PIE ET_EXEC with /lib/ld-2.13.so" || ko "dyn ELF header check ($ELF_OK)"
+[ "$ELF_OK" = "ELF_NONPIE_OK" ] && ok "dyn ELF: all 7 binaries are non-PIE ET_EXEC with /lib/ld-2.13.so" || ko "dyn ELF header check ($ELF_OK)"
 
 # Hierarchical Sony-style menu.7hm integrity check
 M7H_OK=$(python3 - "$ROOT/sdcard/7hack/payload/scripts" <<'PY'
@@ -759,7 +797,7 @@ grep -q "cap capdtm setusr 49 0x0310000" "$W/st.log" && \
   grep -q "app set power_timer 5" "$W/st.log" && \
   grep -q "app set disp_timer 1" "$W/st.log" && \
   has "$V13_OUT" "autolut_baked lut=lumix_blockbuster" && \
-  has "$V13_OUT" "selftest pass=5 fail=0" && \
+  has "$V13_OUT" "selftest pass=6 fail=0" && \
   [ -s "$USD/DCIM/1017HACK/SR560001.JPG" ] && \
   [ -s "$USD/DCIM/1017HACK/LUT_0001.JPG" ] && \
   [ -s "$USD/DCIM/1017HACK/FMRG0001.JPG" ] && \
@@ -1111,6 +1149,251 @@ if grep -q "mlan0" "$ROOT/sdcard/7hack/payload/scripts/env.sh" && \
   ok "v1.3.4 mlan0 & hardware LV: detects mlan0 IP, seeds webremote sev7en@lab & PPU decodes 0xFB2E4AE0"
 else
   ko "v1.3.4 mlan0 ($WR_OUT | $WR_REAL | $OUT_PPU)"
+fi
+
+# 12. v1.4.0 regression: 7h-ctl wait-shutter evdev (S1 ignore, S2 press, MENU cancel, no-evdev fallback)
+WS_D="$W/ws"
+mkdir -p "$WS_D"
+python3 - "$WS_D" <<'PY'
+import os, struct, sys
+d = sys.argv[1]
+def ev(t, c, v): return struct.pack('<IIHHi', 0, 0, t, c, v)
+# S1 half-press (125) followed by S2 full shutter press (126)
+with open(os.path.join(d, 'ev_s2.bin'), 'wb') as f:
+    f.write(ev(1, 125, 1) + ev(1, 125, 0) + ev(1, 126, 1) + ev(0, 0, 0))
+# MENU cancel (127)
+with open(os.path.join(d, 'ev_menu.bin'), 'wb') as f:
+    f.write(ev(1, 127, 1) + ev(0, 0, 0))
+PY
+WS_S2_OUT=$(SEVENH_FAST_TEST=1 SEVENH_KEYS_DEVS="$WS_D/ev_s2.bin" "$BIN/7h-ctl" wait-shutter 2 2>&1); WS_S2_RC=$?
+rc_ws_menu=0
+WS_MN_OUT=$(SEVENH_FAST_TEST=1 SEVENH_KEYS_DEVS="$WS_D/ev_menu.bin" "$BIN/7h-ctl" wait-shutter 2 2>&1) || rc_ws_menu=$?
+rc_ws_noev=0
+WS_NO_OUT=$(SEVENH_FAST_TEST=1 SEVENH_KEYS_DEVS="$WS_D/nonexistent_ev" "$BIN/7h-ctl" wait-shutter 2 2>&1) || rc_ws_noev=$?
+if [ "$WS_S2_RC" = 0 ] && has "$WS_S2_OUT" "shutter_pressed" && \
+   [ "$rc_ws_menu" = 2 ] && has "$WS_MN_OUT" "shutter_cancelled" && \
+   [ "$rc_ws_noev" = 3 ] && has "$WS_NO_OUT" "shutter_no_evdev"; then
+  ok "v1.4.0 7h-ctl wait-shutter: S1 ignored, S2 triggers rc=0, MENU cancels rc=2, missing evdev rc=3"
+else
+  ko "v1.4.0 wait-shutter ($WS_S2_RC:$WS_S2_OUT | $rc_ws_menu:$WS_MN_OUT | $rc_ws_noev:$WS_NO_OUT)"
+fi
+
+# 13. v1.4.0 regression: arm_shutter_or_countdown 5s fallback, trigger_mode.sh, and Super-Res shutter/cancel behavior
+TM_D="$W/tm_d"; TM_SD="$W/tm_sd"
+cp -R "$P" "$TM_D"
+mkdir -p "$TM_SD/DCIM/100PHOTO"
+cp "$W/sr0.jpg" "$TM_SD/DCIM/100PHOTO/SAM_0001.JPG"
+cat > "$TM_D/mock-st" <<SRMOCK
+#!/bin/sh
+echo "\$*" >> "$TM_D/st.log"
+COUNT_F="$TM_D/cnt"
+case "\$*" in
+  "app nx capture single")
+    N=\$(( \$(cat "\$COUNT_F" 2>/dev/null || echo 0) + 1 ))
+    echo "\$N" > "\$COUNT_F"
+    cp "$W/sr1.jpg" "$TM_SD/DCIM/100PHOTO/SAM_A_\$N.JPG"
+    exit 0 ;;
+esac
+exit 0
+SRMOCK
+chmod +x "$TM_D/mock-st"
+TM_CFG=$(SEVENH_D="$TM_D" SEVENH_SD="$TM_SD" sh -c '
+  sh "'"$TM_D/scripts/trigger_mode.sh"'" countdown5
+  cat "'"$TM_D/config/trigger_mode"'"
+  sh "'"$TM_D/scripts/trigger_mode.sh"'" shutter
+  cat "'"$TM_D/config/trigger_mode"'"
+' 2>&1)
+CD_FB=$(SEVENH_D="$TM_D" SEVENH_SD="$TM_SD" SEVENH_KEYS_DEVS="$WS_D/nonexistent_ev" SEVENH_FAST_TEST=countdown NX7_TEST_MSG=1 sh -c '
+  . "'"$TM_D/scripts/env.sh"'"
+  msg() { echo "MSG:$1"; }
+  arm_shutter_or_countdown "SuperRes" 2
+  echo "ARMED=$ARMED_TRIGGER"
+' 2>&1)
+rm -f "$TM_D/st.log" "$TM_D/cnt"
+# Simulate MENU cancel while Super-Res is armed: 0 captures allowed
+SR_CAN=$(SEVENH_D="$TM_D" SEVENH_SD="$TM_SD" SEVENH_ST="$TM_D/mock-st" SEVENH_KEYS_DEVS="$WS_D/ev_menu.bin" SEVENH_FAST_TEST=poll NX7_TEST_MSG=1 PATH="$TM_D/bin:$PATH" sh "$TM_D/scripts/superres.sh" 1.4 3 2>&1)
+CAN_ST_ZERO=0
+[ ! -f "$TM_D/st.log" ] && CAN_ST_ZERO=1
+# Verify normal S2 trigger + 3-frame capture produces SR560001.JPG
+SR_SH=$(SEVENH_D="$TM_D" SEVENH_SD="$TM_SD" SEVENH_ST="$TM_D/mock-st" SEVENH_DYN_RUN="$LD" SEVENH_KEYS_DEVS="$WS_D/ev_s2.bin" SEVENH_FAST_TEST=poll NX7_TEST_MSG=1 PATH="$TM_D/bin:$PATH" sh "$TM_D/scripts/superres.sh" 1.4 3 2>&1)
+if has "$TM_CFG" "countdown5" && has "$TM_CFG" "shutter" && \
+   has "$CD_FB" "countdown_tick=5" && has "$CD_FB" "countdown_tick=1" && has "$CD_FB" "ARMED=countdown" && \
+   [ "$CAN_ST_ZERO" = 1 ] && ! has "$SR_CAN" "superres_sh_ok" && \
+   has "$SR_SH" "superres_sh_ok" && [ -s "$TM_SD/DCIM/1017HACK/SR560001.JPG" ]; then
+  ok "v1.4.0 trigger flow: trigger_mode.sh, 5s countdown fallback, MENU cancel=0 shots & S2 capture->SR560001.JPG"
+else
+  ko "v1.4.0 trigger flow ($TM_CFG | $CD_FB | $SR_CAN | $SR_SH)"
+fi
+
+# 14. v1.4.0 regression: 7h-viewer --probe, --test-render (newest-first, filters, hidden), --test-view (JPG 1x/2x, TXT, corrupt recovery)
+VW_SD="$W/vw_sd"
+mkdir -p "$VW_SD/DCIM/1017HACK" "$VW_SD/DCIM/100PHOTO" "$VW_SD/7hack/logs"
+cp "$W/sr0.jpg" "$VW_SD/DCIM/1017HACK/SR560001.JPG"
+cp "$W/sr1.jpg" "$VW_SD/DCIM/1017HACK/LUT_0001.JPG"
+cp "$W/sr0.jpg" "$VW_SD/DCIM/100PHOTO/SAM_0001.JPG"
+printf "line 1 ok\nline 2 hardware check\n" > "$VW_SD/7hack/logs/actions.log"
+printf "secret hidden note\n" > "$VW_SD/.hidden_note.txt"
+printf "NOT_A_VALID_JPEG_CORRUPT_HEADER" > "$VW_SD/DCIM/1017HACK/BAD_CORRUPT.JPG"
+touch -d "2024-01-01 00:00:00" "$VW_SD/DCIM/1017HACK/BAD_CORRUPT.JPG"
+touch -d "2025-01-01 10:00:00" "$VW_SD/DCIM/1017HACK/SR560001.JPG"
+touch -d "2025-06-01 10:00:00" "$VW_SD/7hack/logs/actions.log"
+touch -d "2026-06-01 12:00:00" "$VW_SD/DCIM/1017HACK/LUT_0001.JPG"
+touch -d "2026-06-02 15:00:00" "$VW_SD/.hidden_note.txt"
+
+VW_PROBE=$($LD "$P/bin/7h-viewer" --probe 2>&1)
+VW_R_NEW=$($LD "$P/bin/7h-viewer" --test-render "$VW_SD" "$W/vw_7h.ppm" 7hack all newest 2>&1)
+VW_R_HID=$($LD "$P/bin/7h-viewer" --test-render "$VW_SD" "$W/vw_hid.ppm" all hidden newest 2>&1)
+VW_R_LUT=$($LD "$P/bin/7h-viewer" --test-render "$VW_SD" "$W/vw_lut.ppm" 7hack lut newest 2>&1)
+VW_V_JPG=$($LD "$P/bin/7h-viewer" --test-view "$VW_SD/DCIM/1017HACK/LUT_0001.JPG" "$W/vw_vjpg.ppm" 1 2>&1)
+VW_V_Z2=$($LD "$P/bin/7h-viewer" --test-view "$VW_SD/DCIM/1017HACK/LUT_0001.JPG" "$W/vw_vz2.ppm" 2 2>&1)
+VW_V_TXT=$($LD "$P/bin/7h-viewer" --test-view "$VW_SD/7hack/logs/actions.log" "$W/vw_vtxt.ppm" 1 2>&1)
+VW_V_BAD=$($LD "$P/bin/7h-viewer" --test-view "$VW_SD/DCIM/1017HACK/BAD_CORRUPT.JPG" "$W/vw_vbad.ppm" 1 2>&1); VW_BAD_RC=$?
+VW_PPM_OK=$(python3 - "$W" <<'PY'
+import os, sys
+w = sys.argv[1]
+for fn in ('vw_7h.ppm', 'vw_hid.ppm', 'vw_lut.ppm', 'vw_vjpg.ppm', 'vw_vz2.ppm', 'vw_vtxt.ppm', 'vw_vbad.ppm'):
+    raw = open(os.path.join(w, fn), 'rb').read()
+    assert raw.startswith(b'P6\n720 480\n255\n'), f"bad hdr {fn}"
+    pix = raw.split(b'\n', 3)[3]
+    assert len(pix) == 720 * 480 * 3
+    assert any(b != 0 for b in pix), f"all black {fn}"
+assert open(os.path.join(w, 'vw_vjpg.ppm'), 'rb').read() != open(os.path.join(w, 'vw_vz2.ppm'), 'rb').read()
+print("VW_PPM_OK")
+PY
+)
+if has "$VW_PROBE" "viewer_probe=1 ver=$VER" && \
+   has "$VW_R_NEW" "viewer_render_ok" && has "$VW_R_NEW" "sort=NEW" && has "$VW_R_NEW" "top=LUT_0001.JPG" && \
+   has "$VW_R_HID" "top=.hidden_note.txt" && \
+   has "$VW_R_LUT" "top=LUT_0001.JPG" && \
+   has "$VW_V_JPG" "kind=jpg" && has "$VW_V_JPG" "err=0" && \
+   has "$VW_V_Z2" "zoom=2" && has "$VW_V_Z2" "err=0" && \
+   has "$VW_V_TXT" "kind=txt" && has "$VW_V_TXT" "err=0" && \
+   [ "$VW_BAD_RC" = 0 ] && has "$VW_V_BAD" "err=1" && \
+   [ "$VW_PPM_OK" = "VW_PPM_OK" ]; then
+  ok "v1.4.0 7h-viewer: newest-first sort, hidden/LUT filters, JPEG 1x/2x view, TXT viewer & corrupt JPEG recovery"
+else
+  ko "v1.4.0 7h-viewer ($VW_PROBE | $VW_R_NEW | $VW_R_HID | $VW_V_JPG | $VW_V_BAD rc=$VW_BAD_RC | $VW_PPM_OK)"
+fi
+
+# 15. v1.4.1 regression: every compiled binary in boot.sh & install-7hack.sh + $BB timeout + streaming viewer
+PKG_OK=$(python3 - "$ROOT" <<'PY'
+import os, re, sys
+root = sys.argv[1]
+boot = open(os.path.join(root, 'sdcard/7hack/boot.sh')).read()
+inst = open(os.path.join(root, 'sdcard/7hack/installer/install-7hack.sh')).read()
+m_boot = re.search(r'for f in ([^;]+); do\s+cp \$H/bin/\$f \$RUN/payload/bin/', boot)
+m_inst = re.search(r'PAYLOAD_BINS="([^"]+)"', inst)
+assert m_boot and m_inst, "missing bin lists"
+boot_bins = set(m_boot.group(1).split())
+inst_bins = set(m_inst.group(1).split())
+expected = {f for d in ('build/bin', 'build/dyn') for f in os.listdir(os.path.join(root, d))
+            if f not in ('7hack-wake', 'efl-probe') and not f.startswith('.') and os.path.isfile(os.path.join(root, d, f))}
+assert expected <= boot_bins, f"missing in boot.sh: {expected - boot_bins}"
+assert expected <= inst_bins, f"missing in install-7hack.sh: {expected - inst_bins}"
+start_code = '\n'.join(l for l in open(os.path.join(root, 'sdcard/7hack/start.sh')) if not l.lstrip().startswith('#'))
+assert not re.search(r'(?<!\$BB )timeout \d+', start_code), "bare timeout found in start.sh"
+vw_src = open(os.path.join(root, 'src/dyn/7h-viewer.c')).read()
+assert '#define MAX_ENTRIES   6144' in vw_src and 'ow * (size_t)oh * 3U' not in vw_src
+print("PKG_ALL_OK")
+PY
+)
+if [ "$PKG_OK" = "PKG_ALL_OK" ] && \
+   grep -q "7h-viewer --probe" "$ROOT/sdcard/7hack/payload/scripts/selftest.sh" && \
+   grep -q "viewer.log" "$ROOT/sdcard/7hack/payload/scripts/save_logs.sh"; then
+  ok "v1.4.1 packaging & hardening: all binaries in boot.sh/install-7hack.sh, \$BB timeout, MAX_ENTRIES=6144 & scanline JPEG"
+else
+  ko "v1.4.1 packaging ($PKG_OK)"
+fi
+
+# 16. v1.5.0 Web Studio v3: 7h-viewer --list-json, full CGI API, security guards, and offline PWA
+VW_JSON_NEW=$($LD "$P/bin/7h-viewer" --list-json "$VW_SD" 7hack all newest "" 0 20 2>&1)
+VW_JSON_HID=$($LD "$P/bin/7h-viewer" --list-json "$VW_SD" all hidden newest "" 0 20 2>&1)
+VW_JSON_BAD=$($LD "$P/bin/7h-viewer" --list-json "$VW_SD" all all newest "../etc" 0 20 2>&1 || true)
+VW_JSON_OK=$(python3 - "$VW_JSON_NEW" "$VW_JSON_HID" "$VW_JSON_BAD" <<'PY'
+import json, sys
+j1 = json.loads(sys.argv[1])
+j2 = json.loads(sys.argv[2])
+j3 = json.loads(sys.argv[3])
+assert j1['total'] == 4 and j1['items'][0]['name'] == 'LUT_0001.JPG', j1
+assert j2['total'] >= 1 and j2['items'][0]['name'] == '.hidden_note.txt' and j2['items'][0]['hidden'] == 1, j2
+assert j3.get('error') == 'invalid path', j3
+print('VW_JSON_OK')
+PY
+)
+WS_D="$W/ws150"; WS_SD="$W/ws150_sd"
+cp -R "$P" "$WS_D"
+cp -a "$VW_SD" "$WS_SD"
+echo "dummy delete target" > "$WS_SD/DCIM/1017HACK/DEL_TEST.TXT"
+touch -d "2030-01-01 00:00:00" "$WS_SD/DCIM/1017HACK/DEL_TEST.TXT"
+mkdir -p "$WS_D/state" "$WS_D/config"
+rm -f "$W/st.log"
+WEB_RES=$(python3 - "$WS_D" "$WS_SD" "$W/mock-st" "$LD" "$VER" <<'PY'
+import json, os, subprocess, sys
+ws_d, ws_sd, st, ld, ver = sys.argv[1:6]
+cgi = os.path.join(ws_d, 'www/cgi-bin/7h')
+def call(qs):
+    env = os.environ.copy()
+    env.update({'SEVENH_D': ws_d, 'SEVENH_SD': ws_sd, 'SEVENH_ST': st, 'SEVENH_DYN_RUN': ld,
+                'SEVENH_FAST_TEST': '1', 'NX7_TEST_MSG': '1', 'QUERY_STRING': qs, 'PATH': ws_d + '/bin:' + env['PATH']})
+    raw = subprocess.check_output(['sh', cgi], env=env, text=True)
+    hdr, _, body = raw.partition('\n\n')
+    return hdr, body
+
+_, b_st = call('a=status_json')
+sj = json.loads(b_st)
+assert sj['version'] == ver, sj
+assert 'jpeg_comp' in sj and 'trigger_mode' in sj, sj
+
+_, b_ls = call('a=ls&scope=7hack&filter=all&sort=newest')
+lj = json.loads(b_ls)
+assert lj['total'] >= 4 and lj['items'][0]['name'] in ('LUT_0001.JPG', 'DEL_TEST.TXT'), lj
+
+_, b_lsb = call('a=ls&scope=all&dir=../../etc')
+assert json.loads(b_lsb).get('error') == 'invalid path', b_lsb
+
+h_f, b_f = call('a=file&p=7hack/logs/actions.log')
+assert 'Content-Type: text/plain' in h_f and 'line 2 hardware check' in b_f, (h_f, b_f)
+
+h_fb, _ = call('a=file&p=../../etc/passwd')
+assert '403 Forbidden' in h_fb, h_fb
+
+_, b_delb = call('a=del&p=../../etc/passwd')
+assert 'invalid path' in b_delb, b_delb
+
+_, b_delok = call('a=del&p=DCIM/1017HACK/DEL_TEST.TXT')
+assert 'deleted DCIM/1017HACK/DEL_TEST.TXT' in b_delok and not os.path.exists(os.path.join(ws_sd, 'DCIM/1017HACK/DEL_TEST.TXT')), b_delok
+
+_, b_kok = call('a=key&k=ok')
+_, b_kbad = call('a=key&k=ok;id')
+assert 'key clicked: ok' in b_kok and 'invalid key' in b_kbad, (b_kok, b_kbad)
+
+_, b_mon = call('a=mod&m=norec.sh&v=on')
+assert 'mod norec.sh=on' in b_mon and os.path.exists(os.path.join(ws_d, 'scripts/auto/norec.sh')), b_mon
+_, b_moff = call('a=mod&m=norec.sh&v=off')
+assert 'mod norec.sh=off' in b_moff and not os.path.exists(os.path.join(ws_d, 'scripts/auto/norec.sh')), b_moff
+_, b_mbad = call('a=mod&m=../../evil.sh&v=on')
+assert 'invalid mod' in b_mbad, b_mbad
+
+_, b_q = call('a=quality&m=med')
+_, b_t = call('a=trigger&m=countdown5')
+assert 'mode=med' in b_q and 'trigger_mode=countdown5' in b_t, (b_q, b_t)
+
+_, b_jb = call('a=job')
+assert 'running' in json.loads(b_jb), b_jb
+print('WEB_CGI_OK')
+PY
+)
+WWW_OK=0
+if [ -s "$P/www/index.html" ] && [ -s "$P/www/manifest.json" ] && \
+   python3 -m json.tool "$P/www/manifest.json" >/dev/null 2>&1 && \
+   ! grep -qiE 'https?://' "$P/www/index.html" && \
+   sh -n "$P/www/cgi-bin/7h" 2>/dev/null; then
+  WWW_OK=1
+fi
+if [ "$VW_JSON_OK" = "VW_JSON_OK" ] && [ "$WEB_RES" = "WEB_CGI_OK" ] && [ "$WWW_OK" = 1 ]; then
+  ok "v1.5.0 Web Studio v3: --list-json, full CGI controls, path/shell guards & self-contained PWA"
+else
+  ko "v1.5.0 Web Studio ($VW_JSON_OK | $WEB_RES | WWW=$WWW_OK)"
 fi
 
 echo "---- Cutting Edge Suite: $pass passed, $fail failed"

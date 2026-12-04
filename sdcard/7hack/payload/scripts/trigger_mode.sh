@@ -1,0 +1,24 @@
+#!/bin/sh
+. "${SEVENH_D:-/opt/usr/7hack}/scripts/env.sh"
+
+ARG=${1:-status}
+mkdir -p "$D/config"
+case "$ARG" in
+  shutter|s2)
+    echo "shutter" > "$D/config/trigger_mode"
+    sync
+    echo "trigger_mode=shutter"
+    msg "Trigger: Shutter S2 (arm + 5s fallback)" 4
+    ;;
+  countdown|countdown5|timer|5s)
+    echo "countdown5" > "$D/config/trigger_mode"
+    sync
+    echo "trigger_mode=countdown5"
+    msg "Trigger: 5s Countdown (5..4..3..2..1)" 4
+    ;;
+  *)
+    CUR=$(trigger_mode_get)
+    echo "trigger_mode=$CUR"
+    msg "Trigger mode: $CUR" 3
+    ;;
+esac

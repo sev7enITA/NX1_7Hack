@@ -35,9 +35,9 @@ osd() {
 popup() {
   [ -n "${NO_OSD:-}" ] && return 0
   if [ -x "$RUN/payload/bin/7h-popup" ]; then
-    timeout 30 "$RUN/payload/bin/7h-popup" "$1" "${2:-5}" >/dev/null 2>&1
+    $BB timeout 30 "$RUN/payload/bin/7h-popup" "$1" "${2:-5}" >/dev/null 2>&1
   else
-    timeout 30 "$RUN/payload/bin/popup_timeout" "$1" "${2:-5}" >/dev/null 2>&1
+    $BB timeout 30 "$RUN/payload/bin/popup_timeout" "$1" "${2:-5}" >/dev/null 2>&1
   fi
 }
 
@@ -68,6 +68,7 @@ if [ -f "$RUN/payload/init" ]; then
     log "payload: $(cat "$D/VERSION" 2>/dev/null || echo none) -> $V"
     rm -rf "$D.new" && cp -R "$RUN/payload" "$D.new" && mkdir -p "$D.new/log" \
       && chmod 0755 "$D.new/init" "$D.new/bin/"* "$D.new/scripts/"*.sh "$D.new/scripts/auto/"*.sh \
+      && chmod 0755 "$D.new/www/cgi-bin/7h" 2>/dev/null \
       && touch "$D.new/.complete" && sync || {
         log "FAIL: payload copy to $D.new"; osd "FAILED: 7Hack could not be copied to camera memory"; save; exit 3; }
     [ -d "$D/log" ] && cp -R "$D/log/." "$D.new/log/" 2>/dev/null       # keep the boot history

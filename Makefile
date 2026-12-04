@@ -28,6 +28,8 @@ DYN_BASE := $(SYSROOT)/lib/libm.so.6 $(SYSROOT)/lib/libc.so.6
 DYN_EFL  := $(SYSROOT)/usr/lib/libelementary.so.1 $(SYSROOT)/usr/lib/libevas.so.1 $(SYSROOT)/usr/lib/libecore.so.1 \
             $(SYSROOT)/usr/lib/libecore_input.so.1 $(SYSROOT)/usr/lib/libecore_x.so.1 $(DYN_BASE)
 DYN_JPEG := $(SYSROOT)/usr/lib/libjpeg.so.8 $(DYN_BASE)
+DYN_VIEW := $(SYSROOT)/usr/lib/libelementary.so.1 $(SYSROOT)/usr/lib/libevas.so.1 $(SYSROOT)/usr/lib/libecore.so.1 \
+            $(SYSROOT)/usr/lib/libecore_input.so.1 $(SYSROOT)/usr/lib/libecore_x.so.1 $(SYSROOT)/usr/lib/libjpeg.so.8 $(DYN_BASE)
 DYN_UDD5 := $(SYSROOT)/usr/lib/libudd5.so $(DYN_BASE)
 DYNFLAGS := -O2 -Wall -Wextra -march=armv7-a -mfloat-abi=softfp -mfpu=neon -mtune=cortex-a9 -no-pie -fno-pie -nostartfiles -nostdlib \
             -DNX7_VERSION=\"$(VERSION)\" -Isrc/common -Ibuild/dyn/inc \
@@ -37,11 +39,11 @@ COMMON   := src/common/nx7.c
 LV_SRCS  := src/common/nx7_lv.c
 LV_MODS  := build/bin/7h-vision build/bin/7h-holygrail build/bin/7h-precapture
 MODS     := $(patsubst src/mods/%.c,build/bin/%,$(wildcard src/mods/*.c))
-DYN_ALL  := $(if $(wildcard $(SYSROOT)/lib/libc.so.6),build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button,)
+DYN_ALL  := $(if $(wildcard $(SYSROOT)/lib/libc.so.6),build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer,)
 
 .PHONY: all dyn test sysroot fw-info sdcard clean vendor run-cam
 all: $(MODS) $(DYN_ALL)
-dyn: build/dyn/efl-probe build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button
+dyn: build/dyn/efl-probe build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer
 
 # VERSION is a prerequisite: a version bump rebuilds every binary (the version is compiled in)
 $(LV_MODS): build/bin/%: src/mods/%.c $(COMMON) $(LV_SRCS) src/common/nx7.h src/common/nx7_lv.h VERSION
@@ -88,6 +90,11 @@ build/dyn/7h-button: src/dyn/7h-button.c toolchain/crt0-dyn.S src/common/nx7_ui.
 	$(CC) $(DYNFLAGS) -o $@ toolchain/crt0-dyn.S $< $(DYN_EFL) $(LIBGCC)
 	$(CROSS)strip --strip-unneeded $@
 
+build/dyn/7h-viewer: src/dyn/7h-viewer.c toolchain/crt0-dyn.S src/common/nx7_ui.h src/common/nx7_font_aa.h VERSION build/dyn/inc/gnu/stubs-hard.h
+	@mkdir -p $(dir $@)
+	$(CC) $(DYNFLAGS) -o $@ toolchain/crt0-dyn.S $< $(DYN_VIEW) $(LIBGCC)
+	$(CROSS)strip --strip-unneeded $@
+
 build/dyn/%: src/dyn/%.c toolchain/crt0-dyn.S src/common/nx7.h VERSION build/dyn/inc/gnu/stubs-hard.h
 	@mkdir -p $(dir $@)
 	$(CC) $(DYNFLAGS) -o $@ toolchain/crt0-dyn.S $< $(DYN_EFL) $(LIBGCC)
@@ -119,7 +126,7 @@ sdcard: all
 	rm -rf build/sdcard build/NX1-7Hack-$(VERSION)-sdcard.zip && mkdir -p build/sdcard
 	cp -R sdcard/. build/sdcard/
 	cp build/bin/* build/sdcard/7hack/bin/ 2>/dev/null || true
-	for f in build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button; do if [ -x "$$f" ]; then cp "$$f" build/sdcard/7hack/bin/; fi; done
+	for f in build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer; do if [ -x "$$f" ]; then cp "$$f" build/sdcard/7hack/bin/; fi; done
 	cp -R vendor/bin/. build/sdcard/7hack/bin/ 2>/dev/null || true
 	echo "$(VERSION)" > build/sdcard/7hack/VERSION
 	find build/sdcard -name '.*' ! -name . -prune -exec rm -rf {} +

@@ -9,7 +9,7 @@ FILES=$(latest_jpgs "$N")
 msg "Blending light trails..." 2
 if run_stack composite "$OUT" $FILES; then
   echo "live_composite_ok out=$OUT"
-  msg "Saved 1017HACK/$(basename "$OUT") - see Playback!" 4
+  msg "Saved 1017HACK/$(basename "$OUT") - Open 7Hack Browser!" 4
 else
   msg "Live Composite failed" 4; exit 1
 fi

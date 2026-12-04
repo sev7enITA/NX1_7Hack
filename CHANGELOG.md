@@ -2,6 +2,31 @@
 
 All notable changes to Samsung NX1 · 7Hack are documented in this file.
 
+## [1.5.0] — 2026-12-04 (7Hack Web Studio v3)
+### Added
+- **Offline Local Web Studio PWA (`payload/www/index.html`, `manifest.json`)**: complete responsive Italian UI served from the camera's built-in `busybox httpd` on port `8080` over Wi-Fi (`mlan0`) or USB RNDIS (`192.168.77.1:8080`), with zero external CDN dependencies and default service credentials (`7hack` / `sev7en@lab`).
+- **Live View Studio & Client-Side Canvas Overlays**: live frame/MJPEG stream, Tap-to-AF, Fullscreen mode, and real-time client-side Canvas overlays for Frame Guides, RGB/Luma Histogram, Zebras, and Edge Peaking without saturating the camera's `496 MB` RAM.
+- **Full Remote Controls & Virtual NX1 Keypad (`payload/www/cgi-bin/7h`)**:
+  - **Capture & Computational Modes**: Shutter trigger (`SEVENH_TRIGGER_DIRECT=1` for instant remote capture), Drive/Quality/Trigger mode controls, Super-Resolution (`56MP` / `112MP` / `28MP Clean`), ND/GND/Astro/Focus Merge/Composite stacks, Bulb Timer, Intervalometer, HDR, Virtual NX1 Keypad (`key` whitelist), and background job status bar with **STOP** (`job_stop`).
+  - **Focus Pro**: AF mode switching, CDAF/Starry/Precision/Trap Pro (`af_pro`), A/B/INF memory (`focus_mem`), and Cinema Rack pull (`rack`).
+  - **Look & Video**: 17 built-in & `.cube` LUTs (live LCD HUD & JPEG bake), `.7hr` Recipe export/slot apply, bitrate presets, and LCD-HUD overlays.
+  - **SD Gallery & File Browser (`7h-viewer --list-json`)**: browse `7HACK` outputs, `DCIM`, and `ALL SD` including **hidden dotfiles/folders** sorted newest-first by default, with filter tabs, inline Lightbox preview (image/text/video), direct download, and confirmation-guarded deletion (`del`).
+  - **System & Telemetry**: live battery/SD/Wi-Fi telemetry, Browser-to-Camera RTC Clock Sync, GPS EXIF tagger, mod & boot-auto (`auto/`) toggles (`off_webremote.sh`), Hardware Self-Test runner, and live log inspector.
+- **Menu & Staging Updates (`menu.7hm`, `webremote.sh`, `start.sh`)**: updated `CONN > Web Remote` (`Start Web Studio v3` / `Web Studio at Boot`) and ensured executable `www/cgi-bin/7h` permissions during payload staging (**220/220** Docker/QEMU tests pass).
+
+## [1.4.1] — 2026-12-04 (Live NX1 Assessment & Hotfix)
+### Fixed (Verified Live on Physical NX1 `192.168.188.52`, fw 1.41)
+- **Missing `7h-viewer` Staging on Boot/Install (`boot.sh`, `installer/install-7hack.sh`)**: added `7h-viewer` to both hardcoded binary copy lists so cold-boot RAM staging (`MODE=start`) and `MODE=install` always copy `7h-viewer` into `/opt/usr/7hack/bin/`.
+- **High-Capacity SD Indexing (`src/dyn/7h-viewer.c`)**: raised `MAX_ENTRIES` from `1024` to `6144` with dynamic heap allocation (`calloc`) and oldest-eviction under `SORT_NEWEST` so large cards (`3,372` DCIM files / `1,168` images tested live) never truncate before sorting, while keeping `.bss` `<1.5 MB` for `ld-2.13.so` compatibility.
+- **Zero-Frame-Buffer Streaming JPEG Viewer (`src/dyn/7h-viewer.c`)**: replaced full-frame `malloc(ow * oh * 3)` in `2x` zoom with single-scanline (`<10 KB`) streaming into `view_fb` for `56MP`/`112MP` viewing under NX1's `496 MB` RAM budget.
+- **Busybox `timeout` Compatibility (`start.sh`) & Hardware Self-Test (`selftest.sh`, `save_logs.sh`, `env.sh`)**: replaced bare `timeout 30` with `$BB timeout 30`, added `7h-viewer --probe` to `selftest.sh` (**6/6 PASS** live), archived `viewer.log` in `save_logs.sh`, and made countdown popups synchronous in `run_countdown5()`. Added packaging completeness test (`219/219` QEMU tests PASS).
+
+## [1.4.0] — 2026-12-04 (Shutter-Armed Trigger & Native File Browser/Viewer)
+### Added
+- **User-Triggered Shooting (`7h-ctl wait-shutter`, `env.sh`, `trigger_mode.sh`, `stack_common.sh`)**: Selecting Super-Resolution (`56MP` / `112MP` / `28MP Clean`), `Smart Stack A->B`, `Focus Bracket`, `HDR`, `Bulb Timer`, or `Intervalometer` no longer fires immediately. The camera arms cleanly without `EVIOCGRAB` so native half-press `S1` AF/metering works normally, waits for your physical Shutter `S2` press (`MENU`/`PB`/`DEL` cancels with 0 shots fired), captures Frame 1 from your own `S2` click, and shoots any remaining burst frames automatically.
+- **Automatic 5-Second Countdown Fallback (`run_countdown5`, `trigger_mode.sh`)**: If `S2` shutter-wait is unavailable or when switching to `Trigger: 5s Countdown` in `Shooting > Super-Res`, runs an on-screen `5..4..3..2..1` timer so you can focus and steady the camera before exposure begins.
+- **Native EFL File Browser & Fullscreen Viewer (`src/dyn/7h-viewer.c`, `viewer.sh`)**: Explore `7HACK` outputs (`DCIM/1017HACK`, `7HACK`, logs), full `DCIM`, and the entire SD card (`ALL SD`) including **hidden dotfiles & folders (`.*`)** — sorted **newest shot first (`mtime DESC`) by default**. Supports filtering (`ALL`, `IMG`, `SR`, `LUT`, `VID`, `TXT`, `HID`), fast DCT-downscaled JPEG viewing via `libjpeg.so.8` + `2x` center zoom + `Prev`/`Next`, embedded JPEG preview for `.SRW` RAWs, scrollable log/text viewing, and delete confirmation (`OK` confirm / `MENU` cancel). Added entries in `Shooting > Super-Res`, `Look & Color > Live LUT`, and `System > Status & Log`, plus `218/218` Docker/QEMU tests passing and all 7 dynamic binaries audited (`ET_EXEC`, `EABI5 softfp`, `<= GLIBC_2.13`).
+
 ## [1.3.4] — 2026-12-04 (Live NX1 Hardware Verified)
 ### Fixed (Verified Live on Physical NX1 `192.168.188.52`, fw 1.41)
 - **Live-View PPU `0xFB2E4AE0` Support (`nx7_lv.c`, `7h-vision.c`)**: live hardware telemetry revealed the DRIMe V primary Live-View framebuffer sits at `0xFB2E4AE0` (`c=0xFB335B70`, `720×404` NV12) — above our previous `0xF8000000` ceiling. Widened DDR physical upper bound to `0xFFF00000U`, switched `copy_phys()` to unsigned `syscall(SYS_mmap2, ...)` page offsets (preventing 32-bit `off_t` sign-extension on `>= 0x80000000`), and added Case 5 to `7h-vision ppu-test`.

@@ -29,7 +29,7 @@ case "$(cat $H/MODE 2>/dev/null)" in
     RUN=${RUN:-/tmp/7hack-run}
     rm -rf $RUN && mkdir -p $RUN/bin $RUN/payload/bin
     cp $H/bin/busybox $RUN/bin/ && cp $H/start.sh $H/VERSION $RUN/ && cp -R $H/payload/. $RUN/payload/
-    for f in 7h-ctl 7h-keys 7h-vision 7h-holygrail 7h-exif 7h-precapture 7h-hud 7h-stack 7h-lut3d 7h-menu 7h-popup 7h-button busybox mod_gui keyscan popup_ok popup_entry popup_timeout focus_buttons focus_stack onscreen_key shutter_to_rec mod_lapse poker; do
+    for f in 7h-ctl 7h-keys 7h-vision 7h-holygrail 7h-exif 7h-precapture 7h-hud 7h-stack 7h-lut3d 7h-menu 7h-popup 7h-button 7h-viewer busybox mod_gui keyscan popup_ok popup_entry popup_timeout focus_buttons focus_stack onscreen_key shutter_to_rec mod_lapse poker; do
       cp $H/bin/$f $RUN/payload/bin/ 2>/dev/null; done
     cp $H/VERSION $RUN/payload/VERSION; chmod +x $RUN/bin/* $RUN/payload/bin/* 2>/dev/null
     # macOS Finder leaves ._<name> and .DS_Store files on the card: they never go into the camera

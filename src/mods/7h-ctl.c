@@ -6,12 +6,18 @@
  *   7h-ctl bracket-focus <shots> <step> [settle_ms]
  *   7h-ctl rack-ease <target_pos> [duration_ms] [steps]
  *   7h-ctl bracket-ab <posA> <posB> <shots> [settle_ms]
+ *   7h-ctl wait-shutter [timeout_s]       wait for physical S2 press (MENU/PB cancels)
  */
 #include "nx7.h"
+#include <errno.h>
+#include <fcntl.h>
+#include <linux/input.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+#include <unistd.h>
 
 static int is_fast_test(void)
 {
@@ -63,11 +69,83 @@ static void restore_afmode(unsigned int afmode)
     nx7_st(cmd);
 }
 
+static long mono_ms_now(void)
+{
+    struct timespec t;
+    if (clock_gettime(CLOCK_MONOTONIC, &t) < 0) return 0;
+    return (long)(t.tv_sec * 1000L + t.tv_nsec / 1000000L);
+}
+
+static int cmd_wait_shutter(int timeout_s, int fast)
+{
+    const char *env_devs = getenv("SEVENH_KEYS_DEVS");
+    const char *devs = (env_devs && *env_devs) ? env_devs : "/dev/event0 /dev/event1";
+    char buf[256], *tok, *save = NULL;
+    int fds[4], nfds = 0, i;
+    long start_ms, guard_ms;
+
+    if (timeout_s < 1) timeout_s = 1;
+    if (timeout_s > 300) timeout_s = 300;
+
+    snprintf(buf, sizeof buf, "%s", devs);
+    for (tok = strtok_r(buf, " ", &save); tok && nfds < 4; tok = strtok_r(NULL, " ", &save)) {
+        int fd = open(tok, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+        if (fd >= 0) fds[nfds++] = fd;
+    }
+    if (nfds == 0) {
+        printf("shutter_no_evdev\n");
+        return 3;
+    }
+
+    /* Drain any stale pre-existing events on real evdev nodes; keep regular test files intact. */
+    if (!fast) {
+        struct input_event drain;
+        for (i = 0; i < nfds; i++) {
+            while (read(fds[i], &drain, sizeof drain) == (ssize_t)sizeof drain) ;
+        }
+    }
+
+    start_ms = mono_ms_now();
+    guard_ms = fast ? 0L : 200L;
+
+    for (;;) {
+        long elapsed = mono_ms_now() - start_ms;
+        if (elapsed >= (long)timeout_s * 1000L) break;
+
+        for (i = 0; i < nfds; i++) {
+            struct input_event ev;
+            while (read(fds[i], &ev, sizeof ev) == (ssize_t)sizeof ev) {
+                if (elapsed < guard_ms) continue;
+                if (ev.type == EV_KEY && ev.value == 1) {
+                    if (ev.code == 126) { /* NXKEY_S2 full shutter press */
+                        for (i = 0; i < nfds; i++) close(fds[i]);
+                        printf("shutter_pressed\n");
+                        return 0;
+                    }
+                    if (ev.code == 127 || ev.code == 183 || ev.code == 83 || ev.code == 1) {
+                        /* MENU, PB, DEL, ESC */
+                        for (i = 0; i < nfds; i++) close(fds[i]);
+                        printf("shutter_cancelled\n");
+                        return 2;
+                    }
+                    /* 125 (NXKEY_S1 half-press): ignore so user focuses freely */
+                }
+            }
+        }
+        nx7_msleep(20U);
+    }
+
+    for (i = 0; i < nfds; i++) close(fds[i]);
+    printf("shutter_timeout\n");
+    return 4;
+}
+
 static int usage(void)
 {
     fprintf(stderr, "7h-ctl %s\nusage: 7h-ctl version|st <cmd>|shoot [n] [ms]|"
                     "focus pos|focus move <steps> [speed]|bracket-focus <shots> <step> [settle_ms]|"
-                    "rack-ease <target_pos> [duration_ms] [steps]|bracket-ab <posA> <posB> <shots> [settle_ms]\n",
+                    "rack-ease <target_pos> [duration_ms] [steps]|bracket-ab <posA> <posB> <shots> [settle_ms]|"
+                    "wait-shutter [timeout_s]\n",
             NX7_VERSION);
     return 2;
 }
@@ -188,6 +266,11 @@ int main(int argc, char **argv)
         }
         printf("bracket_ab_ok posA=%d posB=%d shots=%d\n", posA, posB, shots);
         return 0;
+    }
+    if (!strcmp(argv[1], "wait-shutter")) {
+        int tout = (argc > 2) ? atoi(argv[2]) : 30;
+        if (tout <= 0) tout = 30;
+        return cmd_wait_shutter(tout, fast);
     }
     return usage();
 }

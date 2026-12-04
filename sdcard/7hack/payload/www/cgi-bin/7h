@@ -1,19 +1,92 @@
 #!/bin/sh
-# 7Hack Web Remote v2 CGI (busybox httpd, Basic-Auth protected by state/httpd.conf).
+# 7Hack Web Studio v3 CGI (busybox httpd, Basic-Auth protected by state/httpd.conf).
 D=${SEVENH_D:-/opt/usr/7hack}
 SD_ROOT=${SEVENH_SD:-/opt/storage/sdcard}
 ST=${SEVENH_ST:-/usr/bin/st}
 export PATH="$D/bin:$D/scripts:$PATH"
+export SEVENH_D="$D" SEVENH_SD="$SD_ROOT" SEVENH_ST="$ST"
+
+BB=${BB:-busybox}
+command -v "$BB" >/dev/null 2>&1 || BB="$D/bin/busybox"
 
 qparam() {
-  echo "$QUERY_STRING" | tr '&' '\n' | sed -n "s/^$1=//p" | head -n 1 | tr -cd 'A-Za-z0-9._:+-'
+  echo "$QUERY_STRING" | "$BB" tr '&' '\n' | "$BB" sed -n "s/^$1=//p" | "$BB" head -n 1 | "$BB" tr -cd 'A-Za-z0-9._:+-'
+}
+
+qparam_path() {
+  echo "$QUERY_STRING" | "$BB" tr '&' '\n' | "$BB" sed -n "s/^$1=//p" | "$BB" head -n 1 \
+    | "$BB" sed 's/%2[fF]/\//g;s/%20/ /g;s/+/ /g;s/%2[bB]/+/g;s/%5[fF]/_/g;s/%2[dD]/-/g;s/%2[eE]/./g' \
+    | "$BB" tr -cd 'A-Za-z0-9._:/+ -'
+}
+
+json_esc() {
+  printf '%s' "$1" | "$BB" tr '\r\n\t\000' '    ' | "$BB" sed 's/\\/\\\\/g;s/"/\\"/g'
+}
+
+safe_sd_rel() {
+  case "$1" in
+    ""|/*) return 1 ;;
+  esac
+  case "/$1/" in
+    */../*|*/./*) return 1 ;;
+  esac
+  return 0
+}
+
+run_viewer() {
+  if [ -n "$SEVENH_DYN_RUN" ]; then
+    $SEVENH_DYN_RUN "$D/bin/7h-viewer" "$@"
+  else
+    "$D/bin/7h-viewer" "$@"
+  fi
+}
+
+JOB_PID=/tmp/7h-webjob.pid
+JOB_LOG=/tmp/7h-webjob.log
+JOB_META=/tmp/7h-webjob.meta
+
+job_is_running() {
+  if [ -s "$JOB_PID" ]; then
+    JP=$(cat "$JOB_PID" 2>/dev/null)
+    if [ -n "$JP" ] && kill -0 "$JP" 2>/dev/null; then
+      return 0
+    fi
+  fi
+  return 1
+}
+
+start_bg_job() {
+  LBL=$1
+  shift
+  if job_is_running; then
+    JLBL=$(cat "$JOB_META" 2>/dev/null | "$BB" head -n 1)
+    echo "{\"ok\":0,\"error\":\"Job in corso: $(json_esc "${JLBL:-busy}")\"}"
+    return 1
+  fi
+  : > "$JOB_LOG"
+  printf '1|%s\n' "$LBL" > "$JOB_META"
+  (
+    export NX7_TEST_MSG=1 SEVENH_FAST_TEST="" SEVENH_TRIGGER_DIRECT=1 SEVENH_D="$D" SEVENH_SD="$SD_ROOT" SEVENH_ST="$ST"
+    "$@" >> "$JOB_LOG" 2>&1
+    RC=$?
+    printf '0|%s|rc=%d\n' "$LBL" "$RC" > "$JOB_META"
+    rm -f "$JOB_PID"
+  ) </dev/null >/dev/null 2>&1 &
+  echo $! > "$JOB_PID"
+  echo "{\"ok\":1,\"started\":\"$(json_esc "$LBL")\",\"pid\":$!}"
+  return 0
 }
 
 A=$(qparam a)
+
 case "$A" in
   frame)
+    Q=$(qparam q)
+    case "$Q" in ''|*[!0-9]*) Q=72 ;; esac
+    [ "$Q" -lt 45 ] && Q=45
+    [ "$Q" -gt 95 ] && Q=95
     TMP=/tmp/7h-lv.$$.jpg
-    if "$D/bin/7h-vision" snap "$TMP" 72 >/dev/null 2>&1 && [ -s "$TMP" ]; then
+    if "$D/bin/7h-vision" snap "$TMP" "$Q" >/dev/null 2>&1 && [ -s "$TMP" ]; then
       echo "Content-Type: image/jpeg"
       echo "Cache-Control: no-store"
       echo
@@ -27,25 +100,192 @@ case "$A" in
     rm -f "$TMP"
     exit 0
     ;;
+  file)
+    REL=$(qparam_path p)
+    DL=$(qparam dl)
+    if ! safe_sd_rel "$REL" || [ ! -f "$SD_ROOT/$REL" ]; then
+      echo "Status: 403 Forbidden"
+      echo "Content-Type: text/plain"
+      echo
+      echo "403 Forbidden: invalid or missing SD path"
+      exit 0
+    fi
+    FP="$SD_ROOT/$REL"
+    FN=${FP##*/}
+    SZ=$("$BB" wc -c < "$FP" 2>/dev/null | "$BB" tr -d ' ')
+    CT="application/octet-stream"
+    case "$FN" in
+      *.jpg|*.JPG|*.jpeg|*.JPEG) CT="image/jpeg" ;;
+      *.png|*.PNG) CT="image/png" ;;
+      *.mp4|*.MP4|*.mov|*.MOV) CT="video/mp4" ;;
+      *.txt|*.log|*.7hr|*.cfg|*.sh|*.cube|*.json|*.md|*.conf|*.7hm|*.sha256) CT="text/plain; charset=utf-8" ;;
+    esac
+    echo "Content-Type: $CT"
+    echo "Cache-Control: no-store"
+    [ -n "$SZ" ] && echo "Content-Length: $SZ"
+    [ "$DL" = "1" ] && echo "Content-Disposition: attachment; filename=\"$FN\""
+    echo
+    cat "$FP"
+    exit 0
+    ;;
 esac
 
-echo "Content-Type: text/plain"
-echo "Cache-Control: no-store"
-echo
+case "$A" in
+  status_json|ls|job|job_stop)
+    echo "Content-Type: application/json; charset=utf-8"
+    echo "Cache-Control: no-store"
+    echo
+    ;;
+  *)
+    echo "Content-Type: text/plain; charset=utf-8"
+    echo "Cache-Control: no-store"
+    echo
+    ;;
+esac
 
 case "$A" in
+  status_json)
+    VER=$(cat "$D/VERSION" 2>/dev/null || echo "1.5.0")
+    UP=$(cut -d' ' -f1 /proc/uptime 2>/dev/null || echo "0")
+    BAT=$("$ST" bat get_soc 2>/dev/null | "$BB" tr -d '\000' | "$BB" tr -c '0-9.\n' ' ' | "$BB" awk '{for(i=1;i<=NF;i++) if ($i+0>=0 && $i+0<=100) {printf "%s", $i; exit}}')
+    [ -n "$BAT" ] || BAT="?"
+    MEMF=$("$BB" awk '/MemFree:/{printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo 0)
+    MEMT=$("$BB" awk '/MemTotal:/{printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo 0)
+    SDF=$("$BB" df -h "$SD_ROOT" 2>/dev/null | "$BB" awk 'NR==2{print $4}')
+    SDP=$("$BB" df -h "$SD_ROOT" 2>/dev/null | "$BB" awk 'NR==2{print $5}')
+    AFPOS=$("$D/bin/7h-ctl" focus pos 2>/dev/null | "$BB" tr -cd '0-9-')
+    FA=$(cat "$D/state/focus.A" 2>/dev/null | "$BB" tr -cd '0-9-')
+    FB=$(cat "$D/state/focus.B" 2>/dev/null | "$BB" tr -cd '0-9-')
+    FINF=$(cat "$D/state/focus.INF" 2>/dev/null | "$BB" tr -cd '0-9-')
+    BR=$(NX7_BOOT=1 sh "$D/scripts/bitrate.sh" status 2>/dev/null | "$BB" head -n 1)
+    JC=$(cat "$D/config/jpeg_comp" 2>/dev/null | "$BB" tr -cd 'a-z')
+    TM=$(cat "$D/config/trigger_mode" 2>/dev/null | "$BB" tr -cd 'a-z0-9')
+    ALUT=$(cat "$D/state/active_lut" 2>/dev/null)
+    AREC=$(cat "$D/state/active_recipe" 2>/dev/null)
+    HSCP=$(grep '^SCOPE=' "$D/state/hud.conf" 2>/dev/null | "$BB" cut -d= -f2-)
+    HGUD=$(grep '^GUIDE=' "$D/state/hud.conf" 2>/dev/null | "$BB" cut -d= -f2-)
+    NOW=$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null || echo "?")
+    GPSL=$("$BB" tail -n 1 "$D/state/gps.csv" 2>/dev/null)
+    AUTOL=$(ls -1 "$D/scripts/auto" 2>/dev/null | "$BB" grep '\.sh$' | "$BB" tr '\n' ',' | "$BB" sed 's/,$//')
+    JRUN=0
+    job_is_running && JRUN=1
+    JM=$(cat "$JOB_META" 2>/dev/null)
+    printf '{"version":"%s","uptime":"%s","battery":"%s","ram_free_mb":%s,"ram_total_mb":%s,' \
+      "$(json_esc "$VER")" "$(json_esc "$UP")" "$(json_esc "$BAT")" "${MEMF:-0}" "${MEMT:-0}"
+    printf '"sd_free":"%s","sd_used":"%s","af_pos":"%s","focus_a":"%s","focus_b":"%s","focus_inf":"%s",' \
+      "$(json_esc "${SDF:-?}")" "$(json_esc "${SDP:-?}")" "$(json_esc "${AFPOS:-?}")" "$(json_esc "$FA")" "$(json_esc "$FB")" "$(json_esc "$FINF")"
+    printf '"bitrate":"%s","jpeg_comp":"%s","trigger_mode":"%s","active_lut":"%s","active_recipe":"%s",' \
+      "$(json_esc "$BR")" "$(json_esc "${JC:-low}")" "$(json_esc "${TM:-shutter}")" "$(json_esc "$ALUT")" "$(json_esc "${AREC:-none}")"
+    printf '"hud_scope":"%s","hud_guide":"%s","cam_time":"%s","gps":"%s","auto_mods":"%s","job_running":%d,"job_meta":"%s"}\n' \
+      "$(json_esc "${HSCP:-none}")" "$(json_esc "${HGUD:-none}")" "$(json_esc "$NOW")" "$(json_esc "${GPSL:-none}")" "$(json_esc "$AUTOL")" "$JRUN" "$(json_esc "$JM")"
+    ;;
+  ls)
+    SCP=$(qparam scope); [ -n "$SCP" ] || SCP=7hack
+    FLT=$(qparam filter); [ -n "$FLT" ] || FLT=all
+    SRT=$(qparam sort); [ -n "$SRT" ] || SRT=newest
+    DIR=$(qparam_path dir)
+    OFF=$(qparam offset); [ -n "$OFF" ] || OFF=0
+    LIM=$(qparam limit); [ -n "$LIM" ] || LIM=80
+    if [ -n "$DIR" ] && ! safe_sd_rel "$DIR"; then
+      echo '{"error":"invalid path"}'
+      exit 0
+    fi
+    run_viewer --list-json "$SD_ROOT" "$SCP" "$FLT" "$SRT" "$DIR" "$OFF" "$LIM" 2>/dev/null || echo '{"error":"viewer unavailable"}'
+    ;;
+  job)
+    JRUN=0
+    job_is_running && JRUN=1
+    JM=$(cat "$JOB_META" 2>/dev/null)
+    TAIL=$("$BB" tail -n 12 "$JOB_LOG" 2>/dev/null)
+    printf '{"running":%d,"meta":"%s","log":"%s"}\n' "$JRUN" "$(json_esc "$JM")" "$(json_esc "$TAIL")"
+    ;;
+  job_stop)
+    if job_is_running; then
+      JP=$(cat "$JOB_PID" 2>/dev/null)
+      kill "$JP" 2>/dev/null || true
+      "$ST" key release s2 >/dev/null 2>&1 || true
+      "$ST" key release s1 >/dev/null 2>&1 || true
+      rm -f "$JOB_PID"
+      printf '0|stopped\n' > "$JOB_META"
+      echo '{"stopped":1}'
+    else
+      echo '{"stopped":0}'
+    fi
+    ;;
   shoot)
-    "$ST" key push s1 >/dev/null 2>&1; sleep 1
-    "$ST" key push s2 >/dev/null 2>&1; sleep 1
-    "$ST" key release s2 >/dev/null 2>&1; "$ST" key release s1 >/dev/null 2>&1
-    echo "photo taken"
+    DEL=$(qparam delay)
+    case "$DEL" in ''|*[!0-9]*) DEL=0 ;; esac
+    [ "$DEL" -gt 15 ] && DEL=15
+    [ "$DEL" -gt 0 ] && sleep "$DEL"
+    if ! "$ST" app nx capture single >/dev/null 2>&1; then
+      "$ST" key push s1 >/dev/null 2>&1; sleep 1
+      "$ST" key push s2 >/dev/null 2>&1; sleep 1
+      "$ST" key release s2 >/dev/null 2>&1; "$ST" key release s1 >/dev/null 2>&1
+    fi
+    echo "photo taken (delay=${DEL}s)"
     ;;
   rec)
     "$ST" key click rec >/dev/null 2>&1
     echo "REC toggled"
     ;;
+  stealth)
+    sh "$D/scripts/stealth.sh" 2>&1
+    ;;
+  key)
+    K=$(qparam k)
+    case "$K" in
+      up|down|left|right|ok|menu|fn|pb|del|ev|ael|iso|wb|af|rec|s1|s2)
+        "$ST" key click "$K" >/dev/null 2>&1
+        echo "key clicked: $K"
+        ;;
+      *)
+        echo "invalid key"
+        ;;
+    esac
+    ;;
+  drive)
+    M=$(qparam m)
+    case "$M" in
+      single|cont|bracket)
+        "$ST" app drive "$M" >/dev/null 2>&1
+        echo "drive=$M"
+        ;;
+      *) echo "invalid drive" ;;
+    esac
+    ;;
+  quality)
+    M=$(qparam m)
+    case "$M" in
+      none|low|med|high)
+        NX7_TEST_MSG=1 SEVENH_D="$D" SEVENH_SD="$SD_ROOT" SEVENH_ST="$ST" sh "$D/scripts/jpeg_comp.sh" set "$M" 2>&1
+        ;;
+      *) echo "invalid quality" ;;
+    esac
+    ;;
+  trigger)
+    M=$(qparam m)
+    case "$M" in
+      shutter|countdown5)
+        NX7_TEST_MSG=1 SEVENH_D="$D" SEVENH_SD="$SD_ROOT" sh "$D/scripts/trigger_mode.sh" "$M" 2>&1
+        ;;
+      *) echo "invalid trigger" ;;
+    esac
+    ;;
+  afmode)
+    M=$(qparam m)
+    case "$M" in
+      single|caf|manual)
+        "$ST" app nx capture af-mode "$M" >/dev/null 2>&1
+        echo "afmode=$M"
+        ;;
+      *) echo "invalid afmode" ;;
+    esac
+    ;;
   ettr)
     "$D/bin/7h-vision" ettr 2>&1
+    ;;
+  hist)
+    "$D/bin/7h-vision" hist 2>&1
     ;;
   af)
     DELTA=$(qparam d)
@@ -55,6 +295,98 @@ case "$A" in
       "$ST" key push s1 >/dev/null 2>&1; sleep 1; "$ST" key release s1 >/dev/null 2>&1
       echo "af triggered"
     fi
+    ;;
+  af_pro)
+    M=$(qparam m)
+    case "$M" in
+      center|upper) start_bg_job "Precision AF ($M)" /bin/sh "$D/scripts/precision_af.sh" "$M" ;;
+      starry)       start_bg_job "Starry AF" /bin/sh "$D/scripts/starry_af.sh" ;;
+      *)            echo "invalid af_pro mode" ;;
+    esac
+    ;;
+  focus_mem)
+    OP=$(qparam op); SL=$(qparam slot)
+    case "$OP:$SL" in
+      set:A|set:B|set:INF|go:A|go:B|go:INF)
+        NX7_TEST_MSG=1 SEVENH_D="$D" sh "$D/scripts/focus_mem.sh" "$OP" "$SL" 2>&1
+        ;;
+      *) echo "invalid focus_mem args" ;;
+    esac
+    ;;
+  rack)
+    DUR=$(qparam dur)
+    case "$DUR" in ''|*[!0-9]*) DUR=2500 ;; esac
+    start_bg_job "Cinema Rack A->B (${DUR}ms)" /bin/sh "$D/scripts/rack_ease.sh" "$DUR"
+    ;;
+  superres)
+    SC=$(qparam scale); MD=$(qparam mode); N=$(qparam n)
+    case "$SC" in 1.0|1.4|2.0) ;; *) SC=1.4 ;; esac
+    case "$N" in 2|3|4|5|6|7|8) ;; *) N=4 ;; esac
+    if [ "$MD" = "merge" ]; then
+      start_bg_job "Super-Res Merge ${SC}x ($N)" /bin/sh "$D/scripts/superres.sh" merge "$SC" "$N"
+    else
+      start_bg_job "Super-Res Shoot ${SC}x ($N)" /bin/sh "$D/scripts/superres.sh" "$SC" "$N"
+    fi
+    ;;
+  stack)
+    M=$(qparam m); N=$(qparam n)
+    case "$N" in ''|*[!0-9]*) N=4 ;; esac
+    case "$M" in
+      composite)   start_bg_job "Live Composite" /bin/sh "$D/scripts/live_composite.sh" "$N" ;;
+      nd)          start_bg_job "Live ND" /bin/sh "$D/scripts/live_nd.sh" "$N" ;;
+      gnd)         start_bg_job "Live GND" /bin/sh "$D/scripts/live_gnd.sh" 45 20 ;;
+      astro)       start_bg_job "Astro Stack" /bin/sh "$D/scripts/astro_stack.sh" "$N" ;;
+      set-dark)    NX7_TEST_MSG=1 sh "$D/scripts/astro_stack.sh" set-dark 2>&1 ;;
+      focus-merge) start_bg_job "Focus Merge ($N)" /bin/sh "$D/scripts/focus_merge.sh" "$N" ;;
+      smart-stack) start_bg_job "Smart Stack A->B ($N)" /bin/sh "$D/scripts/focus_smart_stack.sh" "$N" ;;
+      precap-flush) NX7_TEST_MSG=1 sh "$D/scripts/precapture.sh" flush 2>&1 ;;
+      *) echo "invalid stack mode" ;;
+    esac
+    ;;
+  bulb)
+    SEC=$(qparam sec)
+    case "$SEC" in ''|*[!0-9]*) echo "invalid seconds"; exit 0 ;; esac
+    [ "$SEC" -ge 1 ] && [ "$SEC" -le 3600 ] || { echo "seconds 1..3600"; exit 0; }
+    start_bg_job "Bulb ${SEC}s" /bin/sh -c '
+      "$SEVENH_ST" key push s1 >/dev/null 2>&1; sleep 1
+      "$SEVENH_ST" key push s2 >/dev/null 2>&1; sleep '"$SEC"'
+      "$SEVENH_ST" key release s2 >/dev/null 2>&1; "$SEVENH_ST" key release s1 >/dev/null 2>&1
+      echo "bulb_done sec='"$SEC"'"
+    '
+    ;;
+  interval)
+    NF=$(qparam n); IV=$(qparam s)
+    case "$NF:$IV" in *[!0-9:]*|"") echo "invalid interval"; exit 0 ;; esac
+    [ "$NF" -ge 1 ] && [ "$IV" -ge 1 ] || { echo "n>=1 s>=1"; exit 0; }
+    start_bg_job "Interval ${NF}x${IV}s" "$D/bin/7h-ctl" shoot "$NF" $((IV * 1000))
+    ;;
+  hdr)
+    B=$(qparam b)
+    case "$B" in ''|*[!0-9]*) B=1 ;; esac
+    [ "$B" -ge 1 ] && [ "$B" -le 10 ] || B=1
+    start_bg_job "HDR ${B} burst(s)" /bin/sh -c '
+      "$SEVENH_ST" app drive bracket >/dev/null 2>&1; sleep 1
+      i=0; while [ $i -lt '"$B"' ]; do
+        "$SEVENH_ST" key push s1 >/dev/null 2>&1; sleep 1
+        "$SEVENH_ST" key push s2 >/dev/null 2>&1; sleep 3
+        "$SEVENH_ST" key release s2 >/dev/null 2>&1; "$SEVENH_ST" key release s1 >/dev/null 2>&1
+        sleep 2; i=$((i+1))
+      done
+      "$SEVENH_ST" app drive single >/dev/null 2>&1
+      echo "hdr_done bursts='"$B"'"
+    '
+    ;;
+  lut)
+    OP=$(qparam op); NM=$(qparam name)
+    case "$NM" in
+      *..*|*/*) echo "invalid lut"; exit 0 ;;
+    esac
+    case "$OP" in
+      develop) start_bg_job "LUT Bake: $NM" /bin/sh "$D/scripts/lut_develop.sh" "$NM" ;;
+      live)    NX7_TEST_MSG=1 sh "$D/scripts/lut_live.sh" "$NM" 2>&1 ;;
+      off)     NX7_TEST_MSG=1 sh "$D/scripts/lut_live.sh" off 2>&1 ;;
+      *) echo "invalid lut op" ;;
+    esac
     ;;
   recipe)
     NAME=$(qparam r)
@@ -67,12 +399,98 @@ case "$A" in
       SEVENH_D="$D" SEVENH_SD="$SD_ROOT" sh "$D/scripts/recipe_share.sh" list 2>&1
     fi
     ;;
+  recipe_export)
+    NAME=$(qparam r)
+    case "$NAME" in ''|*..*|*/*) echo "invalid recipe name"; exit 0 ;; esac
+    NX7_TEST_MSG=1 sh "$D/scripts/recipe_share.sh" export "$NAME" 2>&1
+    ;;
+  recipe_slot)
+    OP=$(qparam op); N=$(qparam n)
+    case "$OP:$N" in
+      load:[1-6]|save:[1-6]) NX7_TEST_MSG=1 sh "$D/scripts/recipe.sh" "$OP" "$N" 2>&1 ;;
+      *) echo "invalid slot" ;;
+    esac
+    ;;
+  bitrate)
+    P=$(qparam p)
+    case "$P" in
+      bench) start_bg_job "SD Write Benchmark" /bin/sh "$D/scripts/bitrate.sh" bench ;;
+      cinema4k|fhd120|nxks2|stock|status) NX7_TEST_MSG=1 sh "$D/scripts/bitrate.sh" "$P" 2>&1 ;;
+      *) echo "invalid bitrate profile" ;;
+    esac
+    ;;
+  hud)
+    OP=$(qparam op); V=$(qparam v)
+    case "$OP" in
+      scope) NX7_TEST_MSG=1 sh "$D/scripts/scopes.sh" "$V" 2>&1 ;;
+      guide) NX7_TEST_MSG=1 sh "$D/scripts/hud.sh" guide "$V" 2>&1 ;;
+      ghost) NX7_TEST_MSG=1 sh "$D/scripts/ghost.sh" "$V" 2>&1 ;;
+      off)   NX7_TEST_MSG=1 sh "$D/scripts/off_hud.sh" 2>&1 ;;
+      *) echo "invalid hud op" ;;
+    esac
+    ;;
+  disp)
+    T=$(qparam t); M=$(qparam m)
+    case "$T:$M" in
+      lcd:on|lcd:video|lcd:osd|lcd:off|evf:on|evf:video|evf:osd|evf:off)
+        sh "$D/scripts/display.sh" "$T" "$M" 2>&1
+        echo "display $T=$M"
+        ;;
+      *) echo "invalid display" ;;
+    esac
+    ;;
+  mod)
+    M=$(qparam m); V=$(qparam v)
+    case "$M" in
+      norec.sh|bitrate.sh|nolens.sh|bbaf.sh|camcorder.sh|nopoweroff.sh|precapture.sh|film_mode.sh|auto_lut.sh|onscreen.sh|telnet_on.sh|usb_rndis.sh|webremote.sh)
+        mkdir -p "$D/scripts/auto"
+        if [ "$V" = "on" ]; then
+          cp -f "$D/scripts/$M" "$D/scripts/auto/$M" && chmod 0755 "$D/scripts/auto/$M"
+          NX7_TEST_MSG=1 sh "$D/scripts/$M" 2>&1
+          echo "mod $M=on"
+        else
+          rm -f "$D/scripts/auto/$M"
+          [ -x "$D/scripts/off_$M" ] && NX7_TEST_MSG=1 sh "$D/scripts/off_$M" 2>&1
+          echo "mod $M=off"
+        fi
+        ;;
+      *) echo "invalid mod" ;;
+    esac
+    ;;
+  del)
+    REL=$(qparam_path p)
+    if ! safe_sd_rel "$REL" || [ ! -f "$SD_ROOT/$REL" ]; then
+      echo "invalid path"
+      exit 0
+    fi
+    if rm -f "$SD_ROOT/$REL"; then
+      echo "deleted $REL"
+    else
+      echo "delete failed"
+    fi
+    ;;
+  selftest)
+    NX7_TEST_MSG=1 sh "$D/scripts/selftest.sh" 2>&1
+    cat "$SD_ROOT/7hack-logs/selftest.txt" 2>/dev/null
+    ;;
+  logs)
+    LF=$(qparam f)
+    case "$LF" in
+      actions)  LP="$SD_ROOT/7hack/logs/actions.log" ;;
+      trace)    LP="$SD_ROOT/7hack/logs/trace.log" ;;
+      selftest) LP="$SD_ROOT/7hack-logs/selftest.txt" ;;
+      viewer)   LP="$SD_ROOT/7hack/logs/viewer.log" ;;
+      boot)     LP="$D/log/boot.log" ;;
+      *)        LP="$SD_ROOT/7hack/logs/actions.log" ;;
+    esac
+    [ -r "$LP" ] && "$BB" tail -n 120 "$LP" 2>/dev/null || echo "(vuoto o non trovato: $LP)"
+    ;;
   gps)
     LAT=$(qparam lat); LON=$(qparam lon); ALT=$(qparam alt)
     [ -n "$LAT" ] && [ -n "$LON" ] || { echo "gps error: need lat & lon"; exit 0; }
     mkdir -p "$D/state"
     echo "${LAT},${LON},${ALT:-0}" >> "$D/state/gps.csv"
-    LAST=$(busybox find "$SD_ROOT/DCIM" -maxdepth 2 -type f ! -path '*/1017HACK/*' ! -path '*/7HACK/*' ! -path '*/7H_PRECAP/*' \( -iname '*.jpg' -o -iname '*.jpeg' \) 2>/dev/null | sort | tail -n 1)
+    LAST=$("$BB" find "$SD_ROOT/DCIM" -maxdepth 2 -type f ! -path '*/1017HACK/*' ! -path '*/7HACK/*' ! -path '*/7H_PRECAP/*' \( -iname '*.jpg' -o -iname '*.jpeg' \) 2>/dev/null | sort | "$BB" tail -n 1)
     if [ -n "$LAST" ]; then
       "$D/bin/7h-exif" gps "$LAST" "$LAT" "$LON" "${ALT:-0}" 2>&1
     else
@@ -81,19 +499,19 @@ case "$A" in
     ;;
   time)
     T=$(qparam t)
-    set -- $(echo "$T" | tr '-' ' ')
+    set -- $(echo "$T" | "$BB" tr '-' ' ')
     [ $# = 6 ] || { echo "bad time"; exit 0; }
     "$ST" rtc set time "$1" "$2" "$3" "$4" "$5" "$6" >/dev/null 2>&1
-    busybox date -s "$1-$2-$3 $4:$5:$6" >/dev/null 2>&1
+    "$BB" date -s "$1-$2-$3 $4:$5:$6" >/dev/null 2>&1
     echo "camera clock set to $1-$2-$3 $4:$5:$6"
     ;;
   status)
-    echo "7Hack $(cat "$D/VERSION" 2>/dev/null || echo 1.0.0)"
+    echo "7Hack $(cat "$D/VERSION" 2>/dev/null || echo 1.5.0)"
     echo "uptime $(cut -d' ' -f1 /proc/uptime 2>/dev/null || echo 0) s"
-    echo "battery: $("$ST" bat get_soc 2>/dev/null | tr -d '\000' | head -n 2)"
+    echo "battery: $("$ST" bat get_soc 2>/dev/null | "$BB" tr -d '\000' | "$BB" head -n 2)"
     echo "recipe: $(cat "$D/state/active_recipe" 2>/dev/null || echo none)"
-    echo "gps: $(tail -n 1 "$D/state/gps.csv" 2>/dev/null || echo none)"
-    df -h "$SD_ROOT" 2>/dev/null | tail -n 1
+    echo "gps: $("$BB" tail -n 1 "$D/state/gps.csv" 2>/dev/null || echo none)"
+    "$BB" df -h "$SD_ROOT" 2>/dev/null | "$BB" tail -n 1
     ;;
   *)
     echo "unknown action"

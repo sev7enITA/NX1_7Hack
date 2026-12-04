@@ -81,3 +81,82 @@ keys_restart() {
   rm -f /tmp/7hack-keyscan.pid /tmp/7h-keys.pid
   /bin/sh $D/init "${1:-menu}"
 }
+trigger_mode_get() {
+  if [ -r "$D/config/trigger_mode" ]; then
+    case "$(tr -d ' \t\r\n' < "$D/config/trigger_mode" 2>/dev/null)" in
+      countdown5) echo "countdown5"; return 0 ;;
+    esac
+  fi
+  echo "shutter"
+}
+run_countdown5() {
+  CD_LBL=${1:-Shoot}
+  for CD_T in 5 4 3 2 1; do
+    echo "countdown_tick=$CD_T"
+    if [ "$SEVENH_FAST_TEST" = "countdown" ] || [ "$SEVENH_FAST_TEST" = "poll" ]; then
+      msg "${CD_LBL}: ${CD_T}s (Focus & hold steady!)" 1
+    else
+      if [ -x "$D/bin/7h-popup" ] && [ -z "$NX7_TEST_MSG" ]; then
+        efl_begin
+        7h-popup "${CD_LBL}: ${CD_T}s (Focus & hold steady!)" 1 >/dev/null 2>>/tmp/7h-popup.log || true
+        efl_end
+      else
+        msg "${CD_LBL}: ${CD_T}s (Focus & hold steady!)" 1
+        sleep 1
+      fi
+    fi
+  done
+  ARMED_TRIGGER="countdown"
+  return 0
+}
+arm_shutter_or_countdown() {
+  ARM_LBL=${1:-Shoot}
+  ARM_TOUT=${2:-30}
+  ARMED_TRIGGER=""
+  if [ "$SEVENH_FAST_TEST" = "1" ]; then
+    ARMED_TRIGGER="fast"
+    return 0
+  fi
+  if [ "$SEVENH_TRIGGER_DIRECT" = "1" ]; then
+    ARMED_TRIGGER="direct"
+    return 0
+  fi
+  if [ "$(trigger_mode_get)" = "countdown5" ]; then
+    run_countdown5 "$ARM_LBL"
+    return $?
+  fi
+  ARM_POP_PID=""
+  if [ -x "$D/bin/7h-popup" ] && [ -z "$SEVENH_FAST_TEST" ]; then
+    efl_begin
+    7h-popup "${ARM_LBL} ARMED: Focus & press SHUTTER (MENU=cancel)" 8 >/dev/null 2>>/tmp/7h-popup.log &
+    ARM_POP_PID=$!
+  else
+    msg "${ARM_LBL} ARMED: Press SHUTTER (MENU=cancel)" 2
+  fi
+  WS_OUT=$("$D/bin/7h-ctl" wait-shutter "$ARM_TOUT" 2>/dev/null)
+  WS_RC=$?
+  if [ -n "$ARM_POP_PID" ]; then
+    kill "$ARM_POP_PID" 2>/dev/null || true
+    wait "$ARM_POP_PID" 2>/dev/null || true
+    efl_end
+  fi
+  case "$WS_RC" in
+    0)
+      ARMED_TRIGGER="shutter"
+      return 0
+      ;;
+    2)
+      msg "${ARM_LBL} cancelled" 2
+      return 2
+      ;;
+    4)
+      msg "${ARM_LBL} armed timeout (cancelled)" 3
+      return 2
+      ;;
+    *)
+      msg "Shutter wait unavailable -> 5s countdown" 1
+      run_countdown5 "$ARM_LBL"
+      return $?
+      ;;
+  esac
+}

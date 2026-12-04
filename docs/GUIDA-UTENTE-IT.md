@@ -1,6 +1,6 @@
-# Guida Rapida Utente — Samsung NX1 · 7Hack v1.3.4
+# Guida Rapida Utente — Samsung NX1 · 7Hack v1.5.0
 
-Questa guida spiega in modo pratico come aprire 7Hack, usare il pulsante di aiuto in-camera **`? GUIDE`**, leggere i log su SD e sfruttare correttamente ogni funzione verificata sulla fotocamera reale.
+Questa guida spiega in modo pratico come aprire 7Hack, usare l'aiuto in-camera **`? GUIDE`**, controllare lo scatto armato (`S2` / Countdown 5s), sfogliare i file con **`7h-viewer`** e pilotare la camera da smartphone o PC con **7Hack Web Studio v3**.
 
 ---
 
@@ -17,6 +17,13 @@ Questa guida spiega in modo pratico come aprire 7Hack, usare il pulsante di aiut
   - *Come funziona:* scatta una raffica rapida di 4 foto e sfrutta il micro-tremolio fisiologico naturale della mano per ricostruire dettagli sub-pixel (ricampionamento bilineare + maschera di contrasto USM) e ridurre il rumore (con protezione anti-scia *Ghost Guard*).
   - *Come usarla:* **impugna la camera normalmente a mano libera** (non agitare apposta la mano ed evita un treppiede rigido per 56/112 MP) con formato **JPG** o **RAW+JPG** (non solo RAW) e premi `OK`. I file vengono salvati in `DCIM/1017HACK/SR560001.JPG` / `SR110001.JPG` (`9072×5108` verificato su NX1 reale).
   - *Super-Res Last 4 JPGs:* fonde gli ultimi 4 JPEG già presenti su SD senza scattare di nuovo.
+- **Trigger Armato (`S2`) & Countdown 5 secondi (`Trigger: Shutter S2` / `Trigger: 5s Countdown`):**
+  - Selezionando Super-Resolution, Smart Stack A->B, Focus Bracket, HDR, Bulb Timer o Intervalometro la camera **non scatta più subito**: si arma lasciando libero l'autofocus nativo a mezza corsa (`S1`) e avvia la sequenza solo quando premi fisicamente lo scatto **`S2`** (premi `MENU`, `PB` o `DEL` per annullare con zero scatti).
+  - In alternativa, imposta `Trigger: 5s Countdown` in `Shooting > Super-Res` per avere un conto alla rovescia **`5..4..3..2..1`** a schermo prima dello scatto.
+- **File Browser & Image Viewer (`File Browser & Viewer`):**
+  - Accessibile da `Shooting > Super-Res`, `Look & Color > Live LUT` e `System > Status & Log`.
+  - Esplora **`7HACK`** (`DCIM/1017HACK`, ricette, log), **`DCIM`** e **`ALL SD`** inclusi **file e cartelle nascosti (`.*`)**, ordinati di default **dallo scatto più recente** e filtrabili (`ALL`, `IMG`, `SR`, `LUT`, `VID`, `TXT`, `HID`).
+  - Supporta anteprima JPEG veloce con **zoom `2x`**, estrazione anteprima da **`.SRW` RAW**, lettura log/testo ed eliminazione protetta da conferma.
 - **JPEG Quality (`Comp: None / Low / Med / High`):**
   - `None` = **Q100 4:4:4** (zero sottocampionamento croma) + `RAW+SuperFine` in camera;
   - `Low` (default) = **Q96 4:4:4** + `SuperFine`; `Med` = **Q88 4:2:2** + `Fine`; `High` = **Q75 4:2:0** + `Normal`.
@@ -58,6 +65,8 @@ Questa guida spiega in modo pratico come aprire 7Hack, usare il pulsante di aiut
 ## 6. Movie & Cine, Connect & System
 - **Video Bitrate (`4K Master 200M`, `FHD 120p 180M`, `NX-KS2 160M`, `Stock`)**: applicati in RAM (nessuna modifica permanente). Esegui prima `SD Write Benchmark` per verificare la velocità reale della tua scheda SD.
 - **Stealth REC (`+/- + AEL`):** spegne LCD ed EVF e avvia/ferma la registrazione video in modo discreto.
-- **Web Remote v2 (`mlan0` Wi-Fi & USB RNDIS `192.168.77.1:8080`):** live view sul telefono/PC, scatto, Touch-AF, metering ETTR e **GPS Geotagging EXIF non distruttivo**. Credenziali di servizio predefinite: utente **`7hack`**, password **`sev7en@lab`** (personalizzabile via `7hack/webremote_pass.txt` su SD).
+- **7Hack Web Studio v3 (`CONN > Web Remote > Start Web Studio v3` / `Web Studio at Boot`, porta `:8080`):**
+  - Interfaccia web completa Mobile + Desktop 100% offline servita direttamente dalla fotocamera via Wi-Fi (`http://<IP_CAMERA>:8080`) o USB RNDIS (`http://192.168.77.1:8080`). Credenziali di servizio predefinite: utente **`7hack`**, password **`sev7en@lab`** (personalizzabile via `7hack/webremote_pass.txt` su SD).
+  - Include **Live View + overlay Canvas** (Guide, Istogramma RGB/Luma, Zebra, Edge Peaking), Tap-to-AF, **Virtual NX1 Keypad**, controlli completi per Scatto/Super-Res/Stack/Bulb/HDR/Intervalometro, **Focus Pro & Rack Cinema**, 17 LUT + ricette `.7hr`, Bitrate/HUD, **Galleria & File Browser + Lightbox** (inclusi file nascosti, download ed eliminazione), **Sync Orologio RTC da browser**, GPS EXIF, telemetria, Hardware Self-Test, log e pulsante **STOP** per i job in corso.
 - **Telnet Live (`CONN > Telnet Shell > Telnet Now + IP`, porta `23`):** password di servizio predefinita **`sev7en@lab`** (personalizzabile via `7hack/telnet_pass.txt` su SD). Ogni azione dal menu registra l'esito completo in `SD/7hack/logs/trace.log` (`actions.log` sugli errori).
 - **Sicurezza (`Arm SD Kill Switch` / `System`):** crea il file `7hack-off` su SD per sospendere 7Hack al riavvio successivo senza toccare la memoria interna (`p10` resta sempre in sola lettura).
