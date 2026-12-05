@@ -10,12 +10,16 @@ PB=$(cat "$FB" 2>/dev/null)
 N=${1:-7}
 
 menu_settle
-arm_shutter_or_countdown "Smart Stack A->B ($N)" 30 || exit 0
+busy_guard "Smart Stack A->B" || exit 1
+busy_watch_start "Smart Stack A->B" "Arming..."
+arm_shutter_or_countdown "Smart Stack A->B ($N)" 30 || { busy_watch_stop; exit 0; }
 if [ "$ARMED_TRIGGER" = "shutter" ] && [ -z "$SEVENH_FAST_TEST" ]; then
   busybox sleep 1.0 2>/dev/null || sleep 1
 fi
+busy_stage "Shooting $N focus steps..."
 msg "Smart Stack A->B ($N shots)..." 3
 "$D/bin/7h-ctl" bracket-ab "$PA" "$PB" "$N" 350 >/dev/null 2>&1 || {
+  busy_watch_stop
   msg "Focus bracket A->B failed" 4
   exit 1
 }

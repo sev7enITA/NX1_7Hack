@@ -415,6 +415,10 @@ monitor_sure_lcd() { return 0; }
 menu_settle() { :; }
 efl_begin() { :; }
 efl_end() { :; }
+busy_guard() { return 0; }
+busy_watch_start() { :; }
+busy_stage() { :; }
+busy_watch_stop() { :; }
 msg() { echo "MSG: \$1"; }
 mod_off_record() { mkdir -p \$D/state; grep -qxF "\$1" \$D/state/mods.off 2>/dev/null || echo "\$1" >> \$D/state/mods.off; }
 mod_off_clear() { [ -f \$D/state/mods.off ] || return 0; grep -vxF "\$1" \$D/state/mods.off > \$D/state/mods.off.t 2>/dev/null || true; mv \$D/state/mods.off.t \$D/state/mods.off; }
@@ -1394,6 +1398,95 @@ if [ "$VW_JSON_OK" = "VW_JSON_OK" ] && [ "$WEB_RES" = "WEB_CGI_OK" ] && [ "$WWW_
   ok "v1.5.0 Web Studio v3: --list-json, full CGI controls, path/shell guards & self-contained PWA"
 else
   ko "v1.5.0 Web Studio ($VW_JSON_OK | $WEB_RES | WWW=$WWW_OK)"
+fi
+
+# 17. v1.5.1 regression: menu PID/name isolation, DPMS removal, busy pill & display-blanking guards
+S51_STATIC=0
+if ! grep -q 'ecore_x_dpms_enabled_set' "$ROOT/src/dyn/7h-menu.c" "$ROOT/src/dyn/7h-viewer.c" && \
+   grep -q 'PR_SET_NAME' "$ROOT/src/dyn/7h-menu.c" && \
+   grep -q 'for (fd = 3; fd < 64; fd++) close(fd)' "$ROOT/src/dyn/7h-menu.c" && \
+   grep -q '/tmp/7h-menu.pid' "$ROOT/src/dyn/7h-menu.c" && \
+   grep -q 'menu_is_open' "$ROOT/sdcard/7hack/payload/scripts/EV_OK.sh" && \
+   grep -q 'menu_is_open' "$ROOT/sdcard/7hack/payload/scripts/EV_EV.sh" && \
+   grep -q 'menu_is_open' "$ROOT/sdcard/7hack/payload/scripts/TOUCH_SWIPE.sh" && \
+   grep -q 'menu_is_open' "$ROOT/sdcard/7hack/payload/scripts/TOUCH_TAP2.sh" && \
+   ! grep -q 'pidof 7h-menu' "$ROOT/sdcard/7hack/payload/scripts/EV_OK.sh" "$ROOT/sdcard/7hack/payload/scripts/EV_EV.sh" "$ROOT/sdcard/7hack/payload/scripts/TOUCH_SWIPE.sh" "$ROOT/sdcard/7hack/payload/scripts/TOUCH_TAP2.sh"; then
+  S51_STATIC=1
+fi
+
+BP_OUT=$($LD "$DYN/7h-popup" --test-render-busy "56MP Super-Res" "Fusing 4 frames..." "$W/busy.ppm" 2>&1)
+BP_HDR=$(head -n 2 "$W/busy.ppm" 2>/dev/null | tr '\n' ' ')
+S51_BPPM=0
+has "$BP_OUT" "popup_busy_render_ok" && [ "$BP_HDR" = "P6 680 42 " ] && S51_BPPM=1
+
+S51_DIR="$W/s151"; mkdir -p "$S51_DIR/scripts/state" "$S51_DIR/state" "$S51_DIR/bin"
+cp "$ROOT/sdcard/7hack/payload/scripts/env.sh" "$S51_DIR/scripts/env.sh"
+cp "$ROOT/sdcard/7hack/payload/scripts/stop_job.sh" "$S51_DIR/scripts/stop_job.sh"
+cp "$ROOT/sdcard/7hack/payload/scripts/EV_AEL.sh" "$S51_DIR/scripts/EV_AEL.sh"
+cat > "$S51_DIR/mock-st" <<'EOF'
+#!/bin/sh
+echo "st $*" >> "${MOCK_ST_LOG:-/tmp/mock-st.log}"
+if [ "$1" = "cap" ] && [ "$2" = "capdtm" ]; then
+  echo "UserData is MONITOROUT_LCD (0x1)"
+fi
+exit 0
+EOF
+chmod +x "$S51_DIR/mock-st" "$S51_DIR/scripts/stop_job.sh" "$S51_DIR/scripts/EV_AEL.sh"
+
+sleep 30 >/dev/null 2>&1 &
+DUMMY_PID=$!
+BUSY_T="$S51_DIR/busy"
+cat > "$BUSY_T" <<EOF
+PID=$DUMMY_PID
+PGID=999999
+START=1
+LABEL=56MP Super-Res
+STAGE=Fusing 4 frames...
+EOF
+STOP_OUT=$(SEVENH_D="$S51_DIR" SEVENH_BUSY_FILE="$BUSY_T" SEVENH_FAST_TEST=1 NX7_TEST_MSG=1 PATH="$P/bin:$PATH" sh "$S51_DIR/scripts/stop_job.sh" 2>&1)
+DUMMY_ALIVE=0; kill -0 "$DUMMY_PID" 2>/dev/null && DUMMY_ALIVE=1 || true
+wait "$DUMMY_PID" 2>/dev/null || true
+
+rm -f /tmp/7hack-stealth "$S51_DIR/st.log"
+AEL_OUT=$(SEVENH_D="$S51_DIR" SEVENH_ST="$S51_DIR/mock-st" MOCK_ST_LOG="$S51_DIR/st.log" SEVENH_FAST_TEST=1 NX7_TEST_MSG=1 PATH="$P/bin:$PATH" sh "$S51_DIR/scripts/EV_AEL.sh" 2>&1)
+S51_AEL=0
+if [ ! -f "$S51_DIR/st.log" ] || ! grep -q "app bb lcd off" "$S51_DIR/st.log"; then
+  S51_AEL=1
+fi
+
+KCH="$W/kchord"; mkdir -p "$KCH/sc"; mkfifo "$KCH/ev0" "$KCH/ev1" "$KCH/ev2"
+cat > "$KCH/sc/EV_OK.sh" <<EOF
+#!/bin/sh
+echo "CHORD_FIRED" > "$KCH/fired"
+EOF
+chmod +x "$KCH/sc/EV_OK.sh"
+SEVENH_KEYS_DEVS="$KCH/ev0 $KCH/ev1 $KCH/ev2" SEVENH_KEYS_TOUCH="$KCH/ev2" \
+  SEVENH_KEYS_PID="$KCH/pid" SEVENH_KEYS_STATUS="$KCH/status" SEVENH_KEYS_LOG="$KCH/dbg" \
+  SEVENH_KEYS_EV_CHORD_MS=150 \
+  "$BIN/7h-keys" "$KCH/sc" >/dev/null 2>&1 &
+KCPID=$!
+python3 - "$KCH" <<'PY'
+import os, struct, sys, time
+K = sys.argv[1]
+f0 = os.open(K + '/ev0', os.O_WRONLY)
+f1 = os.open(K + '/ev1', os.O_WRONLY)
+f2 = os.open(K + '/ev2', os.O_WRONLY)
+time.sleep(0.5)
+def ev(t, c, v): return struct.pack('<IIHHi', 0, 0, t, c, v)
+os.write(f0, ev(1, 150, 1) + ev(0, 0, 0))
+time.sleep(0.35)
+os.write(f0, ev(1, 96, 1) + ev(1, 96, 0) + ev(1, 150, 0) + ev(0, 0, 0))
+time.sleep(0.4)
+os.close(f0); os.close(f1); os.close(f2)
+PY
+kill "$KCPID" 2>/dev/null || true; wait "$KCPID" 2>/dev/null || true
+
+if [ "$S51_STATIC" = 1 ] && [ "$S51_BPPM" = 1 ] && \
+   has "$STOP_OUT" "stop_job_ok stopped=1" && [ "$DUMMY_ALIVE" = 0 ] && [ ! -e "$BUSY_T" ] && \
+   [ "$S51_AEL" = 1 ] && [ ! -e "$KCH/fired" ]; then
+  ok "v1.5.1 UX & display fixes: menu PID/name/FD isolation, DPMS removal, busy pill, stop_job & EV_AEL/chord guards"
+else
+  ko "v1.5.1 UX & display fixes (static=$S51_STATIC bppm=$S51_BPPM alive=$DUMMY_ALIVE ael=$S51_AEL fired=$([ -e "$KCH/fired" ] && echo 1 || echo 0) stop=$STOP_OUT)"
 fi
 
 echo "---- Cutting Edge Suite: $pass passed, $fail failed"

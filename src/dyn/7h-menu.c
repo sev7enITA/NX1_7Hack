@@ -21,14 +21,17 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <linux/input.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/file.h>
 #include <sys/ioctl.h>
+#include <sys/prctl.h>
 #include <sys/stat.h>
 #include <sys/time.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 typedef void Evas;
@@ -73,9 +76,6 @@ void         evas_object_event_callback_add(Evas_Object *obj, int type,
                                             const void *data);
 Ecore_Timer         *ecore_timer_add(double in, Eina_Bool (*func)(void *data), const void *data);
 Ecore_Event_Handler *ecore_event_handler_add(int type, Eina_Bool (*func)(void *d, int t, void *ev), const void *data);
-Eina_Bool            ecore_x_dpms_capable_get(void);
-Eina_Bool            ecore_x_dpms_enabled_get(void);
-void                 ecore_x_dpms_enabled_set(Eina_Bool enabled);
 extern int ECORE_EVENT_KEY_DOWN;
 
 #define SCR_W       720
@@ -141,6 +141,8 @@ static struct {
     int active_col; /* 0=cat, 1=grp, 2=item */
     char scripts_dir[256];
     char status_msg[128];
+    char busy_msg[128];
+    long last_busy_chk_ms;
     uint32_t fb[SCR_W * SCR_H];
     Evas_Object *win;
     Evas_Object *img;
@@ -164,9 +166,75 @@ static struct {
     int headless;
     int exited;
     int nav_steps;
-    int dpms_was_enabled;
     int show_help;
 } UI;
+
+static const char *busy_file_path(void)
+{
+    const char *bf = getenv("SEVENH_BUSY_FILE");
+    return (bf && *bf) ? bf : "/tmp/7h-busy";
+}
+
+static void write_busy_file(const char *path, pid_t pid, pid_t pgid, long start_sec,
+                            const char *label, const char *stage)
+{
+    char tmp[256];
+    FILE *f;
+    snprintf(tmp, sizeof tmp, "%s.tmp.%d", path, (int)getpid());
+    f = fopen(tmp, "w");
+    if (!f) return;
+    fprintf(f, "PID=%d\nPGID=%d\nSTART=%ld\nLABEL=%s\nSTAGE=%s\n",
+            (int)pid, (int)pgid, start_sec,
+            label && label[0] ? label : "7Hack Job",
+            stage && stage[0] ? stage : "Running...");
+    fclose(f);
+    rename(tmp, path);
+}
+
+static int read_busy_pid(const char *path, long *start_out, char *lbl_out, size_t lblsz,
+                         char *stg_out, size_t stgsz)
+{
+    FILE *f = fopen(path, "r");
+    char line[256];
+    int pid = 0;
+    long start = 0;
+    if (lbl_out && lblsz) lbl_out[0] = 0;
+    if (stg_out && stgsz) stg_out[0] = 0;
+    if (!f) return 0;
+    while (fgets(line, sizeof line, f)) {
+        size_t len = strlen(line);
+        while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) line[--len] = 0;
+        if (!strncmp(line, "PID=", 4)) pid = atoi(line + 4);
+        else if (!strncmp(line, "START=", 6)) start = atol(line + 6);
+        else if (!strncmp(line, "LABEL=", 6) && lbl_out && lblsz) snprintf(lbl_out, lblsz, "%s", line + 6);
+        else if (!strncmp(line, "STAGE=", 6) && stg_out && stgsz) snprintf(stg_out, stgsz, "%s", line + 6);
+    }
+    fclose(f);
+    if (start_out) *start_out = start;
+    return pid;
+}
+
+static int read_busy_banner(char *out, size_t outsz)
+{
+    const char *bf = busy_file_path();
+    long start = 0;
+    char lbl[64], stg[64];
+    int pid = read_busy_pid(bf, &start, lbl, sizeof lbl, stg, sizeof stg);
+    long el;
+    out[0] = 0;
+    if (pid <= 1) {
+        unlink(bf);
+        return 0;
+    }
+    if (kill((pid_t)pid, 0) != 0 && errno == ESRCH) {
+        unlink(bf);
+        return 0;
+    }
+    el = (start > 0 && (long)time(NULL) >= start) ? ((long)time(NULL) - start) : 0;
+    snprintf(out, outsz, "BUSY: %s - %s (%lds)",
+             lbl[0] ? lbl : "Job", stg[0] ? stg : "Running", el);
+    return 1;
+}
 
 static long now_ms(void)
 {
@@ -558,6 +626,9 @@ static const help_entry_t HELP_TABLE[] = {
     { "telnet_pw.sh",
       "SET TELNET PASSWORD\n"
       "What it does: Configures salted SHA-256 login password for 7Hack telnet access." },
+    { "stop_job.sh",
+      "STOP ACTIVE BACKGROUND JOB\n"
+      "What it does: Terminates the currently running capture/stack/AF job cleanly, removes /tmp/7h-busy, and dismisses the live busy status pill." },
     { "selftest.sh",
       "HARDWARE SELF-TEST DIAGNOSTIC\n"
       "What it does: Verifies real NX1 MONITOROUT, DP PPU 0x20830000 Live-View tap, AF lens encoder, EFL HUD linkage, and 7h-stack on-camera.\n"
@@ -741,6 +812,8 @@ static void render_ui(void)
 
         if (UI.status_msg[0]) {
             ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_sm, 172, BOT_Y + 22, UI.status_msg, 316, UI_COL_ON_FG);
+        } else if (UI.busy_msg[0]) {
+            ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_sm, 172, BOT_Y + 22, UI.busy_msg, 316, UI_COL_AMBER);
         } else {
             char nav_info[80];
             int total_pg = (grp->nitems + VIS_ROWS - 1) / VIS_ROWS;
@@ -830,19 +903,25 @@ static void ensure_sd_logdir(const char *sd, char *out, size_t outsz)
     mkdir(out, 0755);
 }
 
-static void spawn_detached_sh(const char *cmd_line, int boot_mode)
+static void spawn_detached_sh(const char *cmd_line, const char *label, int boot_mode)
 {
     pid_t p = fork();
     if (p == 0) {
         pid_t p2 = fork();
         if (p2 == 0) {
-            int logfd, st = 0, rc = 0;
+            int fd, logfd, st = 0, rc = 0;
+            int sync_p[2] = { -1, -1 };
+            int track_busy = 0;
+            const char *bf = busy_file_path();
             pid_t p3;
             struct timeval tv0, tv1;
             char actfile[64];
             setsid();
-            close_input_fds();
-            if (UI.lock_fd >= 0) { close(UI.lock_fd); UI.lock_fd = -1; }
+            prctl(PR_SET_NAME, "7h-run", 0, 0, 0);
+            for (fd = 3; fd < 64; fd++) close(fd);
+            UI.n_evfds = 0;
+            UI.touch_fd = -1;
+            UI.lock_fd = -1;
             if (boot_mode) setenv("NX7_BOOT", "1", 1);
             else unsetenv("NX7_BOOT");
             if (chdir(UI.scripts_dir) != 0) {}
@@ -852,8 +931,19 @@ static void spawn_detached_sh(const char *cmd_line, int boot_mode)
             gettimeofday(&tv0, NULL);
             fprintf(stderr, "[7h-menu] run: %s\n", cmd_line);
             fflush(stderr);
+            if (!boot_mode && strstr(cmd_line, "stop_job.sh") == NULL && strstr(cmd_line, "viewer.sh") == NULL) {
+                track_busy = 1;
+                setenv("SEVENH_BUSY_FILE", bf, 1);
+                if (pipe(sync_p) != 0) { sync_p[0] = sync_p[1] = -1; }
+            }
             p3 = fork();
             if (p3 == 0) {
+                if (sync_p[1] >= 0) close(sync_p[1]);
+                if (sync_p[0] >= 0) {
+                    char ch;
+                    if (read(sync_p[0], &ch, 1) < 0) {}
+                    close(sync_p[0]);
+                }
                 if (!boot_mode) {
                     int afd = open(actfile, O_WRONLY | O_CREAT | O_TRUNC, 0644);
                     if (afd >= 0) { dup2(afd, 1); dup2(afd, 2); close(afd); }
@@ -861,10 +951,25 @@ static void spawn_detached_sh(const char *cmd_line, int boot_mode)
                 execl("/bin/sh", "sh", "-c", cmd_line, (char *)NULL);
                 _exit(127);
             }
-            if (p3 < 0) _exit(127);
+            if (track_busy && sync_p[0] >= 0) close(sync_p[0]);
+            if (p3 < 0) {
+                if (track_busy && sync_p[1] >= 0) close(sync_p[1]);
+                _exit(127);
+            }
+            if (track_busy) {
+                write_busy_file(bf, p3, getpid(), (long)tv0.tv_sec, label, "Running...");
+                if (sync_p[1] >= 0) {
+                    if (write(sync_p[1], "1", 1) < 0) {}
+                    close(sync_p[1]);
+                }
+            }
             while (waitpid(p3, &st, 0) < 0 && errno == EINTR) ;
             gettimeofday(&tv1, NULL);
             rc = WIFEXITED(st) ? WEXITSTATUS(st) : (WIFSIGNALED(st) ? 128 + WTERMSIG(st) : 1);
+            if (track_busy) {
+                int bpid = read_busy_pid(bf, NULL, NULL, 0, NULL, 0);
+                if (bpid == (int)p3) unlink(bf);
+            }
             fprintf(stderr, "[7h-menu] exit=%d cmd=%s\n", rc, cmd_line);
             if (!boot_mode) {
                 char outbuf[4097];
@@ -951,7 +1056,7 @@ static void activate_current_item(void)
         if (!it->enabled) {
             if (copy_exec_file(src, autosc) == 0) {
                 snprintf(cmd, sizeof cmd, "\"%s/%s\"", UI.scripts_dir, it->script);
-                spawn_detached_sh(cmd, 1);
+                spawn_detached_sh(cmd, it->label, 1);
                 it->enabled = 1;
                 snprintf(UI.status_msg, sizeof UI.status_msg, "ON: %s", it->label);
             } else {
@@ -962,7 +1067,7 @@ static void activate_current_item(void)
                 sync();
                 if (access(offsc, X_OK) == 0) {
                     snprintf(cmd, sizeof cmd, "\"%s\"", offsc);
-                    spawn_detached_sh(cmd, 1);
+                    spawn_detached_sh(cmd, it->label, 1);
                 }
                 it->enabled = 0;
                 snprintf(UI.status_msg, sizeof UI.status_msg, "OFF: %s", it->label);
@@ -976,7 +1081,8 @@ static void activate_current_item(void)
     /* Action button: detach script silently with popups enabled, hide window, exit menu */
     snprintf(cmd, sizeof cmd, "\"%s\"/%s", UI.scripts_dir, it->script);
     if (UI.win) evas_object_hide(UI.win);
-    spawn_detached_sh(cmd, 0);
+    unlink("/tmp/7h-menu.pid");
+    spawn_detached_sh(cmd, it->label, 0);
     UI.exited = 1;
     elm_exit();
 }
@@ -1230,13 +1336,27 @@ static void drain_touch_fd(void)
 static Eina_Bool on_poll_timer(void *data)
 {
     int i;
+    long now;
     struct input_event ev;
     (void)data;
 
     if (ui_woke_from_suspend(&UI.sleep_delta_ms)) {
         UI.exited = 1;
+        unlink("/tmp/7h-menu.pid");
         elm_exit();
         return EINA_FALSE;
+    }
+
+    now = now_ms();
+    if (now - UI.last_busy_chk_ms >= 1000) {
+        char nb[128];
+        UI.last_busy_chk_ms = now;
+        nb[0] = 0;
+        read_busy_banner(nb, sizeof nb);
+        if (strcmp(nb, UI.busy_msg) != 0) {
+            snprintf(UI.busy_msg, sizeof UI.busy_msg, "%s", nb);
+            if (!UI.headless && !UI.status_msg[0]) render_ui();
+        }
     }
 
     for (i = 0; i < UI.n_evfds && !UI.exited; i++) {
@@ -1496,25 +1616,34 @@ int main(int argc, char **argv)
         close(UI.lock_fd);
         return 0;
     }
+    {
+        FILE *pf = fopen("/tmp/7h-menu.pid", "w");
+        if (pf) {
+            fprintf(pf, "%d\n", (int)getpid());
+            fclose(pf);
+        }
+    }
 
     if (parse_menu(cfg_path) < 0) {
         fprintf(stderr, "7h-menu: invalid menu %s\n", cfg_path);
+        unlink("/tmp/7h-menu.pid");
+        if (UI.lock_fd >= 0) close(UI.lock_fd);
         return 1;
     }
 
     UI.start_ms = now_ms();
+    UI.last_busy_chk_ms = UI.start_ms;
+    read_busy_banner(UI.busy_msg, sizeof UI.busy_msg);
     UI.sleep_delta_ms = -1;
     ui_woke_from_suspend(&UI.sleep_delta_ms);
     open_evdevs();
 
     elm_init(argc, argv);
-    if (ecore_x_dpms_capable_get() && ecore_x_dpms_enabled_get()) {
-        UI.dpms_was_enabled = 1;
-        ecore_x_dpms_enabled_set(EINA_FALSE);
-    }
     UI.win = elm_win_add(NULL, "7Hack Menu", ELM_WIN_DIALOG_BASIC);
     if (!UI.win) {
         close_input_fds();
+        unlink("/tmp/7h-menu.pid");
+        if (UI.lock_fd >= 0) close(UI.lock_fd);
         return 1;
     }
     elm_win_title_set(UI.win, "7Hack Menu");
@@ -1558,7 +1687,7 @@ int main(int argc, char **argv)
     evas_object_focus_set(UI.img, EINA_TRUE);
 
     elm_run();
-    if (UI.dpms_was_enabled) ecore_x_dpms_enabled_set(EINA_TRUE);
+    unlink("/tmp/7h-menu.pid");
     elm_shutdown();
     close_input_fds();
     if (UI.lock_fd >= 0) close(UI.lock_fd);

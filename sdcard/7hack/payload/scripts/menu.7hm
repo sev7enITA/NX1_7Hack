@@ -36,6 +36,7 @@ act|Super-Res Last 4 JPGs|superres.sh merge 1.4 4|Merge latest 4 DCIM JPEGs -> 5
 act|Browse 7Hack Photos|viewer.sh 7hack img|View Super-Res & LUT shots (newest first)
 act|Trigger: Shutter S2|trigger_mode.sh shutter|Arm capture: press Shutter S2 (5s fallback)
 act|Trigger: 5s Countdown|trigger_mode.sh countdown5|Use 5..4..3..2..1 timer before shooting
+act|Stop Active Job|stop_job.sh|Cancel running capture/stack & clear busy status
 grp|2026 Capture
 act|ETTR Highlight Lock|ettr.sh|Meter +EV dial shift under clip
 act|Motion-Trap Shutter|motion_capture.sh|Trigger capture on ROI luma delta
@@ -235,6 +236,7 @@ act|Hardware Self-Test|selftest.sh|Verify LCD, LV tap, AF, HUD & stack
 act|Camera Status|status.sh|FW, battery, RAM & free SD MB
 act|List Active Mods|mods_list.sh|Show scripts enabled in auto/
 act|Save Logs to SD|save_logs.sh|Dump dmesg & 7h logs to card
+act|Stop Active Job|stop_job.sh|Cancel running capture/stack & clear busy status
 grp|Safety & Info
 act|Arm SD Kill Switch|killswitch_toggle.sh|Create 7hack-off to pause at boot
 act|Uninstall Info|uninstall_info.sh|How to return cleanly to stock

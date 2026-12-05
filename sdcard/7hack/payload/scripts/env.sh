@@ -30,10 +30,109 @@ is_auto() {
 }
 efl_begin() {
   [ -n "$EFL_LCD" ] && return 0
-  if [ -z "$EFL_NO_SWITCH" ] && ! monitor_is_lcd; then /usr/bin/st app disp lcd >/dev/null 2>&1; EFL_OWN=1; sleep 1; fi
+  if [ -n "$EFL_ALLOW_SWITCH" ] && [ -z "$EFL_NO_SWITCH" ] && ! monitor_is_lcd; then
+    /usr/bin/st app disp lcd >/dev/null 2>&1; EFL_OWN=1; sleep 1
+  fi
   EFL_LCD=1; export EFL_LCD
 }
 efl_end()   { [ -n "$EFL_OWN" ] && /usr/bin/st app disp auto >/dev/null 2>&1; EFL_OWN=""; EFL_LCD=""; }
+menu_is_open() {
+  if pidof mod_gui >/dev/null 2>&1; then return 0; fi
+  if [ -r /tmp/7h-menu.pid ]; then
+    MPID=$(tr -cd '0-9' < /tmp/7h-menu.pid 2>/dev/null)
+    if [ -n "$MPID" ] && kill -0 "$MPID" 2>/dev/null; then
+      case "$(cat "/proc/$MPID/comm" 2>/dev/null)" in
+        7h-menu*) return 0 ;;
+      esac
+    fi
+    rm -f /tmp/7h-menu.pid 2>/dev/null || true
+  fi
+  return 1
+}
+busy_file_path() { echo "${SEVENH_BUSY_FILE:-/tmp/7h-busy}"; }
+busy_write() {
+  BF=$(busy_file_path)
+  BFT="${BF}.tmp.$$"
+  cat > "$BFT" <<EOF
+PID=${1:-$$}
+PGID=${2:-$$}
+START=${3:-$(date +%s 2>/dev/null || echo 0)}
+LABEL=${4:-7Hack Job}
+STAGE=${5:-Running...}
+EOF
+  mv -f "$BFT" "$BF"
+}
+busy_stage() {
+  BF=$(busy_file_path)
+  [ -r "$BF" ] || return 0
+  BPID=$(sed -n 's/^PID=//p' "$BF" 2>/dev/null | head -n 1)
+  BPGID=$(sed -n 's/^PGID=//p' "$BF" 2>/dev/null | head -n 1)
+  BSTART=$(sed -n 's/^START=//p' "$BF" 2>/dev/null | head -n 1)
+  BLBL=$(sed -n 's/^LABEL=//p' "$BF" 2>/dev/null | head -n 1)
+  if [ -z "$BPID" ] || ! kill -0 "$BPID" 2>/dev/null; then
+    rm -f "$BF"
+    return 0
+  fi
+  busy_write "$BPID" "${BPGID:-$BPID}" "${BSTART:-0}" "${BLBL:-7Hack Job}" "${1:-Running...}"
+}
+busy_guard() {
+  BF=$(busy_file_path)
+  [ -r "$BF" ] || return 0
+  BPID=$(sed -n 's/^PID=//p' "$BF" 2>/dev/null | head -n 1)
+  BSTART=$(sed -n 's/^START=//p' "$BF" 2>/dev/null | head -n 1)
+  BLBL=$(sed -n 's/^LABEL=//p' "$BF" 2>/dev/null | head -n 1)
+  if [ -z "$BPID" ] || ! kill -0 "$BPID" 2>/dev/null; then
+    rm -f "$BF"
+    return 0
+  fi
+  [ "$BPID" = "$$" ] && return 0
+  NOW=$(date +%s 2>/dev/null || echo 0)
+  EL=0
+  [ "${NOW:-0}" -ge "${BSTART:-0}" ] 2>/dev/null && EL=$((NOW - BSTART))
+  msg "Busy: ${BLBL:-$1} (${EL}s). Menu > Stop Active Job" 4
+  return 1
+}
+busy_watch_start() {
+  BW_LBL=${1:-7Hack Job}
+  BW_STG=${2:-Running...}
+  BF=$(busy_file_path)
+  NOW=$(date +%s 2>/dev/null || echo 0)
+  if [ -r "$BF" ]; then
+    CUR_PID=$(sed -n 's/^PID=//p' "$BF" 2>/dev/null | head -n 1)
+    CUR_PGID=$(sed -n 's/^PGID=//p' "$BF" 2>/dev/null | head -n 1)
+    CUR_START=$(sed -n 's/^START=//p' "$BF" 2>/dev/null | head -n 1)
+    if [ "$CUR_PID" = "$$" ] && kill -0 "$CUR_PID" 2>/dev/null; then
+      busy_write "$$" "${CUR_PGID:-$$}" "${CUR_START:-$NOW}" "$BW_LBL" "$BW_STG"
+    elif [ -z "$CUR_PID" ] || ! kill -0 "$CUR_PID" 2>/dev/null; then
+      busy_write "$$" "$$" "$NOW" "$BW_LBL" "$BW_STG"
+    fi
+  else
+    busy_write "$$" "$$" "$NOW" "$BW_LBL" "$BW_STG"
+  fi
+  if [ -z "$SEVENH_FAST_TEST" ] && [ -z "$NX7_TEST_MSG" ] && [ -x "$D/bin/7h-popup" ] && monitor_sure_lcd; then
+    PPID_F=/tmp/7h-busy-pill.pid
+    OLDP=$(cat "$PPID_F" 2>/dev/null || true)
+    if [ -z "$OLDP" ] || ! kill -0 "$OLDP" 2>/dev/null; then
+      busybox setsid "$D/bin/7h-popup" --busy "$BF" >/dev/null 2>>/tmp/7h-popup.log </dev/null &
+      echo "$!" > "$PPID_F"
+    fi
+  fi
+}
+busy_watch_stop() {
+  PPID_F=/tmp/7h-busy-pill.pid
+  if [ -r "$PPID_F" ]; then
+    OLDP=$(cat "$PPID_F" 2>/dev/null || true)
+    [ -n "$OLDP" ] && kill "$OLDP" 2>/dev/null || true
+    rm -f "$PPID_F"
+  fi
+  BF=$(busy_file_path)
+  if [ -r "$BF" ]; then
+    BPID=$(sed -n 's/^PID=//p' "$BF" 2>/dev/null | head -n 1)
+    if [ "$BPID" = "$$" ] || [ -z "$BPID" ] || ! kill -0 "$BPID" 2>/dev/null; then
+      rm -f "$BF"
+    fi
+  fi
+}
 net_ip() {
   IP_CMD=${SEVENH_IP:-/usr/sbin/ip}
   for ifc in mlan0 wlan0 uap0 usb0; do
@@ -45,6 +144,9 @@ net_ip() {
   echo "$IP_FOUND"
 }
 msg() {
+  if [ -z "$SEVENH_FAST_TEST" ] && [ -z "$NX7_TEST_MSG" ] && ! monitor_is_lcd && [ -z "$EFL_ALLOW_SWITCH" ]; then
+    return 0
+  fi
   efl_begin
   if [ -x "$D/bin/7h-popup" ]; then
     7h-popup "$1" "${2:-4}" >/dev/null 2>>/tmp/7h-popup.log || popup_timeout "$1" "${2:-4}" >/dev/null 2>&1 || true
@@ -122,11 +224,13 @@ arm_shutter_or_countdown() {
     return 0
   fi
   if [ "$(trigger_mode_get)" = "countdown5" ]; then
+    busy_stage "Countdown 5s..."
     run_countdown5 "$ARM_LBL"
     return $?
   fi
+  busy_stage "Armed: press S2 (MENU=cancel)"
   ARM_POP_PID=""
-  if [ -x "$D/bin/7h-popup" ] && [ -z "$SEVENH_FAST_TEST" ]; then
+  if [ -x "$D/bin/7h-popup" ] && [ -z "$SEVENH_FAST_TEST" ] && [ -z "$NX7_TEST_MSG" ] && monitor_sure_lcd; then
     efl_begin
     7h-popup "${ARM_LBL} ARMED: Focus & press SHUTTER (MENU=cancel)" 8 >/dev/null 2>>/tmp/7h-popup.log &
     ARM_POP_PID=$!

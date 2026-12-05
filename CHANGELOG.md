@@ -2,6 +2,17 @@
 
 All notable changes to Samsung NX1 · 7Hack are documented in this file.
 
+## [1.5.1] — 2026-12-05 (Menu Availability, Live Busy Pill & Display Blanking Fix)
+### Fixed
+- **Menu Unavailable After Capture/Action (`src/dyn/7h-menu.c`, `env.sh`, `EV_OK.sh`, `EV_EV.sh`, `TOUCH_SWIPE.sh`, `TOUCH_TAP2.sh`)**:
+  - `spawn_detached_sh()` now renames the background watcher child (`prctl(PR_SET_NAME, "7h-run")`) and closes inherited FDs `3..64` (including evdev/lock/X11 sockets), while `7h-menu` writes its real UI PID into `/tmp/7h-menu.pid` and unlinks it cleanly on launch/exit. All four menu launchers now check `menu_is_open()` (`/tmp/7h-menu.pid` + `/proc/$MPID/comm == 7h-menu*` or `mod_gui`) instead of `pidof 7h-menu`, so the menu re-opens immediately even while a long job runs.
+  - Added race-free `pipe`-synchronized `/tmp/7h-busy` state tracking (`PID`, `PGID`, `START`, `LABEL`, `STAGE`), a live bottom busy banner inside `7h-menu`, a slim top-edge live status pill (`7h-popup --busy`, `680×42`), `busy_guard`/`busy_watch_start`/`busy_stage`/`busy_watch_stop` across shooting & stacking scripts (`superres.sh`, `stack_common.sh`, `lut_develop.sh`, `focus_smart_stack.sh`, `focus_merge.sh`, `live_nd.sh`, `live_gnd.sh`, `live_composite.sh`, `astro_stack.sh`, `hdr.sh`, `bulb.sh`, `intervalometer.sh`, `focus_bracket.sh`), and `stop_job.sh` (**`Stop Active Job`** in `Shooting > Super-Res` and `System > Status & Log`).
+- **Sudden Unprovoked Display Blanking (`src/dyn/7h-menu.c`, `src/dyn/7h-viewer.c`, `src/mods/7h-keys.c`, `EV_AEL.sh`, `env.sh`)**:
+  - Removed global X11 `ecore_x_dpms_enabled_set` (`DPMSDisable`/`DPMSEnable`) calls from `7h-menu.c` and `7h-viewer.c` so closing a 7Hack UI no longer re-enables Xorg DPMS against stale X11 idle counters while using evdev hardware controls.
+  - Added `EV_CHORD_MS=2000` chord expiration and wake/disconnect `ev_down=0` resets in `7h-keys.c`.
+  - Hardened `EV_AEL.sh` so stealth screen-off (`st app bb lcd off` / `evf off`) requires explicit opt-in (`state/stealth_key.on`) and never runs while `menu_is_open`, while always restoring displays if `/tmp/7hack-stealth` is active.
+  - Scoped `efl_begin()` display switching to `EFL_ALLOW_SWITCH=1` so background `msg()` toasts never force `st app disp lcd` / `st app disp auto` transitions mid-shoot, and restored `efl_end` cleanly on menu exit (**221/221** Docker/QEMU tests pass).
+
 ## [1.5.0] — 2026-12-04 (7Hack Web Studio v3)
 ### Added
 - **Offline Local Web Studio PWA (`payload/www/index.html`, `manifest.json`)**: complete responsive Italian UI served from the camera's built-in `busybox httpd` on port `8080` over Wi-Fi (`mlan0`) or USB RNDIS (`192.168.77.1:8080`), with zero external CDN dependencies and default service credentials (`7hack` / `sev7en@lab`).

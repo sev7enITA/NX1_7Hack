@@ -70,9 +70,6 @@ void         evas_object_event_callback_add(Evas_Object *obj, int type,
                                             const void *data);
 Ecore_Timer         *ecore_timer_add(double in, Eina_Bool (*func)(void *data), const void *data);
 Ecore_Event_Handler *ecore_event_handler_add(int type, Eina_Bool (*func)(void *d, int t, void *ev), const void *data);
-Eina_Bool            ecore_x_dpms_capable_get(void);
-Eina_Bool            ecore_x_dpms_enabled_get(void);
-void                 ecore_x_dpms_enabled_set(Eina_Bool enabled);
 extern int ECORE_EVENT_KEY_DOWN;
 
 /* libjpeg.so.8.0.2 ABI verified by objdump on NX1 sysroot */
@@ -283,7 +280,6 @@ static struct {
     int touch_anchor_y;
     int touch_ymax;
     int down_row;
-    int dpms_was_enabled;
     int exited;
     int headless;
     long start_ms;
@@ -1859,10 +1855,6 @@ int main(int argc, char **argv)
     open_evdevs();
 
     elm_init(argc, argv);
-    if (ecore_x_dpms_capable_get() && ecore_x_dpms_enabled_get()) {
-        V.dpms_was_enabled = 1;
-        ecore_x_dpms_enabled_set(EINA_FALSE);
-    }
     V.win = elm_win_add(NULL, "7Hack Viewer", ELM_WIN_DIALOG_BASIC);
     if (!V.win) {
         close_input_fds();
@@ -1937,7 +1929,6 @@ int main(int argc, char **argv)
     evas_object_focus_set(V.img, EINA_TRUE);
 
     elm_run();
-    if (V.dpms_was_enabled) ecore_x_dpms_enabled_set(EINA_TRUE);
     elm_shutdown();
     close_input_fds();
     if (V.lock_fd >= 0) close(V.lock_fd);

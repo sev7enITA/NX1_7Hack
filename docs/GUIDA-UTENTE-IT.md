@@ -1,6 +1,6 @@
-# Guida Rapida Utente — Samsung NX1 · 7Hack v1.5.0
+# Guida Rapida Utente — Samsung NX1 · 7Hack v1.5.1
 
-Questa guida spiega in modo pratico come aprire 7Hack, usare l'aiuto in-camera **`? GUIDE`**, controllare lo scatto armato (`S2` / Countdown 5s), sfogliare i file con **`7h-viewer`** e pilotare la camera da smartphone o PC con **7Hack Web Studio v3**.
+Questa guida spiega in modo pratico come aprire 7Hack, usare l'aiuto in-camera **`? GUIDE`**, monitorare/fermare i job in corso (`7HACK BUSY` / `Stop Active Job`), controllare lo scatto armato (`S2` / Countdown 5s), sfogliare i file con **`7h-viewer`** e pilotare la camera da smartphone o PC con **7Hack Web Studio v3**.
 
 ---
 
@@ -8,6 +8,7 @@ Questa guida spiega in modo pratico come aprire 7Hack, usare l'aiuto in-camera *
 - **Aprire il menu:** tieni premuto **`+/-` (EV) + `OK`**, oppure premi **`+/-` 2 volte**, oppure fai **swipe dall'alto verso il basso** dal bordo superiore del touchscreen LCD, oppure **tap a 2 dita**.
 - **Muoversi nel menu a 3 colonne:** usa il **D-Pad (Su/Giù/Destra/Sinistra)**, una **qualsiasi delle 3 ghiere** (anteriore/posteriore/comando) o il **touchscreen** (trascina verticalmente nella colonna 3 per scorrere le voci oltre la pagina 1).
 - **Aiuto contestuale in-camera (`? GUIDE`):** posizionati su qualsiasi funzione del menu e tocca **`? GUIDE`** nella barra inferiore oppure premi fisicamente **`DEL`**, **`FN`** o **`AEL`**. Si aprirà una finestra con la spiegazione precisa di **cosa fa**, **come si usa passo-passo** e **dove salva i file**. Premi `OK`, `MENU` o tocca un punto qualsiasi dello schermo per chiudere l'aiuto e restare nel menu.
+- **Stato avanzamento (`7HACK BUSY`) & Stop Job (`Stop Active Job`):** mentre è in corso uno scatto o una fusione (Super-Res, Focus Stack, LUT, Bulb, HDR, Intervalometro), una barra sottile in alto mostra funzione, fase e secondi trascorsi (toccala per nasconderla senza fermare il job). Puoi comunque riaprire il menu 7Hack in qualsiasi momento (vedrai lo stato anche in basso) ed eseguire **`Stop Active Job`** in `Shooting > Super-Res` o `System > Status & Log` per interrompere l'operazione.
 - **Schermo pulito:** all'accensione compare solo un banner di 4 secondi. L'eventuale pulsante flottante `7Hack` in alto a destra resta disattivato per non disturbare lo scatto (puoi riattivarlo temporaneamente da `Display & HUD > Show 7Hack Button`).
 
 ---

@@ -1,12 +1,12 @@
-# Samsung NX1 · 7Hack (`v1.5.0`)
+# Samsung NX1 · 7Hack (`v1.5.1`)
 
 [![Firmware](https://img.shields.io/badge/Samsung%20NX1-fw%201.41-0ea5e9)](#quick-start-default-package-modestart)
-[![Verification](https://img.shields.io/badge/Tests-220%2F220%20QEMU%20%2B%20Live%20NX1%20v1.4.1-10b981)](#verification-status)
+[![Verification](https://img.shields.io/badge/Tests-221%2F221%20QEMU%20%2B%20Live%20NX1%20v1.4.1-10b981)](#verification-status)
 [![License](https://img.shields.io/badge/License-GPLv3%20%2F%20AGPL--3.0-f59e0b)](#credits)
 
-**Bringing the 2014 Samsung NX1 flagship (DRIMe V / Tizen Linux) safely to a 2026 feature set — zero rootfs writes on `p10`, verified live on real NX1 hardware through `v1.4.1` and tested `220/220` in Docker/QEMU for `v1.5.0`.**
+**Bringing the 2014 Samsung NX1 flagship (DRIMe V / Tizen Linux) safely to a 2026 feature set — zero rootfs writes on `p10`, verified live on real NX1 hardware through `v1.4.1` and tested `221/221` in Docker/QEMU for `v1.5.1`.**
 
-Repository: **https://github.com/sev7enITA/NX1_7Hack** · Full Changelog: [`CHANGELOG.md`](CHANGELOG.md) · Release Notes: [`RELEASE-NOTES-v1.5.0.md`](RELEASE-NOTES-v1.5.0.md) · Italian User Guide: [`docs/GUIDA-UTENTE-IT.md`](docs/GUIDA-UTENTE-IT.md)
+Repository: **https://github.com/sev7enITA/NX1_7Hack** · Full Changelog: [`CHANGELOG.md`](CHANGELOG.md) · Release Notes: [`RELEASE-NOTES-v1.5.1.md`](RELEASE-NOTES-v1.5.1.md) · Italian User Guide: [`docs/GUIDA-UTENTE-IT.md`](docs/GUIDA-UTENTE-IT.md)
 
 7Hack is a standalone, community firmware-extension project for the Samsung NX1 (`NX1GLU0APD1` / fw `1.41`). It builds on a decade of NX modding (`nx500_nx1_modding`, `samsung-nx-hacks`, `nx-patch`, `nx-on-wake`, `NX-KS2`) and adds native `softfp` EFL overlays, shutter-armed computational multi-frame stacking, an offline Web Studio PWA (`:8080`), a native SD/hidden File Browser & Viewer (`7h-viewer`), 14 real-time 3D LUTs, non-destructive EXIF geotagging, and live Wi-Fi diagnostics.
 
@@ -17,7 +17,7 @@ Repository: **https://github.com/sev7enITA/NX1_7Hack** · Full Changelog: [`CHAN
 
 ## Verification Status
 
-Validated in Docker/QEMU (**220/220**: `5` SLP firmware + `143` installer + `72` cutting-edge) for **`v1.5.0` (`7Hack Web Studio v3`)**, building on live Telnet/Wi-Fi verification (`mlan0` @ `192.168.188.52`) on physical **Samsung NX1 (fw 1.41)** through **`v1.4.1`**:
+Validated in Docker/QEMU (**221/221**: `5` SLP firmware + `143` installer + `73` cutting-edge) for **`v1.5.1` (`UX & Display Hardening`)**, building on live Telnet/Wi-Fi verification (`mlan0` @ `192.168.188.52`) on physical **Samsung NX1 (fw 1.41)** through **`v1.4.1`**:
 
 | Subsystem | Verification Result | Notes |
 |---|---|---|
@@ -27,21 +27,22 @@ Validated in Docker/QEMU (**220/220**: `5` SLP firmware + `143` installer + `72`
 | Live HUD (`scopes.sh`, `lut_live.sh`) | **PASS Live NX1 `v1.3.4`** | `ELM_WIN_NOTIFICATION=11` + `libgui.so`-matched `alpha`/`borderless` (zero `layer_set`) |
 | Super-Resolution (`superres.sh merge 1.4 4`) | **PASS Live NX1 `v1.3.4`** | 4× real 28 MP frames fused into `DCIM/1017HACK/SR560001.JPG` (`9072x5108`, `11.6 MB`) |
 | 3D LUT Develop (`lut_develop.sh`) | **PASS Live NX1 `v1.3.4`** | `fuji_classic_neg.cube` baked onto `6480x3648` JPEG (`DCIM/1017HACK/LUT_0001.JPG`, `6.1 MB`) |
-| Shutter `S2` Arming & `5s` Countdown (`v1.4.0`) | **PASS QEMU (`220/220`)** | `7h-ctl wait-shutter` (keeps `S1` AF/metering active, `MENU`/`PB`/`DEL` cancels with 0 shots) |
-| **7Hack Web Studio v3 (`:8080`, `v1.5.0`)** | **PASS Docker/QEMU (`220/220`)** | Offline PWA, Canvas scopes/guides, full CGI + Virtual Keypad, `7h-viewer --list-json` (live NX1 check pending Wi-Fi session) |
+| Shutter `S2` Arming & `5s` Countdown (`v1.4.0`) | **PASS QEMU (`221/221`)** | `7h-ctl wait-shutter` (keeps `S1` AF/metering active, `MENU`/`PB`/`DEL` cancels with 0 shots) |
+| **7Hack Web Studio v3 (`:8080`, `v1.5.0`)** | **PASS Docker/QEMU (`221/221`)** | Offline PWA, Canvas scopes/guides, full CGI + Virtual Keypad, `7h-viewer --list-json` |
+| **Menu PID/Busy Pill & Display Fixes (`v1.5.1`)** | **PASS Docker/QEMU (`221/221`)** | `PR_SET_NAME="7h-run"`, `/tmp/7h-menu.pid`, `7h-popup --busy` pill, `stop_job.sh`, DPMS removal & `EV_AEL`/chord guards (live NX1 check pending) |
 
 ---
 
 ## Quick start (default package, `MODE=start`)
 1. Camera on official firmware **1.41**. Battery charged, USB cable **unplugged from the camera**.
-2. Unpack `NX1-7Hack-1.5.0-sdcard.zip` cleanly to the SD card root:
+2. Unpack `NX1-7Hack-1.5.1-sdcard.zip` cleanly to the SD card root:
    ```bash
-   tools/copy-to-sd.sh build/NX1-7Hack-1.5.0-sdcard.zip /Volumes/<card>
+   tools/copy-to-sd.sh build/NX1-7Hack-1.5.1-sdcard.zip /Volumes/<card>
    ```
    The card root must show `info.tg`, `nx_cs.adj`, `7h.sh`, `7hack/` and `nx-on-wake/`.
 3. **Cold boot**: switch off, remove the battery for 5 s, reinsert, and switch on. A normal off/on only resumes SWSUSP1 hibernation and does not execute the SD trigger.
-4. On boot you will briefly see green factory OSD text (`7Hack 1.5.0: SD trigger OK...`), then the 4-second *7Hack 1.5.0 active* popup. Every action executed from the Sony-style 3-column menu (`7h-menu`) is logged persistently to `SD/7hack/logs/trace.log` (and errors to `SD/7hack/logs/actions.log`).
-5. **Open the 7Hack menu**: swipe down from the top edge of the LCD, tap with two fingers, press **`+/-` twice**, or hold **`+/-` + `OK`**. Exit with **MENU** or half-press shutter. Press **`DEL` / `FN` / `AEL`** (or tap **`? GUIDE`**) on any of the **194 items** (`32` groups) for built-in usage help.
+4. On boot you will briefly see green factory OSD text (`7Hack 1.5.1: SD trigger OK...`), then the 4-second *7Hack 1.5.1 active* popup. Every action executed from the Sony-style 3-column menu (`7h-menu`) is logged persistently to `SD/7hack/logs/trace.log` (and errors to `SD/7hack/logs/actions.log`).
+5. **Open the 7Hack menu**: swipe down from the top edge of the LCD, tap with two fingers, press **`+/-` twice**, or hold **`+/-` + `OK`**. Exit with **MENU** or half-press shutter. Press **`DEL` / `FN` / `AEL`** (or tap **`? GUIDE`**) on any of the **196 items** (`32` groups) for built-in usage help. Even during long captures or stacks, a slim top pill (`7HACK BUSY`) shows progress and the menu reopens anytime with **`Stop Active Job`** available.
 6. **Shutter-Armed Capture & SD Browser (`v1.4.0`–`v1.4.1`)**:
    - Multi-shot modes arm cleanly and wait for your physical shutter press (`S2`), or switch to **`Trigger: 5s Countdown`** (`MENU` cancels with 0 shots fired).
    - Open **`File Browser & Viewer`** (`Shooting > Super-Res`, `Look & Color > Live LUT`, or `System > Status & Log`) to browse `7HACK`, `DCIM`, and `ALL SD` including hidden files sorted newest-first.

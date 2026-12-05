@@ -72,6 +72,7 @@ static int TAP2_MOVE_PX = 60;   /* neither finger may travel further than this f
 static int AUTO_TIMEOUT = 30;   /* s: a script of auto/ that runs longer is stopped (0 = never) */
 static int WAKE_MS = 3000;      /* ms of suspend time that counts as "the camera woke up" */
 static int EV_DOUBLE_MS = 500;  /* two +/- presses within this time = EV_EV */
+static int EV_CHORD_MS = 2000;  /* +/- chord expires after this long to avoid stuck EV state */
 
 static pid_t auto_pid;          /* the runner of the auto/ scripts while it is busy */
 static int dirty;               /* the status file must be rewritten */
@@ -476,9 +477,12 @@ static void key_event(const struct input_event *e, int *ev_down, long *ev_last)
     if (bbaf && e->code == KEY_AFON && e->value != 2)
         nx7_st(e->value == 1 ? "cap capdtm setusr AFMODE 0x70001" : "cap capdtm setusr AFMODE 0x70003");
     if (*ev_down && e->value == 1) {
+        long now = mono_ms();
         *ev_down = 0;
-        k = keyname((int)e->code);
-        if (k) { snprintf(nm, sizeof nm, "EV_%s", k); gesture(nm, "key combo"); }
+        if (now - *ev_last <= EV_CHORD_MS) {
+            k = keyname((int)e->code);
+            if (k) { snprintf(nm, sizeof nm, "EV_%s", k); gesture(nm, "key combo"); }
+        }
     }
 }
 
@@ -510,6 +514,7 @@ int main(int argc, char **argv)
     AUTO_TIMEOUT = env_int("SEVENH_KEYS_AUTO_TIMEOUT", AUTO_TIMEOUT);
     WAKE_MS = env_int("SEVENH_KEYS_WAKE_MS", WAKE_MS);
     EV_DOUBLE_MS = env_int("SEVENH_KEYS_EV_DOUBLE_MS", EV_DOUBLE_MS);
+    EV_CHORD_MS = env_int("SEVENH_KEYS_EV_CHORD_MS", EV_CHORD_MS);
     snprintf(devs, sizeof devs, "%s", env_str("SEVENH_KEYS_DEVS", "/dev/event0 /dev/event1 /dev/event2 /dev/event3"));
     if (debug) dlog = fopen(log_path, "a");
 
@@ -563,7 +568,7 @@ int main(int argc, char **argv)
             else if (boot - mono - susp0 > WAKE_MS) { susp0 = boot - mono; woke = 1; }
         } else if (real0 >= 0 && real - real0 > WAKE_MS) woke = 1;
         real0 = real;
-        if (woke) { nwake++; dirty = 1; dbg("wake from sleep: auto scripts again"); run_auto(); }
+        if (woke) { ev_down = 0; nwake++; dirty = 1; dbg("wake from sleep: auto scripts again"); run_auto(); }
 
         if (r > 0) for (i = 0; i < n; i++) {
             struct input_event e;
@@ -574,6 +579,7 @@ int main(int argc, char **argv)
                 if (rd < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)) continue;
                 dbg("device fd %d is gone", fds[i]);
                 if (fds[i] == tc.fd) tc.fd = -1;
+                ev_down = 0;
                 close(fds[i]); fds[i] = -1; alive--; dirty = 1;
                 continue;
             }
@@ -582,6 +588,7 @@ int main(int argc, char **argv)
         }
         if (alive <= 0 && mono_ms() - last_try > 5000) {   /* every device disappeared: look for them again */
             last_try = mono_ms();
+            ev_down = 0;
             mx = open_devs(devs, fds, &n); alive = n; dirty = 1;
         }
         mono = mono_ms();

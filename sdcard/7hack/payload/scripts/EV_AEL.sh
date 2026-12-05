@@ -1,9 +1,23 @@
 #!/bin/sh
-. /opt/usr/7hack/scripts/env.sh
-# +/- held + AEL = stealth recording toggle. Stealth recording: screens off + REC; run it again to stop and switch the screens back on.
+. "${SEVENH_D:-/opt/usr/7hack}/scripts/env.sh"
+ST_CMD=${SEVENH_ST:-/usr/bin/st}
+# Always restore screens if stealth recording is active; require opt-in flag (state/stealth_key.on) before blanking.
 if [ -f /tmp/7hack-stealth ]; then
-  /usr/bin/st key click rec; sleep 1; /usr/bin/st app bb lcd on; /usr/bin/st app bb evf on; rm -f /tmp/7hack-stealth
-else
-  busybox killall mod_gui 2>/dev/null; : > /tmp/7hack-stealth
-  /usr/bin/st app bb lcd off; /usr/bin/st app bb evf off; sleep 1; /usr/bin/st key click rec
+  "$ST_CMD" key click rec >/dev/null 2>&1 || true
+  sleep 1
+  "$ST_CMD" app bb lcd on >/dev/null 2>&1 || true
+  "$ST_CMD" app bb evf on >/dev/null 2>&1 || true
+  rm -f /tmp/7hack-stealth
+  msg "Stealth OFF: LCD restored" 2
+  exit 0
 fi
+if menu_is_open || [ ! -f "$D/state/stealth_key.on" ]; then
+  menu_is_open || msg "Stealth REC: use Movie > Stealth REC Toggle" 2
+  exit 0
+fi
+busybox killall mod_gui 2>/dev/null || true
+: > /tmp/7hack-stealth
+"$ST_CMD" app bb lcd off >/dev/null 2>&1 || true
+"$ST_CMD" app bb evf off >/dev/null 2>&1 || true
+sleep 1
+"$ST_CMD" key click rec >/dev/null 2>&1 || true

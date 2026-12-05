@@ -2,6 +2,10 @@
 SD_ROOT=${SEVENH_SD:-$SD}
 OUT_BASE="$SD_ROOT/DCIM/1017HACK"
 mkdir -p "$OUT_BASE"
+command -v busy_guard >/dev/null 2>&1 || busy_guard() { return 0; }
+command -v busy_watch_start >/dev/null 2>&1 || busy_watch_start() { :; }
+command -v busy_stage >/dev/null 2>&1 || busy_stage() { :; }
+command -v busy_watch_stop >/dev/null 2>&1 || busy_watch_stop() { :; }
 
 run_stack() {
   if [ -n "$SEVENH_DYN_RUN" ]; then
@@ -115,6 +119,7 @@ capture_wait_jpgs() {
   fi
   CW_I=0
   while [ "$CW_I" -lt "$CW_N" ]; do
+    busy_stage "Shot $((CW_I + 1))/$CW_N..."
     NEWF=""
     if [ "$CW_I" = "0" ] && [ "$CW_USER_FIRST" = "1" ] && [ -r "$CW_INIT_PRE" ] && [ -r "$CW_INIT_SRW" ]; then
       cp "$CW_INIT_PRE" "$PRE_LIST" 2>/dev/null || : > "$PRE_LIST"
