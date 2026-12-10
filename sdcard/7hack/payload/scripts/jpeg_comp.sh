@@ -30,12 +30,14 @@ ARG=${2:-}
 case "$CMD" in
   set)
     resolve_mode "$ARG" || { msg "Usage: jpeg_comp.sh set none|low|med|high" 4; exit 2; }
-    mkdir -p "$CFG_DIR"
-    echo "$MODE" > "$CFG_FILE"
-    sync 2>/dev/null || true
-    "$ST" app nx capture quality "$CAM_Q" >/dev/null 2>&1 || true
-    echo "jpeg_comp_set mode=$MODE q=$Q sub=$SUB cam=$CAM_Q"
-    msg "JPEG Comp: $LABEL" 4
+    if ! "$ST" app nx capture quality "$CAM_Q" >/dev/null 2>&1; then
+      msg "Samsung capture quality request failed" 4
+      exit 1
+    fi
+    mkdir -p "$CFG_DIR" && printf '%s\n' "$MODE" > "$CFG_FILE" || exit 1
+    sync
+    echo "jpeg_comp_requested mode=$MODE q=$Q sub=$SUB cam=$CAM_Q"
+    msg "Capture preset requested ($CAM_Q). Verify on the Samsung menu." 4
     ;;
   recompress)
     if [ -n "$ARG" ]; then
@@ -44,6 +46,7 @@ case "$CMD" in
       CUR=$(cat "$CFG_FILE" 2>/dev/null)
       resolve_mode "${CUR:-low}" || resolve_mode low
     fi
+    busy_watch_start "JPEG export" "Reading source..." || exit 1
     SRC=$(latest_jpgs 1)
     [ -n "$SRC" ] || { msg "No JPEG found in DCIM" 4; exit 1; }
     OUT=$(dcf_next "JPGQ")
@@ -51,6 +54,7 @@ case "$CMD" in
     if run_stack recompress "$MODE" "$OUT" "$SRC"; then
       KB=$(busybox wc -c < "$OUT" 2>/dev/null | busybox awk '{printf "%d", ($1+512)/1024}')
       echo "jpeg_comp_recompress_ok mode=$MODE in=$SRC out=$OUT kb=$KB"
+      busy_watch_stop
       msg "Saved 1017HACK/$(basename "$OUT") (${KB}KB, Q$Q $SUB) - see Playback!" 5
     else
       msg "JPEG recompress failed" 4

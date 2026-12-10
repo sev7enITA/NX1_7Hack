@@ -2,8 +2,7 @@
 # MODE=start: start 7Hack at a cold boot WITHOUT any system-partition write. Runs from RAM (boot.sh stages it).
 # Writes only:  $OPTU/7hack          (user partition p14, mounted after the factory-image restore: safe)
 #               $H/logs/start-*.txt  on the SD card; $RUN/start.log in RAM
-# Never touches the rootfs (p10), the firmware, prefman or the photos. The SD trigger stays armed, so 7Hack
-# starts at every cold boot while this card is in the camera (remove the card = stock camera).
+# Normal start does not change p10, firmware or photos. Explicit recovery only restores journaled preferences.
 #
 # 0.8: every step is shown on the factory OSD (the green text of the dfmsd daemon that the info.tg trigger
 # starts: it needs no EFL and works whatever the display setting) and written to the SD card, so whatever
@@ -13,6 +12,7 @@ H=${H:-/mnt/mmc/7hack}
 SD=${SD:-$(dirname "$H")}
 OPTU=${OPTU:-/opt/usr}
 D=$OPTU/7hack
+VERSION_INFO=${VERSION_INFO:-/etc/version.info}
 BB=${BB:-$RUN/bin/busybox}
 L=$RUN/start.log
 V=$(cat "$RUN/VERSION" 2>/dev/null)
@@ -59,58 +59,95 @@ if [ -n "$u" ] && [ "$u" != 0 ]; then
   save; sleep ${USB_WAIT:-12}; exit 0
 fi
 
-# 1. payload: install it, or refresh it, from the staged copy (never the rootfs)
-if [ -f "$RUN/payload/init" ]; then
-  if [ -f "$D/VERSION" ] && [ "$(cat "$D/VERSION")" = "$V" ] && [ -f "$D/.complete" ]; then
-    log "payload $V already in $D"
-  else
-    osd "1/3  installing 7Hack $V in camera memory..."
-    log "payload: $(cat "$D/VERSION" 2>/dev/null || echo none) -> $V"
-    rm -rf "$D.new" && cp -R "$RUN/payload" "$D.new" && mkdir -p "$D.new/log" \
-      && chmod 0755 "$D.new/init" "$D.new/bin/"* "$D.new/scripts/"*.sh "$D.new/scripts/auto/"*.sh \
-      && chmod 0755 "$D.new/www/cgi-bin/7h" 2>/dev/null \
-      && touch "$D.new/.complete" && sync || {
-        log "FAIL: payload copy to $D.new"; osd "FAILED: 7Hack could not be copied to camera memory"; save; exit 3; }
-    [ -d "$D/log" ] && cp -R "$D/log/." "$D.new/log/" 2>/dev/null       # keep the boot history
-    [ -d "$D/state" ] && cp -R "$D/state" "$D.new/" 2>/dev/null        # passwords, journals, mod choices
-    [ -d "$D/config" ] && cp -R "$D/config" "$D.new/" 2>/dev/null      # JPEG quality & runtime configs
-    # The mods the user switched on are copies in scripts/auto: keep them (and keep them executable, or the
-    # menu would show them as off). The copies shipped in the new payload are only for a fresh install.
-    rm -f "$D.new/scripts/auto/"*.sh
-    if [ -d "$D/scripts/auto" ]; then
-      for m in "$D/scripts/auto/"*.sh; do
-        [ -f "$m" ] || continue; n=$(basename "$m")
-        [ -f "$D.new/scripts/$n" ] && cp "$D.new/scripts/$n" "$D.new/scripts/auto/$n" && chmod 0755 "$D.new/scripts/auto/$n"
-      done
-    fi
-    mkdir -p "$D.new/state"
-    if [ ! -f "$D.new/state/.v103_clean_osd" ]; then
-      rm -f "$D.new/scripts/auto/onscreen.sh"
-      : > "$D.new/state/.v103_clean_osd"
-    fi
-    # macOS Finder metadata (._<name>, .DS_Store) never goes into the camera
-    $BB find "$D.new" \( -name '._*' -o -name '.DS_Store' \) -type f -exec rm -f {} \; 2>/dev/null
-    rm -rf "$D.prev"; [ -d "$D" ] && mv "$D" "$D.prev"
-    mv "$D.new" "$D" && sync && rm -rf "$D.prev" || {
-      log "FAIL: payload rename"; osd "FAILED: 7Hack could not be activated (rename)"; save; exit 3; }
-    log "payload installed in $D"
-  fi
+# Validate both values before touching the payload on p14.
+model=$(sed -n '2p' "$VERSION_INFO" 2>/dev/null | tr -d '\r')
+fw=$(sed -n '1p' "$VERSION_INFO" 2>/dev/null | tr -d '\r')
+if [ "$model" != NX1 ] || [ -z "$fw" ] || ! grep -Fxq "$fw" "$RUN/supported_fw.txt"; then
+  osd "7Hack refused: requires Samsung NX1 firmware 1.41"
+  log "start_result=UNSUPPORTED_BODY model=${model:-missing} firmware=${fw:-missing}"
+  save
+  exit 2
 fi
-[ -f "$D/init" ] || { log "FAIL: no payload in $D"; osd "FAILED: 7Hack files missing on the card (7hack/payload)"; save; exit 4; }
 
-# 2. The mods that are on by default (one name per line in scripts/defaults) are switched on unless the user
-#    switched them off in the menu (state/mods.off). Before 0.8 an update kept only the mods of the previous
-#    install, so the 7Hack button never appeared on a camera updated from an older version.
-if [ -f "$D/scripts/defaults" ]; then
-  mkdir -p "$D/scripts/auto" "$D/state"; touch "$D/state/mods.off"
-  while read -r m; do
-    case "$m" in ''|\#*) continue;; esac
-    [ -f "$D/scripts/$m" ] || continue
-    [ -f "$D/scripts/auto/$m" ] && continue
-    grep -qx "$m" "$D/state/mods.off" && continue
-    cp "$D/scripts/$m" "$D/scripts/auto/$m" && chmod 0755 "$D/scripts/auto/$m" && log "default mod on: $m"
-  done < "$D/scripts/defaults"
+if [ -f "$SD/7hack-restore" ]; then
+  osd "7Hack: restoring saved preferences..."
+  if NX7_BOOT=1 SEVENH_D="$D" /bin/sh "$RUN/payload/scripts/restore_prefs.sh" >> "$L" 2>&1 &&
+     touch "$SD/7hack-off" && rm -f "$SD/7hack-restore"; then
+    osd "7Hack restore complete. Power off, then remove the SD or cold boot."
+    log "start_result=RESTORED"
+    save
+    exit 0
+  fi
+  osd "7Hack restore incomplete. See 7hack/logs before retrying."
+  log "start_result=RESTORE_FAILED"
+  save
+  exit 5
+fi
+
+# Recover the old directory if an earlier power loss interrupted the rename.
+if [ ! -e "$D" ] && [ -d "$D.prev" ]; then
+  mv "$D.prev" "$D" || exit 3
+fi
+
+previous=0
+updated=0
+install_failed() {
+  osd "7Hack could not activate the new payload. See 7hack/logs."
+  log "start_result=INSTALL_FAILED"
+  save
+  exit 3
+}
+
+if [ "$(cat "$D/VERSION" 2>/dev/null)" != "$V" ] || [ ! -f "$D/.complete" ]; then
+  osd "1/3 installing 7Hack $V in camera user storage..."
+  (
+    set -e
+    test -s "$RUN/payload/init"
+    test -x "$RUN/payload/bin/7h-keys"
+    rm -rf "$D.new"
+    cp -R "$RUN/payload" "$D.new"
+    mkdir -p "$D.new/log" "$D.new/state" "$D.new/scripts/auto"
+    chmod 0755 "$D.new/init" "$D.new/bin/"* "$D.new/scripts/"*.sh "$D.new/www/cgi-bin/7h"
+    rm -f "$D.new/scripts/auto/"*.sh
+    for dir in log state config; do
+      if [ -d "$D/$dir" ]; then
+        mkdir -p "$D.new/$dir"
+        cp -R "$D/$dir/." "$D.new/$dir/"
+      fi
+    done
+    # Inherit settings, but do not automatically re-enable old mods during beta.
+    if [ -d "$D/scripts/auto" ] && [ ! -d "$D.new/state/previous-auto" ]; then
+      cp -R "$D/scripts/auto" "$D.new/state/previous-auto"
+    fi
+    "$BB" find "$D.new" \( -name '._*' -o -name '.DS_Store' \) -type f -exec rm -f {} \;
+    touch "$D.new/.complete"
+    sync
+  )
+  [ "$?" -eq 0 ] || install_failed
+  if [ -d "$D" ]; then
+    rm -rf "$D.prev" && mv "$D" "$D.prev" || install_failed
+    previous=1
+  fi
+  if ! mv "$D.new" "$D"; then
+    [ "$previous" -eq 0 ] || mv "$D.prev" "$D"
+    install_failed
+  fi
+  updated=1
   sync
+  log "payload staged at $D"
+fi
+
+# The beta starts only its splash automatically. Keep prior settings for recovery.
+mkdir -p "$D/scripts/auto" "$D/state" || install_failed
+if [ -f "$D/scripts/defaults" ]; then
+  while IFS= read -r m; do
+    case "$m" in splash.sh) ;; *) continue ;; esac
+    [ -f "$D/scripts/$m" ] || continue
+    grep -Fxq "$m" "$D/state/mods.off" 2>/dev/null && continue
+    if [ ! -f "$D/scripts/auto/$m" ]; then
+      cp "$D/scripts/$m" "$D/scripts/auto/$m" && chmod 0755 "$D/scripts/auto/$m"
+    fi
+  done < "$D/scripts/defaults"
 fi
 
 # 3. Leave factory mode the way the field-validated installer does (SIGKILL, then 2 s): the factory OSD goes
@@ -124,15 +161,12 @@ $BB killall -KILL dfmsd 2>/dev/null; sleep ${FACTORY_EXIT_WAIT:-2}
 cd /
 /bin/sh "$D/init" sdtrigger >> "$L" 2>&1
 sleep ${START_SETTLE:-4}
-KP=$(cat /tmp/7h-keys.pid 2>/dev/null)
-[ -n "$KP" ] || KP=$(cat /tmp/7hack-keyscan.pid 2>/dev/null)
-[ -n "$KP" ] || KP=$($BB pidof 7h-keys 2>/dev/null | $BB awk '{print $1}')
-if [ -n "$KP" ] && grep -q 7h-keys "/proc/$KP/cmdline" 2>/dev/null; then
+KP=$(cat "${KEYS_PID_FILE:-/tmp/7h-keys.pid}" 2>/dev/null)
+if [ -n "$KP" ] && grep -qx 7h-keys "/proc/$KP/comm" 2>/dev/null; then
   log "7h-keys running pid=$KP"; R=OK
 else
-  log "7h-keys NOT running (pid file: ${KP:-none}): applying the enabled mods here"
+  log "7h-keys not ready (pid: ${KP:-none}); no further mods started"
   R=NO_KEYS
-  for m in "$D/scripts/auto/"*.sh; do [ -f "$m" ] && /bin/sh "$m" >> "$L" 2>&1; done
 fi
 sleep ${BUTTON_WAIT:-2}
 OS=$(for d in /proc/[0-9]*; do tr '\0' ' ' < $d/cmdline 2>/dev/null | grep -E "$D/bin/(7h-button|onscreen_key)" >/dev/null && echo "$d"; done | head -1)
@@ -141,5 +175,17 @@ log "mods enabled: $(ls "$D/scripts/auto" 2>/dev/null | $BB tr '\n' ' ')"
 log "boot.log:"; tail -n 5 "$D/log/boot.log" >> "$L" 2>/dev/null
 log "start_result=$R"
 save
-[ "$R" = OK ] || popup "7Hack $V: the key and gesture program did not start. Logs saved on the SD card (7hack/logs)." 8
-exit 0
+if [ "$R" = OK ]; then
+  exit 0
+fi
+popup "7Hack $V: input watcher did not start. See 7hack/logs." 8
+if [ "$updated" -eq 1 ] && [ "$previous" -eq 1 ]; then
+  # The failed tree and its logs remain available. Never start the older version in this boot.
+  failed="$D.failed.$(date +%Y%m%d-%H%M%S).$$"
+  if mv "$D" "$failed"; then
+    mv "$D.prev" "$D" || log "Automatic rollback rename failed"
+    sync
+  fi
+fi
+touch "$SD/7hack-off" 2>/dev/null || log "Could not arm SD kill switch"
+exit 6

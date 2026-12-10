@@ -123,11 +123,14 @@ vendor:
 
 # Assemble the SD-card payload (no flashing involved)
 sdcard: all
-	rm -rf build/sdcard build/NX1-7Hack-$(VERSION)-sdcard.zip && mkdir -p build/sdcard
+	rm -rf build/sdcard build/NX1-7Hack-$(VERSION)-sdcard.zip
+	mkdir -p build/sdcard/7hack/bin
 	cp -R sdcard/. build/sdcard/
-	cp build/bin/* build/sdcard/7hack/bin/ 2>/dev/null || true
-	for f in build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer; do if [ -x "$$f" ]; then cp "$$f" build/sdcard/7hack/bin/; fi; done
-	cp -R vendor/bin/. build/sdcard/7hack/bin/ 2>/dev/null || true
+	cp $(MODS) build/sdcard/7hack/bin/
+	cp build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer build/sdcard/7hack/bin/
+	cp vendor/bin/busybox vendor/bin/mod_gui vendor/bin/keyscan vendor/bin/popup_ok vendor/bin/popup_entry \
+	   vendor/bin/popup_timeout vendor/bin/focus_buttons vendor/bin/focus_stack vendor/bin/onscreen_key \
+	   vendor/bin/shutter_to_rec vendor/bin/mod_lapse vendor/bin/poker build/sdcard/7hack/bin/
 	echo "$(VERSION)" > build/sdcard/7hack/VERSION
 	find build/sdcard -name '.*' ! -name . -prune -exec rm -rf {} +
 	mkdir -p build/sdcard/7hack/LICENSES/source/nx500_nx1_modding/mod_gui

@@ -7,7 +7,7 @@ busy_guard "Live Composite" || exit 1
 OUT=$(dcf_next "COMP")
 FILES=$(latest_jpgs "$N")
 [ -n "$FILES" ] || { msg "Need JPEGs in DCIM first" 4; exit 1; }
-busy_watch_start "Live Composite" "Blending light trails..."
+busy_watch_start "Live Composite" "Blending light trails..." || exit 1
 msg "Blending light trails..." 2
 if run_stack composite "$OUT" $FILES; then
   busy_watch_stop

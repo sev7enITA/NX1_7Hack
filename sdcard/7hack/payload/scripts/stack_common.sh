@@ -6,22 +6,50 @@ command -v busy_guard >/dev/null 2>&1 || busy_guard() { return 0; }
 command -v busy_watch_start >/dev/null 2>&1 || busy_watch_start() { :; }
 command -v busy_stage >/dev/null 2>&1 || busy_stage() { :; }
 command -v busy_watch_stop >/dev/null 2>&1 || busy_watch_stop() { :; }
+command -v job_run >/dev/null 2>&1 || job_run() { "$@"; }
 
 run_stack() {
+  operation=$1
+  shift
+  case "$operation" in
+    composite|nd|focus-merge) out=$1 ;;
+    astro|superres|lut|recompress) out=$2 ;;
+    gnd) out=$3 ;;
+    *) return 2 ;;
+  esac
+  [ -n "$out" ] && [ ! -e "$out" ] || return 1
+  JOB_OUTPUT_TMP="$out.7h-part.$$"
+  case "$operation" in
+    composite|nd|focus-merge) shift; set -- "$operation" "$JOB_OUTPUT_TMP" "$@" ;;
+    astro|superres|lut|recompress)
+      first=$1; shift 2; set -- "$operation" "$first" "$JOB_OUTPUT_TMP" "$@" ;;
+    gnd)
+      first=$1; second=$2; shift 3; set -- "$operation" "$first" "$second" "$JOB_OUTPUT_TMP" "$@" ;;
+  esac
   if [ -n "$SEVENH_DYN_RUN" ]; then
-    $SEVENH_DYN_RUN "$D/bin/7h-stack" "$@"
+    job_run $SEVENH_DYN_RUN "$D/bin/7h-stack" "$@"
   elif [ -x /usr/bin/nice ]; then
-    /usr/bin/nice -n 10 "$D/bin/7h-stack" "$@"
+    job_run /usr/bin/nice -n 10 "$D/bin/7h-stack" "$@"
   else
-    "$D/bin/7h-stack" "$@"
+    job_run "$D/bin/7h-stack" "$@"
   fi
+  result=$?
+  if [ "$result" -eq 0 ] && [ -s "$JOB_OUTPUT_TMP" ]; then
+    mv -f "$JOB_OUTPUT_TMP" "$out" || result=1
+  else
+    result=1
+  fi
+  rm -f "$JOB_OUTPUT_TMP"
+  JOB_OUTPUT_TMP=""
+  return "$result"
 }
 
 latest_jpgs() {
   N="$1"
   busybox find "$SD_ROOT/DCIM" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) \
     ! -path "$SD_ROOT/DCIM/1017HACK/*" ! -path "$SD_ROOT/DCIM/7HACK/*" ! -path "$SD_ROOT/DCIM/7H_PRECAP/*" \
-    2>/dev/null | sort | tail -n "$N"
+    -exec busybox stat -c '%Y %n' '{}' + 2>/dev/null |
+    sort -n -k1,1 | tail -n "$N" | cut -d ' ' -f 2-
 }
 
 dcf_next() {
@@ -151,11 +179,18 @@ capture_wait_jpgs() {
         break
       fi
       if [ -z "$NEWF" ]; then
-        "$ST_CMD" key push s1 >/dev/null 2>&1 || true
-        [ "$POLL_SLEEP" = "0" ] || busybox sleep 0.5 2>/dev/null || sleep 1
-        "$ST_CMD" key click s2 >/dev/null 2>&1 || true
-        [ "$POLL_SLEEP" = "0" ] || busybox sleep 0.25 2>/dev/null || true
-        "$ST_CMD" key release s1 >/dev/null 2>&1 || true
+        if command -v job_shutter_push >/dev/null 2>&1; then
+          job_shutter_push s1 >/dev/null 2>&1
+          [ "$POLL_SLEEP" = "0" ] || job_run busybox sleep 0.5 2>/dev/null
+          JOB_S2=1
+          "$ST_CMD" key click s2 >/dev/null 2>&1
+          [ "$POLL_SLEEP" = "0" ] || job_run busybox sleep 0.25 2>/dev/null
+          job_shutter_release >/dev/null 2>&1 || { CW_ERR="Shutter release could not be verified"; break; }
+        else
+          "$ST_CMD" key push s1 >/dev/null 2>&1
+          "$ST_CMD" key click s2 >/dev/null 2>&1
+          "$ST_CMD" key release s1 >/dev/null 2>&1
+        fi
         capture_poll_jpg "$PRE_LIST" "$CUR_LIST" "$POLL_MAX" "$POLL_SLEEP" || NEWF=""
       fi
       if [ -z "$NEWF" ] && capture_has_new_srw "$PRE_SRW" "$CUR_SRW"; then

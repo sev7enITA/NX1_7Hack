@@ -267,7 +267,7 @@ has "$NAV_OUT" "cat=4 grp=1 item=7 scroll=2 col=2 exited=1" && [ -s "$W/menu_scr
   ko "7h-menu --test-nav ($NAV_OUT)"
 
 $LD "$DYN/7h-menu" --test-render-help "$ROOT/sdcard/7hack/payload/scripts/menu.7hm" "$W/menu_help.ppm" 1 0 0 >/dev/null 2>&1
-$LD "$DYN/7h-menu" --test-render-help "$ROOT/sdcard/7hack/payload/scripts/menu.7hm" "$W/menu_help_ghost.ppm" 5 3 1 >/dev/null 2>&1
+$LD "$DYN/7h-menu" --test-render-help "$ROOT/sdcard/7hack/payload/scripts/menu.7hm" "$W/menu_help_ghost.ppm" 5 2 1 >/dev/null 2>&1
 python3 - "$W/help_open.ev" "$W/help_close.ev" <<'PY'
 import struct, sys
 def ev(c, v=1): return struct.pack('<IIHHi', 0, 0, 1, c, v)
@@ -1433,16 +1433,13 @@ exit 0
 EOF
 chmod +x "$S51_DIR/mock-st" "$S51_DIR/scripts/stop_job.sh" "$S51_DIR/scripts/EV_AEL.sh"
 
-sleep 30 >/dev/null 2>&1 &
-DUMMY_PID=$!
 BUSY_T="$S51_DIR/busy"
-cat > "$BUSY_T" <<EOF
-PID=$DUMMY_PID
-PGID=999999
-START=1
-LABEL=56MP Super-Res
-STAGE=Fusing 4 frames...
-EOF
+cp "$BIN/7h-ctl" "$S51_DIR/bin/"
+SEVENH_D="$S51_DIR" SEVENH_BUSY_FILE="$BUSY_T" SEVENH_FAST_TEST=1 NX7_TEST_MSG=1 PATH="$P/bin:$PATH" \
+  busybox setsid sh -c '. "$SEVENH_D/scripts/env.sh"; busy_watch_start "Test job" "Waiting" && job_run sleep 30' &
+DUMMY_PID=$!
+i=0
+while [ ! -s "$BUSY_T" ] && [ "$i" -lt 100 ]; do i=$((i + 1)); sleep 0.05; done
 STOP_OUT=$(SEVENH_D="$S51_DIR" SEVENH_BUSY_FILE="$BUSY_T" SEVENH_FAST_TEST=1 NX7_TEST_MSG=1 PATH="$P/bin:$PATH" sh "$S51_DIR/scripts/stop_job.sh" 2>&1)
 DUMMY_ALIVE=0; kill -0 "$DUMMY_PID" 2>/dev/null && DUMMY_ALIVE=1 || true
 wait "$DUMMY_PID" 2>/dev/null || true

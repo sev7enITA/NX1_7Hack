@@ -3,7 +3,7 @@
 N=$(popup_entry "Shots" OK Cancel 10 number) || exit 0
 STEP=$(popup_entry "Focus step" OK Cancel 20 number) || exit 0
 busy_guard "Focus Bracket ($N)" || exit 1
-busy_watch_start "Focus Bracket ($N)" "Arming..."
+busy_watch_start "Focus Bracket ($N)" "Arming..." || exit 1
 arm_shutter_or_countdown "Focus Bracket ($N)" 30 || { busy_watch_stop; exit 0; }
 if [ "$ARMED_TRIGGER" = "shutter" ] && [ -z "$SEVENH_FAST_TEST" ]; then
   busybox sleep 1.0 2>/dev/null || sleep 1

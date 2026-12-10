@@ -1,0 +1,37 @@
+7Hack 1.5.2-beta.1 | Prova sul corpo
+Candidato di collaudo privato. Verifiche fisiche di questa build in attesa.
+
+1. Prima della prova
+   Controlla firmware Samsung 1.41, carica la batteria, scollega il cavo
+   USB dal corpo. Usa una SD di prova con due o più JPEG non essenziali.
+   Estrai tutto lo ZIP nella radice di quella SD. Lascia 7hack/MODE su
+   start. Usa la SD della versione precedente come via di ritorno.
+
+2. Avvio e menu
+   A fotocamera spenta togli la batteria per 5 secondi, reinseriscila e
+   accendi. Scorri dall'alto sul display oppure premi +/- e OK insieme.
+   Controlla System > Camera Status e annota la versione della beta.
+   Apri, chiudi e riapri il menu. Prova di nuovo dopo un normale off/on.
+
+3. Funzioni da mostrare
+   Apri SD File Browser con un JPEG. Prova Histogram dal menu Display.
+   In Look & Color sviluppa un JPEG con Classic Neg e apri il risultato
+   in 1017HACK. Controlla che il JPEG di partenza sia ancora presente.
+   Se provi il JPEG Stack, comincia da Merge 4 Recent JPEGs (1.4x).
+   Puoi provare lo scatto e la fusione dopo il merge di file esistenti.
+
+4. Interrompi durante l'armamento, il timer e Bulb
+   Prova Stop Active Job in attesa di scatto e durante un merge.
+   Per Bulb usa la modalità M, tempo BULB e un timer da 10 secondi.
+   Bulb usa un conto alla rovescia di 5 secondi. Dopo l'inizio
+   dell'esposizione riapri il menu e seleziona Stop Active Job.
+   Prima di ripetere, verifica che l'esposizione termini, che la spia
+   SD si spenga, e che un normale scatto Samsung riesca.
+   Se compare Stop unconfirmed, considera il test non superato.
+   HDR richiede Samsung AE Bracket e usa il proprio conto alla rovescia.
+
+5. Disattivazione e log
+   Segui RESTORE.txt e verifica che scatto e riproduzione Samsung
+   funzionino dopo un cold boot con una SD priva del trigger.
+   Conserva SD/7hack/logs/start-*.txt, trace.log e actions.log.
+   Annota obiettivo, formato immagine, scheda SD e punto del test.

@@ -26,7 +26,7 @@ SRC=$(latest_jpgs 1)
 OUT=$(dcf_next "LUT_")
 mkdir -p "$D/state"
 echo "$ARG" > "$D/state/active_lut"
-busy_watch_start "LUT $ARG" "Baking $(basename "$SRC")..."
+busy_watch_start "LUT $ARG" "Baking $(basename "$SRC")..." || exit 1
 msg "Baking $ARG LUT on $(basename "$SRC")..." 2
 if run_stack lut "$LUT" "$OUT" "$SRC"; then
   busy_watch_stop

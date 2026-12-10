@@ -7,7 +7,7 @@ busy_guard "Live ND" || exit 1
 OUT=$(dcf_next "LVND")
 FILES=$(latest_jpgs "$N")
 [ -n "$FILES" ] || { msg "Need JPEGs in DCIM first" 4; exit 1; }
-busy_watch_start "Live ND" "Averaging $N frames..."
+busy_watch_start "Live ND" "Averaging $N frames..." || exit 1
 msg "Averaging $N frames (Live ND)..." 2
 if run_stack nd "$OUT" $FILES; then
   busy_watch_stop

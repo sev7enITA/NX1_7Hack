@@ -11,6 +11,7 @@ if [ -f /tmp/7hack-stealth ]; then
   msg "Stealth OFF: LCD restored" 2
   exit 0
 fi
+case "$(cat "$D/VERSION" 2>/dev/null)" in *-beta.*) exit 0 ;; esac
 if menu_is_open || [ ! -f "$D/state/stealth_key.on" ]; then
   menu_is_open || msg "Stealth REC: use Movie > Stealth REC Toggle" 2
   exit 0

@@ -8,7 +8,7 @@ OUT=$(dcf_next "FMRG")
 FILES=$(latest_jpgs "$N")
 set -- $FILES
 [ $# -ge 2 ] || { busy_watch_stop; msg "Need >=2 focus-bracket JPEGs" 4; exit 1; }
-busy_watch_start "Focus Merge" "Merging $# frames..."
+busy_watch_start "Focus Merge" "Merging $# frames..." || exit 1
 msg "Focus-merging $# frames..." 2
 if run_stack focus-merge "$OUT" $@; then
   busy_watch_stop
