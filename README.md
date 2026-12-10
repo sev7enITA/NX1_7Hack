@@ -1,59 +1,32 @@
 # Samsung NX1 · 7Hack (`v1.5.1`)
 
 [![Firmware](https://img.shields.io/badge/Samsung%20NX1-fw%201.41-0ea5e9)](#quick-start-default-package-modestart)
-[![Verification](https://img.shields.io/badge/Tests-221%2F221%20QEMU%20%2B%20Live%20NX1%20v1.4.1-10b981)](#verification-status)
 [![License](https://img.shields.io/badge/License-GPLv3%20%2F%20AGPL--3.0-f59e0b)](#credits)
 
-**Bringing the 2014 Samsung NX1 flagship (DRIMe V / Tizen Linux) safely to a 2026 feature set — zero rootfs writes on `p10`, verified live on real NX1 hardware through `v1.4.1` and tested `221/221` in Docker/QEMU for `v1.5.1`.**
+7Hack is an experimental SD-boot extension for Samsung NX1 running official firmware **1.41**. It provides an on-camera SD file browser, rear-LCD overlays, JPEG development with project LUTs, and several experimental capture and JPEG processing tools. [Project site](https://fabriziodegni.com/NX1/) · [Published v1.5.1 archive](https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.5.1)
 
-Repository: **https://github.com/sev7enITA/NX1_7Hack** · Full Changelog: [`CHANGELOG.md`](CHANGELOG.md) · Release Notes: [`RELEASE-NOTES-v1.5.1.md`](RELEASE-NOTES-v1.5.1.md) · Italian User Guide: [`docs/GUIDA-UTENTE-IT.md`](docs/GUIDA-UTENTE-IT.md)
+**Release status.** v1.5.1 remains an experimental snapshot. The project is preparing a smaller camera-test beta with startup, recovery and cancellation updates. The beta package will be evaluated on the camera before a public release.
 
-7Hack is a standalone, community firmware-extension project for the Samsung NX1 (`NX1GLU0APD1` / fw `1.41`). It builds on a decade of NX modding (`nx500_nx1_modding`, `samsung-nx-hacks`, `nx-patch`, `nx-on-wake`, `NX-KS2`) and adds native `softfp` EFL overlays, shutter-armed computational multi-frame stacking, an offline Web Studio PWA (`:8080`), a native SD/hidden File Browser & Viewer (`7h-viewer`), 14 real-time 3D LUTs, non-destructive EXIF geotagging, and live Wi-Fi diagnostics.
+## Verification status
 
-> ⚠️ **Experimental. Use at your own risk.** Read [`docs/04-safety-and-recovery.md`](docs/04-safety-and-recovery.md) first.
-> The default package copies 7Hack exclusively into the camera's **user data partition** (`/opt/usr/7hack` on `p14`) and starts it from the SD card on every cold boot. It **never** writes the rootfs (`p10`), the kernel, `boot0`, or Samsung's firmware files.
+| Workflow | Available evidence |
+|---|---|
+| SD browser and basic hardware probes | Project-reported trial on an NX1 running 7Hack v1.4.1 |
+| Live-view feed, LCD overlay and JPEG processing | Project-reported trials in v1.3.4. One four-JPEG merge produced 9072×5108 pixels and one LUT export produced 6480×3648 pixels |
+| v1.5.1 menu, display and jobs | Historical project suite reports 221 checks in Docker/QEMU, including synthetic input and simulated camera commands. Physical checks of this build remain pending |
+| GitHub Actions | Five firmware-container tests, syntax checks and static guards |
 
----
-
-## Verification Status
-
-Validated in Docker/QEMU (**221/221**: `5` SLP firmware + `143` installer + `73` cutting-edge) for **`v1.5.1` (`UX & Display Hardening`)**, building on live Telnet/Wi-Fi verification (`mlan0` @ `192.168.188.52`) on physical **Samsung NX1 (fw 1.41)** through **`v1.4.1`**:
-
-| Subsystem | Verification Result | Notes |
-|---|---|---|
-| Hardware Self-Test (`selftest.sh`) | **PASS Live NX1 `v1.4.1` (6/6)** | `MONITOROUT=LCD`, `LV_TAP_0x20830000`, `AF_POS=1540`, `7h-hud elm_init=1`, `7h-stack ok`, `7h-viewer --probe` |
-| Native File Browser (`7h-viewer`) | **PASS Live NX1 `v1.4.1`** | Tested live on `3,372` DCIM files / `1,168` images, `56MP` 1×/2× scanline zoom & `.SRW` preview |
-| Live-View PPU Tap (`7h-vision hist`) | **PASS Live NX1 `v1.3.4`** | Real PPU buffer at `0xFB2E4AE0` (`720x404` NV12) via unsigned `SYS_mmap2` |
-| Live HUD (`scopes.sh`, `lut_live.sh`) | **PASS Live NX1 `v1.3.4`** | `ELM_WIN_NOTIFICATION=11` + `libgui.so`-matched `alpha`/`borderless` (zero `layer_set`) |
-| Super-Resolution (`superres.sh merge 1.4 4`) | **PASS Live NX1 `v1.3.4`** | 4× real 28 MP frames fused into `DCIM/1017HACK/SR560001.JPG` (`9072x5108`, `11.6 MB`) |
-| 3D LUT Develop (`lut_develop.sh`) | **PASS Live NX1 `v1.3.4`** | `fuji_classic_neg.cube` baked onto `6480x3648` JPEG (`DCIM/1017HACK/LUT_0001.JPG`, `6.1 MB`) |
-| Shutter `S2` Arming & `5s` Countdown (`v1.4.0`) | **PASS QEMU (`221/221`)** | `7h-ctl wait-shutter` (keeps `S1` AF/metering active, `MENU`/`PB`/`DEL` cancels with 0 shots) |
-| **7Hack Web Studio v3 (`:8080`, `v1.5.0`)** | **PASS Docker/QEMU (`221/221`)** | Offline PWA, Canvas scopes/guides, full CGI + Virtual Keypad, `7h-viewer --list-json` |
-| **Menu PID/Busy Pill & Display Fixes (`v1.5.1`)** | **PASS Docker/QEMU (`221/221`)** | `PR_SET_NAME="7h-run"`, `/tmp/7h-menu.pid`, `7h-popup --busy` pill, `stop_job.sh`, DPMS removal & `EV_AEL`/chord guards (live NX1 check pending) |
-
----
+The JPEG merge aligns, blends and optionally upscales existing JPEGs. Output dimensions depend on the input. The mechanism does not move the sensor. Contrast AF uses fixed focus regions, ETTR gives a manual suggestion, and the live-view buffer is saved on request. The Web Studio prototype polls JPEG previews and its click sends general autofocus without positional targeting. Network services and advanced capture tools are experimental.
 
 ## Quick start (default package, `MODE=start`)
-1. Camera on official firmware **1.41**. Battery charged, USB cable **unplugged from the camera**.
-2. Unpack `NX1-7Hack-1.5.1-sdcard.zip` cleanly to the SD card root:
-   ```bash
-   tools/copy-to-sd.sh build/NX1-7Hack-1.5.1-sdcard.zip /Volumes/<card>
-   ```
-   The card root must show `info.tg`, `nx_cs.adj`, `7h.sh`, `7hack/` and `nx-on-wake/`.
-3. **Cold boot**: switch off, remove the battery for 5 s, reinsert, and switch on. A normal off/on only resumes SWSUSP1 hibernation and does not execute the SD trigger.
-4. On boot you will briefly see green factory OSD text (`7Hack 1.5.1: SD trigger OK...`), then the 4-second *7Hack 1.5.1 active* popup. Every action executed from the Sony-style 3-column menu (`7h-menu`) is logged persistently to `SD/7hack/logs/trace.log` (and errors to `SD/7hack/logs/actions.log`).
-5. **Open the 7Hack menu**: swipe down from the top edge of the LCD, tap with two fingers, press **`+/-` twice**, or hold **`+/-` + `OK`**. Exit with **MENU** or half-press shutter. Press **`DEL` / `FN` / `AEL`** (or tap **`? GUIDE`**) on any of the **196 items** (`32` groups) for built-in usage help. Even during long captures or stacks, a slim top pill (`7HACK BUSY`) shows progress and the menu reopens anytime with **`Stop Active Job`** available.
-6. **Shutter-Armed Capture & SD Browser (`v1.4.0`–`v1.4.1`)**:
-   - Multi-shot modes arm cleanly and wait for your physical shutter press (`S2`), or switch to **`Trigger: 5s Countdown`** (`MENU` cancels with 0 shots fired).
-   - Open **`File Browser & Viewer`** (`Shooting > Super-Res`, `Look & Color > Live LUT`, or `System > Status & Log`) to browse `7HACK`, `DCIM`, and `ALL SD` including hidden files sorted newest-first.
-7. **Wi-Fi Engineering & 7Hack Web Studio v3 (`v1.5.0`)**:
-   - **7Hack Web Studio v3 (`:8080`)**: `CONN > Web Remote > Start Web Studio v3` (or enable **`Web Studio at Boot`**). Open `http://<CAMERA_IP>:8080` over Wi-Fi (`mlan0`) or `http://192.168.77.1:8080` over USB RNDIS — default credentials **`7hack`** / **`sev7en@lab`** (override via `SD/7hack/webremote_pass.txt`). Features live MJPEG/frame view with client-side Canvas overlays, Tap-to-AF, Virtual NX1 Keypad, full shooting/Super-Res/Focus/LUT/Recipe controls, SD File Browser/Lightbox, RTC clock sync, and Job STOP.
-   - **Telnet (`:23`)**: `CONN > Telnet Shell > Telnet Now + IP` — default password **`sev7en@lab`** (override via `SD/7hack/telnet_pass.txt`). Run live tests from macOS/Linux via `python3 tools/cam-test.py --scan 192.168.188 --diag`.
-8. **Disable / Uninstall**: create an empty file `7hack-off` in the SD root (kill switch), or remove the SD card cleanly (`MODE=uninstall` is disabled on-camera for rootfs safety; see `RESTORE.md`).
 
-Note on coexistence (`docs/re-notes/nx1-live-1.41.md`): If `NX-KS2` is installed, its `[NX-KS]` button remains functional while key combos are handled by `7h-keys`. Video bitrate overrides (160 / 180 / 90 Mbps) apply purely in RAM until cold boot.
+1. Use a spare, backed-up SD card and a charged NX1 battery. Confirm firmware **1.41** in the Samsung menu and disconnect the USB cable from the camera.
+2. Extract the experimental ZIP to the root of the SD card. The root should include `info.tg`, `nx_cs.adj`, `7h.sh` and `7hack/`.
+3. With the camera switched off, remove the battery for five seconds, reinsert it and switch on. Observe the startup messages.
+4. To open the menu, swipe down from the top of the rear LCD or hold `+/-` and press `OK`. Logs are available under `7hack/logs/` on the SD card.
+5. To disable autostart, power off and remove the SD card before the next cold boot, or add an empty `7hack-off` to the SD root. See [recovery notes](RESTORE.md) for what persists. The v1.5.1 Stop Active Job path can terminate a long operation before its normal camera-state cleanup. Use Bulb and bracket views only in controlled testing.
 
-The other SD modes (`7hack/MODE`): `backup` (read-only body backup with `15/15` SHA-256 verification), `diag` (read-only diagnostics), or `install`/`uninstall` (emulated CI only; disabled on-camera, see `docs/08-install-mode.md`).
+The default mode keeps its payload in `/opt/usr/7hack` on p14. The other modes `backup` and `diag` are read-only body utilities. The rootfs-writing install/uninstall modes are disabled on camera. Compatibility with existing mods and their key bindings should be checked separately.
 
 ## Old flow (backup package, `MODE=backup`)
 1. Camera on official firmware **1.41**.

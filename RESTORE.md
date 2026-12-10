@@ -13,13 +13,11 @@ function. This guide explains how.
 - An SD card with at least 500 MB free. A spare card is ideal.
 - A computer to copy one file to the card.
 
-## 2. Uninstall 7Hack (recommended)
-Open the 7Hack menu → **System → Uninstall 7Hack** and confirm. This removes 7Hack's files
-(`/opt/usr/7hack`) and its start-up hook, and the camera restarts.
+## 2. Disable SD autostart
 
-*If the 7Hack menu does not open, skip this step.* After the firmware update in step 4, the hook is gone and
-the leftover 7Hack files are inactive. To delete them too, run the `7hack-cleanup` SD package
-(release assets) once.
+The v1.5.1 menu item **Uninstall Info** only shows guidance. With the camera switched off, remove the 7Hack SD card, or place an empty `7hack-off` at its root. Remove and refit the battery while the camera is off, then start with the SD trigger disabled. This keeps 7Hack from starting at the next cold boot.
+
+The inactive copy in `/opt/usr/7hack` and any previously changed Samsung preferences may persist. For a camera used only in the default `MODE=start` flow, use SD disablement first. The firmware procedure below is for a deliberate stock restore, such as recovery from an earlier rootfs-writing mod. It is not part of routine v1.5.1 disablement. No separate cleanup package is shipped with v1.5.1.
 
 ## 3. Get the official firmware and check it
 1. Download the Samsung **NX1 firmware 1.41** package (`NX1_FW_v1.41.zip`) from Samsung support or
