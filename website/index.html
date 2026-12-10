@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Samsung NX1 · 7Hack 2026 — Reverse Engineering, Firmware &amp; Roadmap</title>
-  <meta name="description" content="Technical monograph on Samsung NX1 (fw 1.41, DRIMe V / Tizen Linux) reverse engineering: 21,759 debugged firmware files, weighted entity-relationship graph, 651 prefman keys, out-of-the-shelf migration, and Nov 2026 comparison.">
+  <meta name="description" content="Experimental SD extensions and technical research for Samsung NX1 (fw 1.41, DRIMe V / Tizen Linux) reverse engineering: 21,759 debugged firmware files, weighted entity-relationship graph, 651 prefman keys, out-of-the-shelf migration, and Nov 2026 comparison.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/styles.css?v=1.5.1">
-  <script defer src="./assets/i18n.js?v=1.5.1"></script>
+  <script defer src="./assets/i18n.js?v=20261211"></script>
   <script defer src="./assets/app.js?v=1.5.1"></script>
 </head>
 <body>
@@ -106,10 +106,8 @@
               <span class="pulse-dot" aria-hidden="true"></span>
               <span data-i18n="hero_eyebrow">SAMSUNG DRIME V · TIZEN LINUX · RE MONOGRAPH 2026</span>
             </div>
-            <h1 data-i18n="hero_h1">Bringing the Samsung NX1 to 2026 State of the Art</h1>
-            <p class="hero-subhead" data-i18n-html="hero_subhead_html">
-              From stock firmware <code>1.41 (NX1GLU0APD1)</code> and legacy <strong>NX-KS2</strong> mods to <strong>7Hack 2026</strong>: complete catalog of <strong>21,759 debugged files</strong>, weighted hardware dependency graph, safe <em>Zero-Rootfs-Write</em> execution on <code>p14</code>, newly discovered RTOS/SRAM exploits, and a November 2026 mirrorless comparison.
-            </p>
+            <h1 data-i18n="hero_h1">7Hack for Samsung NX1</h1>
+            <p class="hero-subhead" data-i18n-html="hero_subhead_html">Experimental SD-boot extensions and firmware research for Samsung NX1 on firmware <code>1.41</code>. The v1.5.1 download is an experimental build. A smaller camera-test beta is being prepared for on-body validation.</p>
 
             <div class="hero-cta-row">
               <a href="#firmware" class="btn btn-primary" data-i18n="cta_files">Explore 21,759 Files</a>
@@ -121,7 +119,7 @@
             <div class="hero-telemetry-meta" id="heroMetaBar">
               <div class="meta-chip">
                 <span class="meta-label" data-i18n="meta_rev_lbl">Analyzed Revision</span>
-                <code id="metaRevision">v1.5.1 (UX &amp; Display Hardening · 221/221 QEMU · Live NX1 v1.4.1)</code>
+                <code id="metaRevision">v1.5.1 · experimental build</code>
               </div>
               <div class="meta-chip">
                 <span class="meta-label" data-i18n="meta_sha_lbl">Firmware 1.41 SHA-256</span>
@@ -129,7 +127,7 @@
               </div>
               <div class="meta-chip">
                 <span class="meta-label" data-i18n="meta_safety_lbl">Backup &amp; Test Verification</span>
-                <code id="metaSafety">Live NX1 v1.4.1 PASS · 15/15 SHA-256 · 221/221 QEMU</code>
+                <code id="metaSafety">Hardware trials through v1.4.1 · v1.5.1 body check pending</code>
               </div>
             </div>
           </div>
@@ -683,27 +681,27 @@
         <div class="panel suite-panel">
           <div class="panel-header-row">
             <div>
-              <h3 data-i18n-html="suite_h3_html">Verified Binary Suite &amp; Web Studio v3 (<code>v1.5.1</code>)</h3>
-              <p class="muted-sm" data-i18n="suite_sub">14 stripped ARMv7 binaries (221/221 Docker/QEMU sysroot tests + live NX1 verified through v1.4.1) shipped inside NX1-7Hack-1.5.1-sdcard.zip (4.0M).</p>
+              <h3 data-i18n-html="suite_h3_html">Experimental tools in <code>v1.5.1</code></h3>
+              <p class="muted-sm" data-i18n="suite_sub">Project-reported hardware trials cover selected workflows through v1.4.1. The v1.5.1 suite includes emulated checks and synthetic inputs. Full validation on the NX1 is pending for this build.</p>
             </div>
-            <span class="ev-badge ev-V" data-i18n="suite_badge">Live NX1 v1.4.1 + 221/221 QEMU</span>
+            <span class="ev-badge ev-I" data-i18n="suite_badge">v1.5.1 · physical test pending</span>
           </div>
           <div class="suite-binary-grid">
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-vision</code><span class="suite-bin-tag">Static</span></div>
-              <p class="muted-sm" data-i18n-html="suite_b1_desc_html">DP PPU <code>0x20830000</code> tap (<code>O_RDONLY</code>): Precision CDAF Lock, Eye-Zone AF, Starry AF (3-pt fine + AFMODE save), Focus-Trap, Dual Peaking, Advisory ETTR &amp; 7 scopes.</p>
+              <p class="muted-sm" data-i18n-html="suite_b1_desc_html">Live-view analysis, an advisory ETTR meter, and experimental contrast AF in fixed regions. Upper-region AF measures contrast within a fixed rectangle.</p>
             </div>
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-hud</code><span class="suite-bin-tag tag-dyn">Dyn EFL</span></div>
-              <p class="muted-sm" data-i18n-html="suite_b2_desc_html">Premultiplied Evas Ghost Onion-Skin (<code>38%</code>) &amp; <code>30%</code> Pano Edge, EVF switch guard, live LUMIX/Fuji LUT preview (<code>--no-pill</code>), Dual Peaking &amp; 2.39:1/9:16 guides.</p>
+              <p class="muted-sm" data-i18n-html="suite_b2_desc_html">Rear-LCD overlays for framing, ghost alignment, exposure scopes, and preview of project-generated LUTs.</p>
             </div>
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-stack</code><span class="suite-bin-tag tag-dyn">Dyn libjpeg</span></div>
-              <p class="muted-sm" data-i18n-html="suite_b3_desc_html">4-tier JPEG (<code>Q100 4:4:4</code> to <code>Q75 4:2:0</code> + <code>recompress</code>), Bilinear+USM Super-Res (56/112MP, 4-row ring), 3×3 Focus Merge, Live ND/GND &amp; LUT bake to <code>DCIM/1017HACK</code>.</p>
+              <p class="muted-sm" data-i18n-html="suite_b3_desc_html">JPEG alignment, blending and optional 1.4×/2× upscaling. Output dimensions depend on the input. Includes separate JPEG export with LUT, focus merge, frame averaging and horizon blend.</p>
             </div>
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-menu</code><span class="suite-bin-tag tag-dyn">Dyn EFL</span></div>
-              <p class="muted-sm" data-i18n-html="suite_b8_desc_html">Premultiplied HD Sony Alpha 3-col menu (196 actions, 32 groups), non-blocking <code>7h-run</code>/<code>/tmp/7h-menu.pid</code>, live busy footer, <code>? GUIDE</code> modal &amp; zero DPMS override.</p>
+              <p class="muted-sm" data-i18n-html="suite_b8_desc_html">Experimental three-column menu, action logs, progress display and built-in help. Validate display and cancellation on the downloaded build before relying on them.</p>
             </div>
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-viewer</code><span class="suite-bin-tag tag-dyn">Dyn EFL/JPEG</span></div>
@@ -711,31 +709,31 @@
             </div>
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-popup / button</code><span class="suite-bin-tag tag-dyn">Dyn EFL</span></div>
-              <p class="muted-sm" data-i18n-html="suite_b9_desc_html">Crash-free softfp premultiplied EFL 4s splash, <code>680×42</code> live <code>7HACK BUSY</code> top pill (<code>--busy</code>), <code>Quick Guides</code> &amp; opt-in floating button.</p>
+              <p class="muted-sm" data-i18n-html="suite_b9_desc_html">Startup notice, busy indicator and optional floating button for the rear LCD.</p>
             </div>
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-ctl</code><span class="suite-bin-tag">Static</span></div>
-              <p class="muted-sm" data-i18n-html="suite_b10_desc_html">Lens focus-motor &amp; shutter daemon helper: physical <code>S2</code> shutter arming (<code>wait-shutter</code>, keeps <code>S1</code> AF free), Cinema S-Curve Rack Focus A→B (<code>rack-ease</code>) &amp; Smart Stack (<code>bracket-ab</code>).</p>
+              <p class="muted-sm" data-i18n-html="suite_b10_desc_html">Shutter and lens command helper. Physical shutter arming, lens movement and capture sequences require camera testing with the chosen lens and SD card.</p>
             </div>
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-lut3d</code><span class="suite-bin-tag tag-dyn">Dyn libudd5</span></div>
-              <p class="muted-sm" data-i18n-html="suite_b4_desc_html">Linked against native <code>libudd5.so</code>: validates 17³/33³ LUMIX &amp; Fuji <code>.cube</code> LUTs (unsafe zero-DMA <code>hw-probe</code> safely disarmed).</p>
+              <p class="muted-sm" data-i18n-html="suite_b4_desc_html">Validates compatible <code>.cube</code> files and reports the status of the experimental LUT interface.</p>
             </div>
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-holygrail</code><span class="suite-bin-tag">Static</span></div>
-              <p class="muted-sm" data-i18n-html="suite_b5_desc_html">Holy-Grail sunrise/sunset hysteresis Tv (<code>0x310</code>) exposure ramp engine with CSV telemetry.</p>
+              <p class="muted-sm" data-i18n-html="suite_b5_desc_html">Experimental live-view-driven exposure ramp for timelapse. On-body validation is pending.</p>
             </div>
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-exif</code><span class="suite-bin-tag">Static</span></div>
-              <p class="muted-sm" data-i18n-html="suite_b6_desc_html">Streaming (&lt;160 KB RAM) non-destructive <code>II</code>/<code>MM</code> <code>APP1 Exif</code> GPS &amp; orientation patcher (preserves Samsung MakerNote &amp; IFD1 thumbnail).</p>
+              <p class="muted-sm" data-i18n-html="suite_b6_desc_html">Updates GPS or orientation metadata in the selected JPEG without recompressing the image. Verify the target file before use.</p>
             </div>
             <div class="suite-bin-card">
               <div class="suite-bin-head"><code>7h-precapture</code><span class="suite-bin-tag">Static</span></div>
-              <p class="muted-sm" data-i18n-html="suite_b7_desc_html">Rolling RAM live-view JPEG ring buffer (<code>/tmp/7h-ring</code>) with menu-accessible chronological DCF flush to <code>1017HACK</code>.</p>
+              <p class="muted-sm" data-i18n-html="suite_b7_desc_html">Buffers live-view JPEGs in RAM. The menu can save them to the SD card on demand.</p>
             </div>
           </div>
 
-          <h4 class="ui-gallery-title" data-i18n="suite_gallery_title">Real ARMv7-Rendered NX1 Hardware UI &amp; Scope Previews (720×480 Native)</h4>
+          <h4 class="ui-gallery-title" data-i18n="suite_gallery_title">Historical interface previews</h4>
           <div class="ui-gallery-grid">
             <figure class="ui-gallery-card">
               <img src="./assets/ui-help-guide.png" data-i18n-alt="suite_g5_alt" alt="7Hack v1.5.1 interactive ? GUIDE modal card rendered over Sony Alpha 3-column menu" loading="lazy">
@@ -743,19 +741,19 @@
             </figure>
             <figure class="ui-gallery-card">
               <img src="./assets/ui-ghost-pano.png" data-i18n-alt="suite_g6_alt" alt="7Hack v1.3.1 Ghost Panorama Edge 30% alignment overlay on 720x480 HUD" loading="lazy">
-              <figcaption data-i18n-html="suite_g6_cap_html"><strong>Ghost Panorama Edge Overlay (<code>v1.3.1</code>):</strong> copies <code>30%</code> of frame edge at <code>45%</code> opacity to stitch 60–100+ MP optical panoramas.</figcaption>
+              <figcaption data-i18n-html="suite_g6_cap_html"><strong>Ghost alignment overlay.</strong> Shows an edge of the reference frame to guide manual camera alignment.</figcaption>
             </figure>
             <figure class="ui-gallery-card">
-              <img src="./assets/ui-superres.png" data-i18n-alt="suite_g1_alt" alt="7Hack v1.3.1 3-column HD Sony Alpha UI showing Handheld Super-Resolution 56MP and 112MP presets" loading="lazy">
-              <figcaption data-i18n-html="suite_g1_cap_html"><strong>Super-Resolution Menu:</strong> 56 MP (<code>1.4×</code>), 112 MP (<code>2.0×</code>), and 28 MP Clean multi-shot Bilinear+USM engine inside the AA 3-column UI.</figcaption>
+              <img src="./assets/ui-superres.png" data-i18n-alt="suite_g1_alt" alt="Historical JPEG stacking menu preview" loading="lazy">
+              <figcaption data-i18n-html="suite_g1_cap_html"><strong>JPEG stacking preview.</strong> The older labels refer to output presets. The result is a resampled JPEG, and its dimensions depend on the source.</figcaption>
             </figure>
             <figure class="ui-gallery-card">
-              <img src="./assets/ui-focus.png" data-i18n-alt="suite_g2_alt" alt="7Hack v1.3.1 Focus Pro menu showing Precision CDAF Lock, Eye-Zone AF, Focus-Trap, Dual Peaking and Cinema S-Curve Rack Focus" loading="lazy">
-              <figcaption data-i18n-html="suite_g2_cap_html"><strong>Focus Pro Suite:</strong> Precision CDAF Lock, Eye-Zone AF, Starry AF fine sweep, Focus-Trap Catch-AF, Cinema S-Curve Rack A→B &amp; Smart Stack.</figcaption>
+              <img src="./assets/ui-focus.png" data-i18n-alt="suite_g2_alt" alt="Historical fixed-region contrast AF menu preview" loading="lazy">
+              <figcaption data-i18n-html="suite_g2_cap_html"><strong>Focus tools preview.</strong> The older portrait label refers to contrast AF within a fixed upper region.</figcaption>
             </figure>
             <figure class="ui-gallery-card">
-              <img src="./assets/ui-lumix.png" data-i18n-alt="suite_g3_alt" alt="7Hack Color and LUT menu showing 7 Panasonic LUMIX Real Time and 7 Fujifilm Film Simulation LUTs" loading="lazy">
-              <figcaption data-i18n-html="suite_g3_cap_html"><strong>Panasonic LUMIX &amp; Fuji LUTs:</strong> 14 native 17³ <code>.cube</code> simulations with live LCD preview (<code>--no-pill</code>) and 28 MP JPEG develop.</figcaption>
+              <img src="./assets/ui-lumix.png" data-i18n-alt="suite_g3_alt" alt="Project LUT menu preview" loading="lazy">
+              <figcaption data-i18n-html="suite_g3_cap_html"><strong>Project-generated color looks.</strong> LCD preview and development of a separate JPEG are distinct operations.</figcaption>
             </figure>
             <figure class="ui-gallery-card">
               <img src="./assets/ui-peaking.png" data-i18n-alt="suite_g4_alt" alt="7Hack Dual-Color Optical Peaking HUD and live Cyan-to-Magenta Sharpness Gauge" loading="lazy">
@@ -765,10 +763,10 @@
 
           <h4 style="margin-top:18px" data-i18n="suite_cl_title">Key Additions &amp; Fixes (v1.3.4 → v1.5.1 Changelog)</h4>
           <ul class="suite-changelog-list">
-            <li data-i18n-html="suite_cl_1_html"><strong>Menu Availability, Busy Pill &amp; Display Stability (<code>v1.5.1</code>):</strong> renamed detached watcher (<code>PR_SET_NAME="7h-run"</code>, closed FDs <code>3..64</code>) + <code>/tmp/7h-menu.pid</code> &amp; <code>menu_is_open()</code> so menu reopens anytime; added <code>680×42</code> top <code>7HACK BUSY</code> live pill, menu busy footer &amp; <code>Stop Active Job</code> (<code>stop_job.sh</code>); removed X11 DPMS toggle in <code>7h-menu</code>/<code>7h-viewer</code>, added <code>EV_CHORD_MS=2000</code> expiry &amp; guarded <code>EV_AEL.sh</code> / <code>EFL_ALLOW_SWITCH=1</code> (<code>221/221</code> QEMU).</li>
-            <li data-i18n-html="suite_cl_2_html"><strong>7Hack Web Studio v3 (<code>v1.5.0</code>):</strong> 100% offline Mobile+Desktop PWA served from <code>busybox httpd :8080</code> (<code>7hack/sev7en@lab</code>) with zero external CDNs: Live View + Canvas Guides/Hist/Zebra/Peaking, Tap-to-AF, Virtual NX1 Keypad, Super-Res/Focus Pro/LUTs/Recipes, <code>7h-viewer --list-json</code> Lightbox gallery &amp; RTC clock sync.</li>
-            <li data-i18n-html="suite_cl_3_html"><strong>Shutter-Armed Capture &amp; Native <code>7h-viewer</code> (<code>v1.4.0–v1.4.1</code>):</strong> <code>7h-ctl wait-shutter</code> shoots Frame 1 on physical <code>S2</code> (plus 5s countdown &amp; <code>MENU</code> cancel = 0 shots); native EFL/libjpeg <code>7h-viewer</code> browses SD &amp; hidden files newest-first with <code>&lt;10 KB</code> scanline <code>2×</code> zoom — verified live on <code>3,372</code> DCIM files &amp; <code>selftest 6/6 PASS</code>.</li>
-            <li data-i18n-html="suite_cl_4_html"><strong>Live NX1 Hardware Fixes (<code>v1.3.4</code>):</strong> discovered physical PPU LV address at <code>0xFB2E4AE0</code> (<code>720×404</code> NV12), auto-detected Wi-Fi <code>mlan0</code>, replaced missing <code>busybox nice</code> with <code>/usr/bin/nice</code> (verified live: <code>9072×5108</code> Super-Res &amp; <code>6480×3648</code> LUT develop) + streaming <code>7h-exif</code> MakerNote preservation.</li>
+            <li data-i18n-html="suite_cl_1_html"><strong>v1.5.1.</strong> The project reported emulated checks for menu and display changes. On-body approval and reliable cancellation remain to be demonstrated for this release.</li>
+            <li data-i18n-html="suite_cl_2_html"><strong>Web Studio v3.</strong> Experimental local web interface with repeated JPEG previews, canvas overlays, general remote AF and an SD gallery. It is intended for an isolated test network.</li>
+            <li data-i18n-html="suite_cl_3_html"><strong>v1.4.0–v1.4.1.</strong> The project reported the native SD browser and basic probes on an NX1. The shutter-arming check was emulated.</li>
+            <li data-i18n-html="suite_cl_4_html"><strong>v1.3.4.</strong> The project reported an NX1 live-view sample, one four-JPEG merge at 9072×5108 and one LUT-developed JPEG at 6480×3648. Output size alone does not quantify image detail.</li>
           </ul>
         </div>
 
@@ -776,7 +774,7 @@
         <div class="subblock-header">
           <div>
             <h3 data-i18n-html="rel_h3_html">Release Progression (<code>v0.6 → v1.5.1 → v2.0</code>)</h3>
-            <p class="muted-sm" data-i18n="rel_sub">Foundations (0.6–0.9), Cutting Edge (1.0.0), HD UI &amp; LUTs (1.0.3), Super-Res &amp; Focus Pro (1.1.0), Ghost &amp; JPEG Pro (1.2.0), Live NX1 (1.3.1–1.4.1), Web Studio v3 (1.5.0), and UX &amp; Display Hardening (v1.5.1, 221/221 QEMU).</p>
+            <p class="muted-sm" data-i18n="rel_sub">Development milestones. A milestone can record implementation, emulation or a selected hardware trial. Check the evidence for the individual feature and version.</p>
           </div>
         </div>
         <div class="releases-grid" id="releasesGrid"></div>
@@ -787,11 +785,9 @@
     <section class="section" id="competitor">
       <div class="container">
         <header class="section-header">
-          <div class="section-kicker" data-i18n="sec5_kicker">05 · NOVEMBER 2026 BENCHMARK</div>
+          <div class="section-kicker" data-i18n="sec5_kicker">05 · FEATURE COMPARISON</div>
           <h2 data-i18n="sec5_h2">Samsung NX1 · 7Hack vs 2026 Competitors &amp; Community Mods</h2>
-          <p class="section-desc" data-i18n-html="sec5_desc_html">
-            Objective benchmark against <strong>NX1 Stock 1.41</strong>, <strong>NX-KS2 2.88</strong>, <strong>Metol (NX500 Nov 2026)</strong>, and flagship 2026 mirrorless bodies — openly stating the <strong>2014 Hardware Ceiling</strong>.
-          </p>
+          <p class="section-desc" data-i18n-html="sec5_desc_html">Qualitative feature comparison for research and planning. The scores are editorial estimates rather than controlled benchmark measurements. Check the written descriptions for actual implementation and evidence.</p>
         </header>
 
         <!-- Category Score Canvas Chart -->
@@ -926,7 +922,7 @@
           <span data-i18n="footer_bottom_title">Samsung NX1 · 7Hack 2026 — Bilingual Technical Portal (EN / 한국어)</span>
           <span class="footer-author-pill" data-i18n-html="footer_author_html">R&amp;D from <a href="https://www.fabriziodegni.com" target="_blank" rel="noopener">Fabrizio Degni</a> · <a href="https://github.com/sev7enITA/NX1_7Hack" target="_blank" rel="noopener">GitHub</a> · <a href="./about.html">About</a> · <a href="./credits.html">Credits</a></span>
         </div>
-        <span class="mono" id="footerStats">Verified on v1.5.1 (221/221 QEMU · Live NX1 v1.4.1) · 21,759 files</span>
+        <span class="mono" id="footerStats">Research archive · 21,759 indexed files</span>
       </div>
     </div>
   </footer>
