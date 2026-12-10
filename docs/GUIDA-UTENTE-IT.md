@@ -1,6 +1,8 @@
 # Guida Rapida Utente — Samsung NX1 · 7Hack v1.5.1
 
-Questa guida spiega in modo pratico come aprire 7Hack, usare l'aiuto in-camera **`? GUIDE`**, monitorare/fermare i job in corso (`7HACK BUSY` / `Stop Active Job`), controllare lo scatto armato (`S2` / Countdown 5s), sfogliare i file con **`7h-viewer`** e pilotare la camera da smartphone o PC con **7Hack Web Studio v3**.
+**Guida del pacchetto sperimentale v1.5.1.** I nomi tra apici identificano le voci presenti in quel menu. Le prove su NX1 riportate dal progetto coprono alcune funzioni fino alla v1.4.1. La verifica fisica della v1.5.1 è pendente. Se usi questa versione, leggi prima la [procedura di disattivazione](../RESTORE.md).
+
+La voce Super-Res allinea, fonde e ricampiona JPEG. Le dimensioni dipendono dagli originali. Eye-Zone indica un'area fissa in alto per l'AF a contrasto. ETTR propone all'operatore una regolazione. Prima di affidarti a Stop Active Job, tieni presente che il pacchetto può interrompere Bulb prima del normale rilascio del pulsante di scatto. La beta in preparazione è destinata a prove su corpo.
 
 ---
 
@@ -15,8 +17,8 @@ Questa guida spiega in modo pratico come aprire 7Hack, usare l'aiuto in-camera *
 
 ## 2. Shooting — Super-Resolution, JPEG Quality & Cattura Computazionale
 - **Super-Res (`56MP 1.4x`, `112MP 2.0x`, `28MP Clean Stack`):**
-  - *Come funziona:* scatta una raffica rapida di 4 foto e sfrutta il micro-tremolio fisiologico naturale della mano per ricostruire dettagli sub-pixel (ricampionamento bilineare + maschera di contrasto USM) e ridurre il rumore (con protezione anti-scia *Ghost Guard*).
-  - *Come usarla:* **impugna la camera normalmente a mano libera** (non agitare apposta la mano ed evita un treppiede rigido per 56/112 MP) con formato **JPG** o **RAW+JPG** (non solo RAW) e premi `OK`. I file vengono salvati in `DCIM/1017HACK/SR560001.JPG` / `SR110001.JPG` (`9072×5108` verificato su NX1 reale).
+  - *Come funziona:* scatta una raffica rapida di 4 foto e stima le traslazioni tra i JPEG, li allinea e li ingrandisce (ricampionamento bilineare + maschera di contrasto USM) e ridurre il rumore (con protezione anti-scia *Ghost Guard*).
+  - *Come usarla:* mantieni stabile l’inquadratura con formato **JPG** o **RAW+JPG** (non solo RAW) e premi `OK`. I file vengono salvati in `DCIM/1017HACK/SR560001.JPG` / `SR110001.JPG` (`9072×5108` verificato su NX1 reale).
   - *Super-Res Last 4 JPGs:* fonde gli ultimi 4 JPEG già presenti su SD senza scattare di nuovo.
 - **Trigger Armato (`S2`) & Countdown 5 secondi (`Trigger: Shutter S2` / `Trigger: 5s Countdown`):**
   - Selezionando Super-Resolution, Smart Stack A->B, Focus Bracket, HDR, Bulb Timer o Intervalometro la camera **non scatta più subito**: si arma lasciando libero l'autofocus nativo a mezza corsa (`S1`) e avvia la sequenza solo quando premi fisicamente lo scatto **`S2`** (premi `MENU`, `PB` o `DEL` per annullare con zero scatti).
