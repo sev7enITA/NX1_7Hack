@@ -237,6 +237,7 @@ chmod +x "$SEVENH_D/bin/7h-stack" "$SEVENH_D/bin/7h-viewer"
 export TEST_JOB_LOG="$TMP/look.log"
 SRC="$SD/DCIM/100PHOTO/SAM_0001.JPG"
 printf 'original JPEG\n' > "$SRC"
+touch -t 202612100200 "$SRC"
 SEVENH_ST="$TMP/bin/monitor" TEST_MONITOR=LCD
 export SEVENH_ST TEST_MONITOR
 LUT_SCRIPT="$SEVENH_D/scripts/lut_develop.sh"

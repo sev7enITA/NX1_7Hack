@@ -1761,7 +1761,8 @@ static int add_direct_view(const char *path, int index)
 
 static int load_look_comparison(const char *before, const char *after, const char *label)
 {
-    if (add_direct_view(before, 0) != 0 || add_direct_view(after, 1) != 0 ||
+    if (ensure_entries(2) != 0 || ensure_view_fb() != 0 ||
+        add_direct_view(before, 0) != 0 || add_direct_view(after, 1) != 0 ||
         V.entries[0].kind != KIND_JPG || V.entries[1].kind != KIND_JPG) return -1;
     V.look_label = label;
     V.mode = MODE_VIEW;
