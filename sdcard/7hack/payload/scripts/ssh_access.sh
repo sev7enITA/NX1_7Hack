@@ -12,6 +12,7 @@ hostkey="$state/host_ed25519"
 runtime=${SEVENH_SSH_RUN:-/tmp/7h-ssh}
 port=2222
 ipcmd=${SEVENH_IP:-/usr/sbin/ip}
+[ -x "$ipcmd" ] || ipcmd=$(command -v ip)
 iface=${SEVENH_SSH_IFACE:-mlan0}
 action=${1:-status}
 umask 077
@@ -118,10 +119,10 @@ fi
 fingerprint=$("$dbkey" -y -f "$hostkey" 2>/dev/null | sed -n 's/^Fingerprint: //p')
 [ -n "$fingerprint" ] || { record 'SSH unavailable: could not read host key.'; exit 1; }
 
-"$db" -F -E -s -I 900 -l "$iface" -p "$addr:$port" -r "$hostkey" -D "$state"   -P "$runtime/listener.pid" > "$runtime/daemon.log" 2>&1 </dev/null &
+"$db" -F -s -I 900 -l "$iface" -p "$addr:$port" -r "$hostkey" -D "$state"   -P "$runtime/listener.pid" > "$runtime/daemon.log" 2>&1 </dev/null &
 sleep 1
 if ! listener; then
-  record "SSH could not bind $addr:$port. $(tail -n 1 "$runtime/daemon.log")"
+  record "SSH could not bind $addr:$port. $(head -n 1 "$runtime/daemon.log")"
   exit 1
 fi
 if [ -f "$runtime/paused" ] || [ ! -f "$marker" ]; then
