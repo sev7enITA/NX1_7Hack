@@ -42,13 +42,28 @@ wlan_address() {
     }'
 }
 
+listening_on() {
+  local_addr=$(printf '%s %s\n' "$1" "$port" | awk '{
+    split($1,b,"."); printf "%02X%02X%02X%02X:%04X",b[4],b[3],b[2],b[1],$2
+  }')
+  inode=$(awk -v addr="$local_addr" '$2 == addr && $4 == "0A" {print $10; exit}' /proc/net/tcp)
+  [ -n "$inode" ] || return 1
+  for fd in "/proc/$pid/fd/"*; do
+    [ "$(busybox readlink "$fd" 2>/dev/null)" = "socket:[$inode]" ] && return 0
+  done
+  return 1
+}
+
 mkdir -p "$runtime" || exit 1
 case "$action" in
   status)
-    if listener; then
-      status=$(head -n 1 "$runtime/status")
+    addr=$(wlan_address)
+    if [ -z "$addr" ]; then
+      status="SSH: no camera Wi-Fi address."
+    elif listener && listening_on "$addr"; then
+      status="SSH listening locally on $addr port $port."
     else
-      status="SSH inactive. $(head -n 1 "$runtime/status" 2>/dev/null)"
+      status="No SSH listener on $addr:$port. Choose Start SSH."
     fi
     printf '%s\n' "$status"
     msg "$status" 6
@@ -68,10 +83,6 @@ esac
 if [ ! -f "$marker" ]; then
   [ "$action" = boot ] || msg "SSH is disabled. Put 7hack-ssh in the SD root." 4
   exit 1
-fi
-if listener; then
-  [ "$action" = boot ] || msg "$(head -n 1 "$runtime/status")" 5
-  exit 0
 fi
 mkdir "$runtime/starting" 2>/dev/null || exit 0
 trap 'rmdir "$runtime/starting" 2>/dev/null' 0
@@ -112,6 +123,15 @@ if [ -z "$addr" ]; then
   [ "$action" = boot ] || msg "Connect camera Wi-Fi, then choose Start SSH." 5
   exit 1
 fi
+if listener; then
+  if listening_on "$addr"; then
+    [ "$action" = boot ] || msg "SSH listening locally on $addr port $port." 5
+    exit 0
+  fi
+  # The camera may have rejoined Wi-Fi on a different IP.
+  kill "$pid" || exit 1
+  sleep 1
+fi
 if [ ! -s "$hostkey" ]; then
   "$dbkey" -t ed25519 -f "$hostkey" > "$runtime/keygen.log" 2>&1 ||
     { record 'SSH unavailable: host key generation failed.'; exit 1; }
@@ -119,9 +139,9 @@ fi
 fingerprint=$("$dbkey" -y -f "$hostkey" 2>/dev/null | sed -n 's/^Fingerprint: //p')
 [ -n "$fingerprint" ] || { record 'SSH unavailable: could not read host key.'; exit 1; }
 
-"$db" -F -s -I 900 -l "$iface" -p "$addr:$port" -r "$hostkey" -D "$state"   -P "$runtime/listener.pid" > "$runtime/daemon.log" 2>&1 </dev/null &
+"$db" -F -s -I 900 -p "$addr:$port" -r "$hostkey" -D "$state"   -P "$runtime/listener.pid" > "$runtime/daemon.log" 2>&1 </dev/null &
 sleep 1
-if ! listener; then
+if ! listener || ! listening_on "$addr"; then
   record "SSH could not bind $addr:$port. $(head -n 1 "$runtime/daemon.log")"
   exit 1
 fi

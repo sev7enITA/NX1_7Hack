@@ -68,6 +68,7 @@ grp|Remote
 act|Start SSH|ssh_access.sh start|Start key-only SSH on camera Wi-Fi
 act|SSH Status|ssh_access.sh status|Read IP and status of the private SSH listener
 act|Stop SSH|ssh_access.sh stop|Stop accepting new SSH connections
+act|Save Remote Diagnostics|remote_diag.sh|Save listener, Wi-Fi, display and AF state to SD
 act|Start Web Studio|webremote.sh start|Open 7Hack Studio through the SSH tunnel
 act|Stop Web Studio|webremote.sh stop|Stop the local browser service
 act|Start Telnet (Lab)|telnet_now.sh|Manual clear-text fallback for an isolated network
