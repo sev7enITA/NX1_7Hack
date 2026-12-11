@@ -21,7 +21,7 @@ wc()      { busybox wc "$@"; }
 # Inside the menu EFL_LCD is set, so nested popups do not switch the display back and forth.
 # Note: Samsung /usr/bin/st emits a leading NUL byte that truncates $() in bash/ash unless stripped with tr -d '\0'.
 monitor_is_lcd()   { case "$(${SEVENH_ST:-/usr/bin/st} cap capdtm getusr MONITOROUT 2>/dev/null | tr -d '\0')" in *EVF*) return 1;; esac; return 0; }
-monitor_sure_lcd() { case "$(${SEVENH_ST:-/usr/bin/st} cap capdtm getusr MONITOROUT 2>/dev/null | tr -d '\0')" in *LCD*) return 0;; esac; return 1; }
+monitor_sure_lcd() { case "$(busybox timeout 1 "${SEVENH_ST:-/usr/bin/st}" cap capdtm getusr MONITOROUT 2>/dev/null | tr -d '\0')" in *LCD*) return 0;; esac; return 1; }
 menu_settle() { [ -n "$SEVENH_FAST_TEST" ] || busybox sleep 0.7 2>/dev/null || sleep 1; }
 is_auto() {
   [ -n "$NX7_BOOT" ] && return 0
@@ -117,7 +117,7 @@ busy_watch_start() {
   trap 'busy_cancel' HUP INT TERM
   trap 'busy_exit "$?"' 0
   busy_stage "$2" || { busy_watch_stop; return 1; }
-  if [ -z "$SEVENH_FAST_TEST" ] && [ -z "$NX7_TEST_MSG" ] && [ -x "$D/bin/7h-popup" ] && monitor_sure_lcd; then
+  if [ -z "$JOB_NO_PILL$SEVENH_FAST_TEST$NX7_TEST_MSG" ] && [ -x "$D/bin/7h-popup" ] && monitor_sure_lcd; then
     "$D/bin/7h-popup" --busy "$JOB_FILE" 9>&- >/dev/null 2>>/tmp/7h-popup.log </dev/null &
     JOB_PILL=$!
   fi
@@ -171,6 +171,9 @@ busy_watch_stop() {
   if [ -n "$JOB_OUTPUT_TMP" ]; then
     rm -f "$JOB_OUTPUT_TMP" || cleanup_rc=1
   fi
+  if [ -n "$JOB_PREVIEW_DIR" ]; then
+    rm -f "$JOB_PREVIEW_DIR/After.JPG" && rmdir "$JOB_PREVIEW_DIR" || cleanup_rc=1
+  fi
   for path in "$JOB_CAPTURE_LOG" "$JOB_CAPTURE_JPG" "$JOB_CAPTURE_SRW" "$PRE_LIST" "$CUR_LIST" "$PRE_SRW" "$CUR_SRW"; do
     [ -z "$path" ] || rm -f "$path" || cleanup_rc=1
   done
@@ -196,19 +199,22 @@ net_ip() {
   echo "$IP_FOUND"
 }
 msg() {
-  if [ -z "$SEVENH_FAST_TEST" ] && [ -z "$NX7_TEST_MSG" ] && ! monitor_is_lcd && [ -z "$EFL_ALLOW_SWITCH" ]; then
-    return 0
+  if [ -z "$SEVENH_FAST_TEST$NX7_TEST_MSG" ]; then
+    if [ -n "$EFL_NO_SWITCH" ]; then
+      monitor_sure_lcd || return 0
+    elif [ -z "$EFL_ALLOW_SWITCH" ]; then
+      monitor_is_lcd || return 0
+    fi
   fi
   efl_begin
   if [ -x "$D/bin/7h-popup" ]; then
-    7h-popup "$1" "${2:-4}" >/dev/null 2>>/tmp/7h-popup.log || popup_timeout "$1" "${2:-4}" >/dev/null 2>&1 || true
+    busybox timeout 10 7h-popup "$1" "${2:-4}" >/dev/null 2>>/tmp/7h-popup.log || true
   else
     popup_timeout "$1" "${2:-4}" >/dev/null 2>&1
   fi
   efl_end
 }
-# mod_off_record <script>: the user switched a mod off in the menu. The mods that are on by default
-# (scripts/defaults) are switched on again by start.sh at every start unless their name is in state/mods.off.
+# Record an explicitly disabled mod for recovery and older payloads.
 mod_off_record() {
   mkdir -p $D/state; touch $D/state/mods.off
   grep -qx "$1" $D/state/mods.off || { echo "$1" >> $D/state/mods.off; sync; }

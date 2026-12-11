@@ -441,7 +441,7 @@ static int open_devs(const char *list, int *fds, int *count)
     devlist[0] = 0;
     snprintf(buf, sizeof buf, "%s", list);
     for (tok = strtok_r(buf, " ", &save); tok && n < MAXDEV; tok = strtok_r(NULL, " ", &save)) {
-        int fd = open(tok, O_RDONLY | O_NONBLOCK);   /* O_NONBLOCK: a test pipe without a writer must not spin */
+        int fd = open(tok, O_RDONLY | O_NONBLOCK | O_CLOEXEC);   /* O_NONBLOCK: a test pipe without a writer must not spin */
         int touch;
         if (fd < 0) { dbg("open %s: %s", tok, strerror(errno)); continue; }
         touch = 0;
@@ -518,7 +518,7 @@ int main(int argc, char **argv)
     snprintf(devs, sizeof devs, "%s", env_str("SEVENH_KEYS_DEVS", "/dev/event0 /dev/event1 /dev/event2 /dev/event3"));
     if (debug) dlog = fopen(log_path, "a");
 
-    lockfd = open(pid_path, O_CREAT | O_RDWR, 0644);
+    lockfd = open(pid_path, O_CREAT | O_RDWR | O_CLOEXEC, 0644);
     if (lockfd < 0 || flock(lockfd, LOCK_EX | LOCK_NB) != 0) { fprintf(stderr, "7h-keys: already running\n"); return 2; }
     if (ftruncate(lockfd, 0) == 0) {
         char b[16];

@@ -1,33 +1,21 @@
-Samsung NX1 | 7Hack 1.5.2-beta.1 | Guida rapida
+Samsung NX1 | 7Hack 1.5.2-beta.2 | Guida rapida
 
-Leggi PROVA-NX1.txt nella radice della SD prima di avviare la beta.
-La procedura per disattivarla e ripristinare i valori registrati è in
-RESTORE.txt, nella stessa cartella.
+PROVA-NX1.txt nella radice della SD descrive il collaudo sul corpo.
+RESTORE.txt spiega la disattivazione e il ripristino.
 
 MENU
-Scorri dall'alto del display LCD oppure tieni premuto +/- e premi OK.
-Usa i tasti direzionali, le ghiere o il touch per sfogliare il menu.
-? GUIDE apre l'aiuto contestuale sulle singole voci.
+Sul display posteriore, scorri dall'alto oppure tieni premuto +/- e
+premi OK. Usa tasti direzionali, ghiere o touch. Premi a meta' il
+pulsante di scatto per tornare all'inquadratura Samsung.
 
-BROWSER, SCOPES E LUT
-- System > Status & Log > SD File Browser apre i file della SD.
-- Display & HUD > HUD & Scopes mostra gli strumenti sul display LCD.
-- Look & Color separa i look da sviluppare in un nuovo JPEG e i look
-  da visualizzare in anteprima. Le copie sono in DCIM/1017HACK.
-
-JPEG STACK E STRUMENTI DI PROVA
-- Merge 4 Recent JPEGs fonde quattro JPEG esistenti. Usa una SD di
-  prova con gli scatti della stessa scena. L'output dipende dalla scala
-  e dalle dimensioni dei sorgenti.
-- ETTR Exposure Estimate indica gli scatti di ghiera da 1/3 EV come
-  suggerimento. Controlla le alte luci nello scatto registrato.
-- Live-View Buffer conserva JPEG di anteprima. Save Buffered Frames
-  li salva su richiesta.
-- Contrast AF: Upper usa una zona fissa nella parte alta della scena.
-- Gli strumenti contrassegnati con Lab richiedono una prova sul corpo.
+LOOK & COLOR
+1. Seleziona un look e scatta in JPEG o RAW+JPEG.
+2. Quando la spia SD si spegne, apri Preview Latest JPEG. Premi OK o
+   tocca la foto per confrontare BEFORE e AFTER. MENU chiude la vista.
+3. Develop Latest JPEG Copy produce un nuovo JPEG in DCIM/1017HACK.
+   Aprilo con Browse LUT Copies. Scatti originali e RAW restano intatti.
 
 STOP ACTIVE JOB
-Durante un job registrato riapri il menu e usa Stop Active Job.
-Controlla che il corpo risponda e che lo scatto Samsung funzioni dopo
-ogni prova di annullamento. Se appare Stop unconfirmed, annota il caso
-e conserva i file di log in 7hack/logs.
+Durante un job registrato, riapri il menu e seleziona Stop Active Job.
+Controlla che scatto e menu rispondano dopo l'annullamento. Se appare
+Stop unconfirmed, annota la voce in uso e conserva 7hack/logs.

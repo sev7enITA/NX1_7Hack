@@ -49,7 +49,9 @@ typedef struct {
             int num_components;           /* +0x24 = 36 */
             int jpeg_color_space;         /* +0x28 = 40 */
             int out_color_space;          /* +0x2c = 44 */
-            uint8_t pad1[128 - 48];
+            unsigned int scale_num;
+            unsigned int scale_denom;
+            uint8_t pad1[128 - 56];
             unsigned int output_width;    /* +0x80 = 128 */
             unsigned int output_height;   /* +0x84 = 132 */
             int out_color_components;     /* +0x88 = 136 */
@@ -130,7 +132,7 @@ typedef struct {
     int w, h;
 } jwriter_t;
 
-static int jr_open(jreader_t *jr, const char *path)
+static int jr_open_scaled(jreader_t *jr, const char *path, int preview)
 {
     memset(jr, 0, sizeof *jr);
     jr->fp = fopen(path, "rb");
@@ -140,10 +142,23 @@ static int jr_open(jreader_t *jr, const char *path)
     jpeg_stdio_src(&jr->dec, jr->fp);
     jpeg_read_header(&jr->dec, 1);
     jr->dec.u.f.out_color_space = JCS_RGB;
+    if (preview) {
+        unsigned int w = jr->dec.u.f.image_width;
+        unsigned int h = jr->dec.u.f.image_height;
+        unsigned int denom = 1;
+        while (denom < 8 && (w > 960 * denom || h > 720 * denom)) denom *= 2;
+        jr->dec.u.f.scale_num = 1;
+        jr->dec.u.f.scale_denom = denom;
+    }
     jpeg_start_decompress(&jr->dec);
     jr->w = (int)jr->dec.u.f.output_width;
     jr->h = (int)jr->dec.u.f.output_height;
     return 0;
+}
+
+static int jr_open(jreader_t *jr, const char *path)
+{
+    return jr_open_scaled(jr, path, 0);
 }
 
 static void jr_close(jreader_t *jr)
@@ -897,7 +912,7 @@ static int cmd_superres(double scale, const char *outp, int nfiles, char **files
 }
 
 /* ---------- Mode 6: Stills 3D-LUT / Film-Simulation Develop ---------- */
-static int cmd_lut(const char *lutspec, const char *outp, const char *inp)
+static int cmd_lut(const char *lutspec, const char *outp, const char *inp, int preview)
 {
     nx7_lut3d_t lut;
     if (nx7_lut_load_cube(&lut, lutspec) < 0 && nx7_lut_builtin(&lut, lutspec) < 0) {
@@ -905,7 +920,7 @@ static int cmd_lut(const char *lutspec, const char *outp, const char *inp)
         return 1;
     }
     jreader_t jr;
-    if (jr_open(&jr, inp) < 0) { nx7_lut_free(&lut); return 1; }
+    if (jr_open_scaled(&jr, inp, preview) < 0) { nx7_lut_free(&lut); return 1; }
     jwriter_t jw;
     if (jw_open(&jw, outp, jr.w, jr.h, NULL) < 0) { jr_abort_close(&jr); nx7_lut_free(&lut); return 1; }
 
@@ -965,7 +980,7 @@ static int cmd_recompress(const char *mode, const char *outp, const char *inp)
 int main(int argc, char **argv)
 {
     if (argc < 2) {
-        fprintf(stderr, "7h-stack %s\nusage: 7h-stack composite|nd|gnd|astro|focus-merge|superres|lut|recompress ...\n", NX7_VERSION);
+        fprintf(stderr, "7h-stack %s\nusage: 7h-stack composite|nd|gnd|astro|focus-merge|superres|lut|lut-preview|recompress ...\n", NX7_VERSION);
         return 2;
     }
     if (!strcmp(argv[1], "composite") && argc >= 4)   return cmd_composite_or_nd(0, argv[2], argc - 3, argv + 3);
@@ -974,7 +989,8 @@ int main(int argc, char **argv)
     if (!strcmp(argv[1], "astro") && argc >= 5)       return cmd_astro(argv[2], argv[3], argc - 4, argv + 4);
     if (!strcmp(argv[1], "focus-merge") && argc >= 5) return cmd_focus_merge(argv[2], argc - 3, argv + 3);
     if (!strcmp(argv[1], "superres") && argc >= 6)    return cmd_superres(atof(argv[2]), argv[3], argc - 4, argv + 4);
-    if (!strcmp(argv[1], "lut") && argc == 5)         return cmd_lut(argv[2], argv[3], argv[4]);
+    if (!strcmp(argv[1], "lut") && argc == 5)         return cmd_lut(argv[2], argv[3], argv[4], 0);
+    if (!strcmp(argv[1], "lut-preview") && argc == 5) return cmd_lut(argv[2], argv[3], argv[4], 1);
     if (!strcmp(argv[1], "recompress") && argc == 5)  return cmd_recompress(argv[2], argv[3], argv[4]);
     fprintf(stderr, "7h-stack: invalid command or arguments\n");
     return 2;

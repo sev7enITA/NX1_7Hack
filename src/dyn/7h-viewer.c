@@ -239,6 +239,7 @@ static struct {
     int confirm_del;
     int del_from_view;
     int show_hud;
+    const char *look_label;  /* Set only for the read-only, two-image LUT comparison. */
     int zoom;
 
     v_entry_t *entries;
@@ -1149,6 +1150,19 @@ static void render_view_ui(void)
         }
     }
 
+    if (V.look_label) {
+        char label[144];
+        snprintf(label, sizeof label, "%s  |  %s", V.sel ? "AFTER" : "BEFORE", V.look_label);
+        ui_rect_fill(V.fb, SCR_W, SCR_H, 0, 0, SCR_W, 38, 0xFF10141AU);
+        ui_aa_text_clip(V.fb, SCR_W, SCR_H, &nx7_font_md, 14, 10, label, SCR_W - 28, UI_COL_TEXT);
+        ui_rect_fill(V.fb, SCR_W, SCR_H, 0, 434, SCR_W, 46, 0xFF10141AU);
+        ui_aa_text(V.fb, SCR_W, SCR_H, &nx7_font_md, 14, 449,
+                   "OK or tap photo to compare", UI_COL_TEXT);
+        ui_pill_aa(V.fb, SCR_W, SCR_H, 600, 439, 108, 36, 6, UI_COL_SEL, UI_COL_SEL_BORDER);
+        ui_aa_text_center(V.fb, SCR_W, SCR_H, &nx7_font_md, 654, 449, "CLOSE", UI_COL_TEXT);
+        return;
+    }
+
     if (V.show_hud && e) {
         char sz[32], info[192];
         fmt_size(e->size, sz, sizeof sz);
@@ -1289,6 +1303,18 @@ static void nav_action(int act, int src)
         V.last_act_ms = now;
     }
 
+    if (V.look_label) {
+        if (act == ACT_EXIT) {
+            V.exited = 1;
+            if (!V.headless) elm_exit();
+        } else if (act == ACT_OK || act == ACT_LEFT || act == ACT_RIGHT) {
+            V.sel = 1 - V.sel;
+            load_current_view();
+            render_ui();
+        }
+        return;
+    }
+
     if (V.confirm_del) {
         if (act == ACT_OK) {
             do_delete_confirmed();
@@ -1424,7 +1450,13 @@ static void process_evdev_key(const struct input_event *ev)
     case 172: case 156: if (can_ok_exit) act = ACT_FILTER; break;
     case 185: case 186: if (can_ok_exit) act = ACT_SORT; break;
     case 83:            if (can_ok_exit) act = ACT_DEL; break;
-    case 127: case 1: case 125: case 183:
+    case 125: case 126: /* Half/full press always returns directly to Samsung shooting. */
+        if (ev->value == 1) {
+            V.exited = 1;
+            if (!V.headless) elm_exit();
+        }
+        return;
+    case 127: case 1: case 183:
         if (can_ok_exit) act = ACT_EXIT;
         break;
     default: break;
@@ -1478,7 +1510,8 @@ static Eina_Bool on_poll_timer(void *data)
     int i;
     struct input_event ev;
     (void)data;
-    if (ui_woke_from_suspend(&V.sleep_delta_ms)) {
+    if (ui_woke_from_suspend(&V.sleep_delta_ms) ||
+        (V.look_label && now_ms() - V.start_ms >= 20000)) {
         V.exited = 1;
         elm_exit();
         return EINA_FALSE;
@@ -1603,6 +1636,11 @@ static void on_hit_view_btn(void *d, Evas *e, Evas_Object *o, void *ev)
 {
     int btn = (int)(intptr_t)d;
     (void)e; (void)o; (void)ev;
+    if (V.look_label) {
+        if (btn == 5) nav_action(ACT_EXIT, 2);
+        if (btn == 6) nav_action(ACT_OK, 2);
+        return;
+    }
     switch (btn) {
     case 0: nav_action(ACT_LEFT, 2); break;
     case 1: nav_action(ACT_OK, 2); break;
@@ -1703,6 +1741,35 @@ static int has_dotdot_segment(const char *p)
     return 0;
 }
 
+static int add_direct_view(const char *path, int index)
+{
+    struct stat st;
+    v_entry_t *entry;
+    if (strlen(path) >= sizeof V.entries[0].path || viewer_lstat(path, &st) != 0 ||
+        !S_ISREG(st.st_mode) || ensure_entries(index + 1) != 0) return -1;
+    entry = &V.entries[index];
+    memset(entry, 0, sizeof *entry);
+    snprintf(entry->path, sizeof entry->path, "%s", path);
+    const char *slash = strrchr(path, '/');
+    snprintf(entry->name, sizeof entry->name, "%s", slash ? slash + 1 : path);
+    entry->size = st.st_size;
+    entry->mtime = st.st_mtime;
+    entry->kind = classify_kind(entry->name, 0);
+    V.nentries = index + 1;
+    return 0;
+}
+
+static int load_look_comparison(const char *before, const char *after, const char *label)
+{
+    if (add_direct_view(before, 0) != 0 || add_direct_view(after, 1) != 0 ||
+        V.entries[0].kind != KIND_JPG || V.entries[1].kind != KIND_JPG) return -1;
+    V.look_label = label;
+    V.mode = MODE_VIEW;
+    V.sel = 1;
+    load_current_view();
+    return V.view_err ? -1 : 0;
+}
+
 int main(int argc, char **argv)
 {
     Evas *evas;
@@ -1798,26 +1865,10 @@ int main(int argc, char **argv)
     }
 
     if (argc >= 4 && !strcmp(argv[1], "--test-view")) {
-        struct stat st;
         V.headless = 1;
         V.mode = MODE_VIEW;
-        V.zoom = (argc > 4) ? atoi(argv[4]) : 1;
-        if (V.zoom != 2) V.zoom = 1;
-        if (viewer_lstat(argv[2], &st) != 0) {
-            fprintf(stderr, "7h-viewer: cannot stat %s\n", argv[2]);
-            return 1;
-        }
-        if (ensure_entries(1) != 0 || ensure_view_fb() != 0) return 1;
-        memset(&V.entries[0], 0, sizeof V.entries[0]);
-        snprintf(V.entries[0].path, sizeof V.entries[0].path, "%s", argv[2]);
-        {
-            const char *sl = strrchr(argv[2], '/');
-            snprintf(V.entries[0].name, sizeof V.entries[0].name, "%s", sl ? sl + 1 : argv[2]);
-        }
-        V.entries[0].size = st.st_size;
-        V.entries[0].mtime = st.st_mtime;
-        V.entries[0].kind = classify_kind(V.entries[0].name, S_ISDIR(st.st_mode));
-        V.nentries = 1;
+        V.zoom = (argc > 4 && atoi(argv[4]) == 2) ? 2 : 1;
+        if (add_direct_view(argv[2], 0) != 0 || ensure_view_fb() != 0) return 1;
         V.sel = 0;
         load_current_view();
         render_ui();
@@ -1826,6 +1877,23 @@ int main(int argc, char **argv)
                argv[3], kind_label(V.view_kind), V.view_orig_w, V.view_orig_h,
                V.view_dec_w, V.view_dec_h, V.zoom, V.view_err);
         return 0;
+    }
+
+    if (argc == 7 && !strcmp(argv[1], "--test-look-preview")) {
+        V.headless = 1;
+        if (load_look_comparison(argv[2], argv[3], argv[4]) != 0) return 1;
+        render_ui();
+        if (ui_write_ppm(argv[5], V.fb, SCR_W, SCR_H) != 0) return 1;
+        nav_action(ACT_DEL, 2);
+        if (V.confirm_del || V.sel != 1) return 1;
+        nav_action(ACT_OK, 2);
+        if (V.sel != 0 || V.view_err || ui_write_ppm(argv[6], V.fb, SCR_W, SCR_H) != 0) return 1;
+        nav_action(ACT_EXIT, 2);
+        return V.exited ? 0 : 1;
+    }
+
+    if (argc == 5 && !strcmp(argv[1], "--look-preview")) {
+        if (load_look_comparison(argv[2], argv[3], argv[4]) != 0) return 1;
     }
 
     for (i = 1; i < argc; i++) {
@@ -1841,13 +1909,13 @@ int main(int argc, char **argv)
         }
     }
 
-    V.lock_fd = open("/tmp/7h-viewer.lock", O_CREAT | O_RDWR, 0644);
+    V.lock_fd = open("/tmp/7h-viewer.lock", O_CREAT | O_RDWR | O_CLOEXEC, 0644);
     if (V.lock_fd >= 0 && flock(V.lock_fd, LOCK_EX | LOCK_NB) != 0) {
         close(V.lock_fd);
         return 0;
     }
 
-    rescan_entries(NULL);
+    if (!V.look_label) rescan_entries(NULL);
 
     V.start_ms = now_ms();
     V.sleep_delta_ms = -1;
@@ -1876,28 +1944,30 @@ int main(int argc, char **argv)
     evas_object_show(V.img);
     elm_win_resize_object_add(V.win, V.img);
 
-    /* List hit zones */
-    for (i = 0; i < SCOPE_COUNT; i++) {
-        add_zone(evas, 216 + i * 116, 4, 110, 36, on_hit_scope, i,
-                 V.zones.list_zones, &V.zones.n_list_zones, 40);
-    }
-    for (i = 0; i < FLT_COUNT; i++) {
-        add_zone(evas, 10 + i * 82, FLT_Y + 2, 76, 32, on_hit_filter, i,
-                 V.zones.list_zones, &V.zones.n_list_zones, 40);
-    }
-    add_zone(evas, 590, FLT_Y + 2, 118, 32, on_hit_sort, 0,
-             V.zones.list_zones, &V.zones.n_list_zones, 40);
-    for (i = 0; i < VIS_ROWS; i++) {
-        Evas_Object *r = add_zone(evas, 6, LIST_Y + i * ROW_H, SCR_W - 16, ROW_H, on_hit_row_down, i,
-                                  V.zones.list_zones, &V.zones.n_list_zones, 40);
-        evas_object_event_callback_add(r, EVAS_CALLBACK_MOUSE_UP, on_hit_row_up, (void *)(intptr_t)i);
-    }
-    {
-        static const int bx[6] = { 10, 96, 186, 296, 410, 598 };
-        static const int bw[6] = { 78, 78, 102, 102, 114, 112 };
-        for (i = 0; i < 6; i++) {
-            add_zone(evas, bx[i], BOT_Y + 4, bw[i], 48, on_hit_list_bot, i,
+    /* List and file-management hit zones are absent in the comparison. */
+    if (!V.look_label) {
+        for (i = 0; i < SCOPE_COUNT; i++) {
+            add_zone(evas, 216 + i * 116, 4, 110, 36, on_hit_scope, i,
                      V.zones.list_zones, &V.zones.n_list_zones, 40);
+        }
+        for (i = 0; i < FLT_COUNT; i++) {
+            add_zone(evas, 10 + i * 82, FLT_Y + 2, 76, 32, on_hit_filter, i,
+                     V.zones.list_zones, &V.zones.n_list_zones, 40);
+        }
+        add_zone(evas, 590, FLT_Y + 2, 118, 32, on_hit_sort, 0,
+                 V.zones.list_zones, &V.zones.n_list_zones, 40);
+        for (i = 0; i < VIS_ROWS; i++) {
+            Evas_Object *r = add_zone(evas, 6, LIST_Y + i * ROW_H, SCR_W - 16, ROW_H, on_hit_row_down, i,
+                                      V.zones.list_zones, &V.zones.n_list_zones, 40);
+            evas_object_event_callback_add(r, EVAS_CALLBACK_MOUSE_UP, on_hit_row_up, (void *)(intptr_t)i);
+        }
+        {
+            static const int bx[6] = { 10, 96, 186, 296, 410, 598 };
+            static const int bw[6] = { 78, 78, 102, 102, 114, 112 };
+            for (i = 0; i < 6; i++) {
+                add_zone(evas, bx[i], BOT_Y + 4, bw[i], 48, on_hit_list_bot, i,
+                         V.zones.list_zones, &V.zones.n_list_zones, 40);
+            }
         }
     }
 
@@ -1906,17 +1976,19 @@ int main(int argc, char **argv)
              V.zones.view_zones, &V.zones.n_view_zones, 16);
     {
         static const int vx[6] = { 10, 128, 246, 364, 482, 600 };
-        for (i = 0; i < 6; i++) {
+        for (i = V.look_label ? 5 : 0; i < 6; i++) {
             add_zone(evas, vx[i], 434, 108, 46, on_hit_view_btn, i,
                      V.zones.view_zones, &V.zones.n_view_zones, 16);
         }
     }
 
     /* Delete confirmation modal hit zones */
-    add_zone(evas, 150, 258, 190, 48, on_hit_del_btn, 1,
-             V.zones.del_zones, &V.zones.n_del_zones, 4);
-    add_zone(evas, 380, 258, 190, 48, on_hit_del_btn, 0,
-             V.zones.del_zones, &V.zones.n_del_zones, 4);
+    if (!V.look_label) {
+        add_zone(evas, 150, 258, 190, 48, on_hit_del_btn, 1,
+                 V.zones.del_zones, &V.zones.n_del_zones, 4);
+        add_zone(evas, 380, 258, 190, 48, on_hit_del_btn, 0,
+                 V.zones.del_zones, &V.zones.n_del_zones, 4);
+    }
 
     render_ui();
 

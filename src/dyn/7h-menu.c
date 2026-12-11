@@ -460,17 +460,10 @@ static const help_entry_t HELP_TABLE[] = {
       "What it does: Sweeps the lens around infinity measuring pinpoint star energy in Live View and locks the sharpest focus step.\n"
       "How to use: Point at bright stars with lens near infinity (MF), keep tripod steady, press OK and wait ~4 seconds." },
     { "lut_develop.sh",
-      "DEVELOP A JPEG WITH A 3D LUT\n"
-      "Applies one of the project-generated, look-inspired .cube presets to the latest DCIM JPEG.\n"
-      "The graded JPEG is written to DCIM/1017HACK. Original files remain available." },
-    { "auto_lut.sh",
-      "AUTO-LUT ON NEW SHOTS\n"
-      "What it does: Keeps Live LUT active on LCD AND automatically bakes the selected LUT into a Playback-visible DCIM/1017HACK/LUT_*.JPG every time you take a new photo!\n"
-      "How to use: Toggle ON, pick any Live LUT or .7hr recipe, then shoot normally." },
-    { "lut_live.sh",
-      "LCD LUT PREVIEW\n"
-      "Applies a project LUT to an on-screen live-view overlay. Use the rear LCD. Preview does not alter a camera JPEG or video.\n"
-      "Choose Turn Live LUT Off to clear the overlay." },
+      "JPEG LOOKS\n"
+      "1. Select a look. Shoot a JPEG or RAW+JPEG with the Samsung shutter.\n"
+      "2. After the SD light clears, Preview Latest JPEG compares the original and the look. Tap the image or press OK. Close with MENU or a half-press.\n"
+      "3. Develop Latest JPEG Copy saves the look to a new JPEG in DCIM/1017HACK. Browse LUT Copies opens it." },
     { "lut3d_probe.sh",
       "HARDWARE 3D-LUT PROBE (libudd5.so)\n"
       "What it does: Runs a read-only probe of DRIMe V libudd5.so and verifies all installed 17^3 .cube LUT files on the SD card." },
@@ -566,12 +559,6 @@ static const help_entry_t HELP_TABLE[] = {
     { "onscreen.sh",
       "BOOT AUTO-SHOW 7HACK TOUCH BUTTON\n"
       "What it does: Keeps the small 7Hack button visible on LCD automatically on boot/wake (OFF by default for clean viewfinder)." },
-    { "splash.sh",
-      "BOOT CONFIRMATION SPLASH (4s TOAST)\n"
-      "What it does: Shows a clean 4-second bottom toast + SD LED blink confirming 7Hack is active at boot, then disappears automatically." },
-    { "boot_blink.sh",
-      "SD LED BOOT CONFIRMATION\n"
-      "What it does: Blinks the card activity LED when 7Hack finishes starting in background." },
     { "keysdebug.sh",
       "INPUT & TOUCH DEBUG LOGGER\n"
       "What it does: Logs raw keycodes and touch coordinates from /dev/event0-2 to /tmp/7h-keys.log for troubleshooting." },
@@ -959,8 +946,6 @@ static void spawn_detached_sh(const char *cmd_line, const char *label, int boot_
                             fwrite(outbuf, 1, nread, tf);
                             if (outbuf[nread - 1] != '\n') fputc('\n', tf);
                         }
-                        fflush(tf);
-                        fsync(fileno(tf));
                         fclose(tf);
                     }
                     if (rc != 0) {
@@ -968,8 +953,6 @@ static void spawn_detached_sh(const char *cmd_line, const char *label, int boot_
                         sf = fopen(sdlog, "a");
                         if (sf) {
                             fprintf(sf, "exit=%d cmd=%s\n", rc, cmd_line);
-                            fflush(sf);
-                            fsync(fileno(sf));
                             fclose(sf);
                         }
                         if (rc == 126 || rc == 127) {
@@ -1210,9 +1193,12 @@ static void process_evdev_key(const struct input_event *ev)
     case 35:  /* KEY_H */
         if (can_ok_exit) act = ACT_HELP;
         break;
+    case 125: /* NXKEY_S1 */
+    case 126: /* NXKEY_S2 */
+        if (ev->value == 1) nav_action(ACT_EXIT, 1);
+        return;
     case 127: /* NXKEY_MENU */
     case 1:   /* KEY_ESC */
-    case 125: /* NXKEY_S1 */
     case 183: /* NXKEY_PB */
         if (can_ok_exit) act = ACT_EXIT;
         break;
@@ -1567,7 +1553,7 @@ int main(int argc, char **argv)
         }
     }
 
-    UI.lock_fd = open("/tmp/7h-menu.lock", O_CREAT | O_RDWR, 0644);
+    UI.lock_fd = open("/tmp/7h-menu.lock", O_CREAT | O_RDWR | O_CLOEXEC, 0644);
     if (UI.lock_fd >= 0 && flock(UI.lock_fd, LOCK_EX | LOCK_NB) != 0) {
         close(UI.lock_fd);
         return 0;

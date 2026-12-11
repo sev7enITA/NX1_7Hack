@@ -293,9 +293,8 @@ grep -q 'start_result=OK' $W/s/sd/7hack/logs/start-*.txt 2>/dev/null && ok "star
 [ -f $S/opt/usr/7hack/init ] && [ -f $S/opt/usr/7hack/.complete ] && [ -x $S/opt/usr/7hack/bin/7h-keys ] \
   && grep -q 'sdtrigger cold' $S/opt/usr/7hack/log/boot.log && ok "start: payload in /opt/usr/7hack, init ran (cold)" || ko "start: payload/init"
 [ -z "$(find $S/opt/usr/7hack $W/s/run-start -name '._*' -o -name '.DS_Store' 2>/dev/null)" ] && ok "start: macOS ._ and .DS_Store files not copied to the camera" || ko "start: macOS metadata files copied"
-[ ! -f $S/opt/usr/7hack/scripts/auto/onscreen.sh ] && [ -x $S/opt/usr/7hack/scripts/auto/splash.sh ] && [ -f $S/opt/usr/7hack/scripts/auto/order ] \
-  && [ ! -f $S/opt/usr/7hack/scripts/auto/norec.sh ] && ok "start: default mods on and executable (splash only; onscreen button & preference mods are opt-in)" || ko "start: default mods"
-grep -q 'osd string 2 7Hack' $W/osd.txt && grep -q 'starting keys' $W/osd.txt && ok "start: progress is shown on the factory OSD (no EFL needed)" || ko "start: no OSD progress ($(tr '\n' '|' < $W/osd.txt))"
+[ -z "$(find "$S/opt/usr/7hack/scripts/auto" -name '*.sh' -print)" ] \
+  && [ -x "$S/opt/usr/7hack/scripts/splash.sh" ] && ok "start: banner is a standalone cold-boot step" || ko "start: unexpected auto scripts"
 [ ! -e $S/usr/local/bin/7hack-wake ] && [ ! -d $S/etc/udev ] && [ -f $W/s/sd/info.tg ] && ok "start: no rootfs file, trigger kept armed" || ko "start: rootfs touched or trigger disarmed"
 kill $(cat /tmp/7hack-keyscan.pid 2>/dev/null) 2>/dev/null || true
 # v1.3.1: upgrade preserves $D/config/ across VERSION changes
@@ -319,7 +318,6 @@ mkcam $W/u stock; echo 1 > $W/u/usb_online; USB_ONLINE=$W/u/usb_online; export U
 grep -q 'USB cable connected' $W/u/sd/7hack/logs/start-*.txt 2>/dev/null && [ ! -d $W/u/sys/opt/usr/7hack ] \
   && grep -q 'USB cable connected' $W/osd.txt && ok "start: USB cable in -> nothing started, said on the OSD" || ko "start: USB guard"
 mkcam $W/r stock; startrun $W/r; R=$W/r/sys/opt/usr/7hack
-[ ! -f /tmp/7hack-splash.done ] && ok "init: does not run auto/ itself (7h-keys does: no double splash)" || ko "init: ran auto/ scripts"
 # update from an older version (pre-1.0.3): legacy auto/onscreen.sh present without .v103_clean_osd,
 # splash.sh not yet active, norec.sh in mods.off, boot_blink.sh ticked, and telnet.pw exists
 rm -f $R/scripts/auto/splash.sh $R/state/.v103_clean_osd; mkdir -p $R/state; echo "s h" > $R/state/telnet.pw
@@ -330,8 +328,8 @@ echo 1.0.3-next > $W/r/sd/7hack/VERSION
 rm -f $W/r/sd/7hack/logs/start-*.txt; kill $(cat /tmp/7hack-keyscan.pid 2>/dev/null) 2>/dev/null || true; startrun $W/r
 [ "$(cat $R/VERSION)" = 1.0.3-next ] && [ ! -f $R/scripts/auto/onscreen.sh ] && [ -f $R/state/previous-auto/onscreen.sh ] && grep -qx 'norec.sh' $R/state/mods.off && [ -f $R/state/telnet.pw ] && [ -d $R.prev ] \
   && ok "start: update keeps user state and previous payload" || ko "start: update lost user state"
-[ -x $R/scripts/auto/splash.sh ] \
-  && ok "start: update re-enables default mod (splash.sh) while respecting mods.off" || ko "start: default splash.sh not enabled after update"
+[ ! -f "$R/scripts/auto/splash.sh" ] && [ -x "$R/scripts/splash.sh" ] \
+  && ok "start: update keeps splash outside auto scripts" || ko "start: splash setup after update"
 [ ! -f $R/scripts/auto/boot_blink.sh ] && [ -f $R/state/previous-auto/boot_blink.sh ] \
   && ok "start: beta pauses inherited auto mods and keeps their record" || ko "start: inherited auto mods not isolated"
 kill $(cat /tmp/7hack-keyscan.pid 2>/dev/null) 2>/dev/null || true

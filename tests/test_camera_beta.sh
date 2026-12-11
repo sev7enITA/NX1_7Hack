@@ -91,6 +91,10 @@ test "$(cat "$OPTU/7hack/state/carry")" = saved
 test "$(cat "$OPTU/7hack.prev/VERSION")" = old
 echo 'PASS supported activation preserves state and previous payload'
 
+test ! -f "$OPTU/7hack/scripts/auto/splash.sh"
+test ! -f "$OPTU/7hack/scripts/auto/boot_blink.sh"
+echo 'PASS startup excludes persistent splash and LED scripts'
+
 cat > "$TMP/bin/prefman" <<'PREF'
 #!/bin/sh
 case "$1" in
@@ -112,7 +116,7 @@ grep -q start_result=RESTORED "$RUN/start.log"
 echo 'PASS recovery verifies preference and disables next boot'
 
 mkdir -p "$TMP/runtime/scripts" "$TMP/runtime/bin" "$SD/DCIM/100PHOTO"
-for name in env stack_common stop_job bulb ettr jpeg_comp; do cp "$SCRIPTS/$name.sh" "$TMP/runtime/scripts/"; done
+for name in env stack_common stop_job bulb ettr jpeg_comp splash lut_develop EV_OK; do cp "$SCRIPTS/$name.sh" "$TMP/runtime/scripts/"; done
 ln -sf "$TEST_BUSYBOX" "$TMP/runtime/bin/busybox"
 ln -sf "$TEST_JOB_CTL" "$TMP/runtime/bin/7h-ctl"
 cat > "$TMP/runtime/bin/popup_timeout" <<'MSG'
@@ -195,3 +199,58 @@ test "${selected##*/}" = SAM_0001.JPG
 sh "$SEVENH_D/scripts/jpeg_comp.sh" set none && { echo 'FAIL camera rejection announced success'; exit 1; }
 test ! -e "$SEVENH_D/config/jpeg_comp"
 echo 'PASS chronological selection and JPEG preset rejection'
+
+cat > "$SEVENH_D/bin/7h-popup" <<'POPUP'
+#!/bin/sh
+printf '%s | %s\n' "$1" "$2" >> "$TEST_POPUP_LOG"
+POPUP
+cat > "$TMP/bin/monitor" <<'MONITOR'
+#!/bin/sh
+printf '%s\n' "$*" >> "$CAMERA_LOG"
+printf '\000%s\n' "$TEST_MONITOR"
+MONITOR
+chmod +x "$SEVENH_D/bin/7h-popup" "$TMP/bin/monitor"
+cp "$ROOT/VERSION" "$SEVENH_D/VERSION"
+export TEST_POPUP_LOG="$TMP/popup.log" SEVENH_SPLASH_MARKER="$TMP/splash"
+boot_splash() {
+  NX7_BOOT=1 SEVENH_ST="$TMP/bin/monitor" TEST_MONITOR="$1" sh "$SEVENH_D/scripts/splash.sh"
+}
+boot_splash EVF
+test ! -e "$TEST_POPUP_LOG"
+boot_splash LCD
+boot_splash LCD
+test "$(cat "$TEST_POPUP_LOG")" = "Powered by 7Hack v$(cat "$ROOT/VERSION") | 3"
+! grep -q 'app led' "$CAMERA_LOG"
+echo 'PASS splash appears once on the ready LCD and never requests LED or display changes'
+
+cat > "$SEVENH_D/bin/7h-stack" <<'COPY'
+#!/bin/sh
+printf '%s | %s\n' "$1" "$4" >> "$TEST_JOB_LOG"
+printf 'graded JPEG\n' > "$3"
+COPY
+cat > "$SEVENH_D/bin/7h-viewer" <<'VIEWER'
+#!/bin/sh
+test "$1" = --look-preview && test -s "$2" && test -s "$3" &&
+  printf 'compare %s | %s\n' "$2" "$4" >> "$TEST_JOB_LOG"
+VIEWER
+chmod +x "$SEVENH_D/bin/7h-stack" "$SEVENH_D/bin/7h-viewer"
+export TEST_JOB_LOG="$TMP/look.log"
+SRC="$SD/DCIM/100PHOTO/SAM_0001.JPG"
+printf 'original JPEG\n' > "$SRC"
+SEVENH_ST="$TMP/bin/monitor" TEST_MONITOR=LCD
+export SEVENH_ST TEST_MONITOR
+LUT_SCRIPT="$SEVENH_D/scripts/lut_develop.sh"
+sh "$LUT_SCRIPT" select builtin:tri-x 'Punchy B&W'
+test ! -e "$TEST_JOB_LOG"
+should_have=$(find "$SD/DCIM" -type f | wc -l)
+busybox setsid sh "$LUT_SCRIPT" preview
+test "$(find "$SD/DCIM" -type f | wc -l)" = "$should_have"
+grep -Fxq "lut-preview | $SRC" "$TEST_JOB_LOG"
+grep -Fxq "compare $SRC | Punchy B&W" "$TEST_JOB_LOG"
+busybox setsid sh "$LUT_SCRIPT" develop
+grep -Fxq "lut | $SRC" "$TEST_JOB_LOG"
+test "$(cat "$SRC")" = 'original JPEG'
+test "$(cat "$SD/DCIM/1017HACK/LUT_0001.JPG")" = 'graded JPEG'
+test ! -e "$SEVENH_BUSY_FILE"
+test -z "$(find /tmp -maxdepth 1 -name '7h-look.*')"
+echo 'PASS selecting a look is idle, preview is temporary, and full-size export preserves the original'

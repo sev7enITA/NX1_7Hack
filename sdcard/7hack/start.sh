@@ -4,9 +4,7 @@
 #               $H/logs/start-*.txt  on the SD card; $RUN/start.log in RAM
 # Normal start does not change p10, firmware or photos. Explicit recovery only restores journaled preferences.
 #
-# 0.8: every step is shown on the factory OSD (the green text of the dfmsd daemon that the info.tg trigger
-# starts: it needs no EFL and works whatever the display setting) and written to the SD card, so whatever
-# fails on a real camera is visible and on the card.
+# Normal startup is silent until the one-shot version banner. Recovery uses the factory OSD.
 RUN=${RUN:-/tmp/7hack-run}
 H=${H:-/mnt/mmc/7hack}
 SD=${SD:-$(dirname "$H")}
@@ -22,7 +20,6 @@ save() {   # log + 7h-keys report/debug on the SD card
   cp "$L" "$H/logs/start-$(date '+%Y%m%d-%H%M%S').txt" 2>/dev/null
   cp /tmp/7h-keys.status "$H/logs/7h-keys-status.txt" 2>/dev/null
   cp /tmp/7h-keys.log "$H/logs/7h-keys-debug.txt" 2>/dev/null
-  sync
 }
 # Progress on the factory OSD: best effort, never blocks (timeout 3 s). Lines 2..7, then wrap.
 OSDN=${OSDN:-2}
@@ -42,7 +39,6 @@ popup() {
 }
 
 log "7Hack start $V uptime=$(cut -d' ' -f1 /proc/uptime 2>/dev/null) usb=$(cat /sys/devices/platform/jack/usb_online 2>/dev/null)"
-osd "7Hack $V: SD trigger OK, starting..."
 
 # 0. kill switch (a file on the card) and the USB cable
 if [ -f "$SD/7hack-off" ]; then
@@ -99,7 +95,6 @@ install_failed() {
 }
 
 if [ "$(cat "$D/VERSION" 2>/dev/null)" != "$V" ] || [ ! -f "$D/.complete" ]; then
-  osd "1/3 installing 7Hack $V in camera user storage..."
   (
     set -e
     test -s "$RUN/payload/init"
@@ -137,27 +132,15 @@ if [ "$(cat "$D/VERSION" 2>/dev/null)" != "$V" ] || [ ! -f "$D/.complete" ]; the
   log "payload staged at $D"
 fi
 
-# The beta starts only its splash automatically. Keep prior settings for recovery.
+# Retire old startup commands, including copies left by a previous session.
 mkdir -p "$D/scripts/auto" "$D/state" || install_failed
-if [ -f "$D/scripts/defaults" ]; then
-  while IFS= read -r m; do
-    case "$m" in splash.sh) ;; *) continue ;; esac
-    [ -f "$D/scripts/$m" ] || continue
-    grep -Fxq "$m" "$D/state/mods.off" 2>/dev/null && continue
-    if [ ! -f "$D/scripts/auto/$m" ]; then
-      cp "$D/scripts/$m" "$D/scripts/auto/$m" && chmod 0755 "$D/scripts/auto/$m"
-    fi
-  done < "$D/scripts/defaults"
-fi
+rm -f "$D/scripts/auto/splash.sh" "$D/scripts/auto/boot_blink.sh" \
+      "$D/scripts/auto/auto_lut.sh" "$D/scripts/auto/hud.sh" \
+      "$D/scripts/auto/precapture.sh" || install_failed
 
-# 3. Leave factory mode the way the field-validated installer does (SIGKILL, then 2 s): the factory OSD goes
-#    away and the screen is clean for the on-screen button and the popups. No display switching here.
-#    (This is the last OSD line: the factory OSD is gone after the kill.)
-osd "2/3  starting keys and gestures..."
+# Dismiss the factory OSD before starting the watcher and drawing the banner.
 $BB killall -KILL dfmsd 2>/dev/null; sleep ${FACTORY_EXIT_WAIT:-2}
 
-# 4. Start: 7h-keys (keys + touch gestures) runs the enabled mods (7Hack button, splash) itself. The popup of
-#    the splash is the "3/3 done" message.
 cd /
 /bin/sh "$D/init" sdtrigger >> "$L" 2>&1
 sleep ${START_SETTLE:-4}
@@ -168,16 +151,15 @@ else
   log "7h-keys not ready (pid: ${KP:-none}); no further mods started"
   R=NO_KEYS
 fi
-sleep ${BUTTON_WAIT:-2}
-OS=$(for d in /proc/[0-9]*; do tr '\0' ' ' < $d/cmdline 2>/dev/null | grep -E "$D/bin/(7h-button|onscreen_key)" >/dev/null && echo "$d"; done | head -1)
-log "on-screen 7Hack button: $( [ -n "$OS" ] && echo running || echo NOT running)"
 log "mods enabled: $(ls "$D/scripts/auto" 2>/dev/null | $BB tr '\n' ' ')"
 log "boot.log:"; tail -n 5 "$D/log/boot.log" >> "$L" 2>/dev/null
 log "start_result=$R"
-save
-if [ "$R" = OK ]; then
-  exit 0
+if [ "$R" = OK ] && [ -z "${NO_OSD:-}" ]; then
+  NX7_BOOT=1 SEVENH_D="$D" "$D/scripts/splash.sh" >> "$L" 2>&1 ||
+    log "splash_result=FAILED"
 fi
+save
+[ "$R" != OK ] || exit 0
 popup "7Hack $V: input watcher did not start. See 7hack/logs." 8
 if [ "$updated" -eq 1 ] && [ "$previous" -eq 1 ]; then
   # The failed tree and its logs remain available. Never start the older version in this boot.

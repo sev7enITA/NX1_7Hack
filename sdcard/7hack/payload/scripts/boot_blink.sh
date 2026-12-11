@@ -1,5 +1,3 @@
 #!/bin/sh
-. /opt/usr/7hack/scripts/env.sh
-# Mod (checkbox): blink the card LED at every power-on
-7h-ctl st "app led blink 3" >/dev/null 2>&1
-is_auto || msg "Boot LED blink ON" 2
+# Retained for old saved menu entries. This beta never requests an LED blink at boot.
+exit 0

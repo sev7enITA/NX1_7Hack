@@ -5,17 +5,6 @@
 #   chk|<LABEL>|<SCRIPT>|<HINT>
 #   act|<LABEL>|<SCRIPT [ARGS]>|<HINT>
 
-cat|MODS|MODS|Mods
-grp|Boot & Core
-chk|7Hack On-Screen Btn|onscreen.sh|Floating 7Hack touch pill on LCD
-chk|Translucent EFL HUD|hud.sh|Guides and live exposure scopes
-chk|Splash at Boot|splash.sh|Startup banner and LED blink
-chk|LED Blink at Boot|boot_blink.sh|SD LED confirmation at cold boot
-chk|Input Debug Log|keysdebug.sh|Log keys and touch events to RAM
-grp|Auto & Misc
-chk|Live-View Buffer|precapture.sh|Keep up to 10 preview JPEGs in RAM
-chk|Samsung Screenshots|screenshot.sh|Save OSD PNG/JPG to SD root
-
 cat|SHOOT|SHOOT|Shooting
 grp|JPEG Stack
 act|Shoot & Stack JPEG 1.4x|superres.sh 1.4 4|Request 4 frames, then align and upscale
@@ -28,12 +17,7 @@ act|Trigger: 5s Countdown|trigger_mode.sh countdown5|Use 5..4..3..2..1 timer bef
 act|Stop Active Job|stop_job.sh|Cancel running capture/stack & clear busy status
 grp|Exposure Tools
 act|ETTR Exposure Estimate|ettr.sh|Suggest 1/3-EV clicks for manual adjustment
-chk|Live-View Buffer|precapture.sh|Keep up to 10 preview JPEGs in RAM
-act|Save Buffered Frames|precapture.sh flush|Manually copy preview JPEGs to SD
-act|Disable Samsung Quick View|film_mode.sh|Save the current preference and request off
-act|Restore Samsung Quick View|off_film_mode.sh|Restore the saved Quick View value
 grp|In-Cam Stack
-act|JPEG Lighten Blend|live_composite.sh|Blend bright pixels from recent JPEGs
 act|JPEG Frame Average|live_nd.sh|Average recent JPEGs for motion blur
 act|JPEG Horizon Blend|live_gnd.sh|Blend 2 exposed JPEGs with a feathered edge
 act|Astro Stack + Dark|astro_stack.sh|Dark-frame subtract + sigma clip
@@ -42,112 +26,34 @@ act|Focus Merge (JPEG)|focus_merge.sh|Combine focus planes in-camera
 grp|Timers & AE
 act|Bulb Timer (Lab)|bulb.sh|Hold timed shutter in M + BULB
 act|AE Bracket Trigger (Lab)|hdr.sh|Select Samsung AE Bracket first
-act|Intervalometer|intervalometer.sh|Simple N-frame shot interval
 grp|JPEG Export
 act|Re-Enc Last: None Q100|jpeg_comp.sh recompress none|Export latest DCIM photo Q100 4:4:4
 act|Re-Enc Last: Low Q96|jpeg_comp.sh recompress low|Export latest DCIM photo Q96 4:4:4
 act|Re-Enc Last: Med Q88|jpeg_comp.sh recompress med|Export latest DCIM photo Q88 4:2:2
 act|Re-Enc Last: High Q75|jpeg_comp.sh recompress high|Compress latest photo Q75 4:2:0
 
-cat|VIDEO|VIDEO|Movie & Cine
-grp|Scopes & HUD
-act|Scope: Waveform|scopes.sh waveform|Luminance waveform monitor overlay
-act|Scope: False Color|scopes.sh falsecolor|IRE exposure false-color overlay
-act|Guide: Cinema 2.39|hud.sh guide 239|Anamorphic 2.39:1 frame lines
-act|Guide: Vertical 9:16|hud.sh guide 916|Social vertical 9:16 frame lines
-act|Shutter-Angle Calc|angle.sh|Compute 180-deg shutter speed
-grp|Rig & HDMI
-act|Clean Video (No OSD)|display.sh lcd video|Hide overlays on rear LCD
-act|Restore LCD OSD|display.sh lcd on|Bring Samsung OSD back on LCD
-
-cat|FOCUS|FOCUS|Focus & AF
-grp|Contrast AF
-act|Contrast AF: Center (Lab)|precision_af.sh center|Measure contrast in center region
-act|Contrast AF: Upper (Lab)|precision_af.sh upper|Measure contrast in a fixed upper region
-act|Live Dual Peaking HUD|scopes.sh peaking|Cyan/Magenta peaking + sharpness bar
-act|Turn Focus HUD Off|scopes.sh none|Disable live peaking HUD overlay
-grp|Astro & Pts
+cat|FOCUS|FOCUS|Focus Tools
+grp|Position
 act|Show Focus Position|focus_pos.sh|Read current lens step count
-act|Save Infinity (INF)|focus_mem.sh set INF|Store current focus as INF preset
-act|Go to Infinity (INF)|focus_mem.sh go INF|Move lens to saved INF preset
-grp|A/B Memory
-act|Set Focus Point A|focus_mem.sh set A|Save lens position to slot A
-act|Set Focus Point B|focus_mem.sh set B|Save lens position to slot B
-act|Go to Focus A|focus_mem.sh go A|Jump lens back to focus A
-act|Go to Focus B|focus_mem.sh go B|Jump lens back to focus B
-grp|Focus Stack
+grp|JPEG Merge
 act|Focus Merge (JPEG)|focus_merge.sh|Blend sharpest planes in DCIM
 
 cat|LOOK|LOOK|Look & Color
-grp|LUT Looks
-act|BlockBuster-S|lut_develop.sh lumix_blockbuster|Cinema teal shadows & amber highlights
-act|Smoky Color-S|lut_develop.sh lumix_smoky|Matte blacks & muted slate-warm tones
-act|Bloom|lut_develop.sh lumix_bloom|Airy high-key lift with crisp whites
-act|Backlight-N|lut_develop.sh lumix_backlight|Warm sunlit veil for backlit scenes
-act|Nisebeni|lut_develop.sh lumix_nisebeni|Red-tinted shadows & deep tuned greens
-act|L.ClassicNeo|lut_develop.sh lumix_classic_neo|Nostalgic 70s ivory-cyan film palette
-act|L.Monochrome D|lut_develop.sh lumix_mono_d|Dynamic high-contrast monochrome print
-grp|Film Looks
-act|Classic Chrome|lut_develop.sh fuji_classic_chrome|Subdued saturation & deep cyan shadows
-act|Classic Neg|lut_develop.sh fuji_classic_neg|Superia street look with crisp contrast
-act|Velvia Vivid|lut_develop.sh fuji_velvia|Rich slide-film color & deep blacks
-act|Eterna Cinema|lut_develop.sh fuji_eterna|Soft low-sat cinema log-style print
-act|Nostalgic Neg|lut_develop.sh fuji_nostalgic_neg|Warm amber highlights & creamy shadows
-act|Reala Ace|lut_develop.sh fuji_reala_ace|Faithful color with punchy S-curve
-act|Acros B&W|lut_develop.sh fuji_acros|Smooth monochrome with deep sky tones
-act|Portra 400|lut_develop.sh builtin:portra|Warm lifted skin-tone film emulation
-act|Tri-X 400|lut_develop.sh builtin:tri-x|Classic punchy black & white grain look
-act|Rec.709 S-Curve|lut_develop.sh builtin:rec709|Balanced broadcast contrast LUT
-grp|Live LUT
-act|Live: BlockBuster-S|lut_live.sh lumix_blockbuster|Real-time LCD LUMIX BlockBuster-S
-act|Live: Smoky Color-S|lut_live.sh lumix_smoky|Real-time LCD LUMIX Smoky Color-S
-act|Live: Bloom|lut_live.sh lumix_bloom|Real-time LCD LUMIX Bloom look
-act|Live: Backlight-N|lut_live.sh lumix_backlight|Real-time LCD LUMIX Backlight-N
-act|Live: Nisebeni|lut_live.sh lumix_nisebeni|Real-time LCD LUMIX Nisebeni look
-act|Live: L.ClassicNeo|lut_live.sh lumix_classic_neo|Real-time LCD LUMIX L.ClassicNeo
-act|Live: ClassicNeg|lut_live.sh fuji_classic_neg|Real-time LCD Fuji Classic Neg
-act|Live: Chrome|lut_live.sh fuji_classic_chrome|Real-time LCD Fuji Classic Chrome
-act|Live: Velvia|lut_live.sh fuji_velvia|Real-time LCD Fuji Velvia Vivid
-act|Live: Eterna|lut_live.sh fuji_eterna|Real-time LCD Fuji Eterna Cinema
-act|Live: Reala Ace|lut_live.sh fuji_reala_ace|Real-time LCD Fuji Reala Ace
-act|Live: Acros B&W|lut_live.sh fuji_acros|Real-time LCD Fuji Acros B&W
-act|Browse LUT Photos|viewer.sh 7hack lut|View LUT-developed JPEGs (newest first)
-act|Turn Live LUT Off|lut_live.sh off|Disable real-time LCD LUT preview
-
-cat|DISP|DISP|Display & HUD
-grp|HUD & Scopes
-chk|Translucent EFL HUD|hud.sh|Toggle overlay process
-act|Scope: Waveform|scopes.sh waveform|Real-time luma waveform
-act|Scope: RGB Parade|scopes.sh parade|Real-time R/G/B parade channels
-act|Scope: False Color|scopes.sh falsecolor|Color-coded IRE exposure map
-act|Scope: Zebra+Peaking|scopes.sh zebra|Clipping zebras & edge peaking
-act|Scope: Histogram|scopes.sh histogram|Live RGB/Luma distribution
-act|Turn Scopes Off|scopes.sh none|Disable active scope pass
-grp|Rear LCD Out
-act|Rear LCD Off (60s)|display.sh lcd off 60|Blank rear panel during timelapse
-act|Rear: Video Only|display.sh lcd video|Clean feed on rear LCD
-act|Rear: Info OSD Only|display.sh lcd osd|Hide live image on rear LCD
-act|Rear: Normal Mode|display.sh lcd on|Restore standard LCD view
-act|Hide 7Hack Button|off_onscreen.sh|Clean view: dismiss floating pill
-act|Show 7Hack Button|button_show.sh|Show floating 7Hack touch button
-grp|EVF & Lapse
-act|EVF: Video Only|display.sh evf video|Clean feed in electronic finder
-act|EVF: Normal Mode|display.sh evf on|Restore standard EVF view
-grp|Ghost Align
-act|Ghost: Full (38% Ref)|ghost.sh full|Freeze ref frame at 38% to align next shot
-act|Ghost: Pano Right ->|ghost.sh edge-r|Show right 30% on left to pan right
-act|Ghost: Pano Left <-|ghost.sh edge-l|Show left 30% on right to pan left
-act|Ghost: Pano Down v|ghost.sh edge-b|Show bottom 30% on top to tilt down
-act|Ghost Overlay Off|ghost.sh off|Dismiss active ghost alignment overlay
-
+grp|JPEG Look
+act|Preview Latest JPEG|lut_develop.sh preview|Compare original and selected look on the rear LCD
+act|Develop Latest JPEG Copy|lut_develop.sh develop|Save a full-size copy to DCIM/1017HACK
+act|Browse LUT Copies|viewer.sh 7hack lut|Open developed copies in 7Hack Viewer
+grp|Select Look
+act|Select: Punchy B&W|lut_develop.sh select builtin:tri-x 'Punchy B&W'|Select a high-contrast monochrome look
+act|Select: Muted Chrome|lut_develop.sh select fuji_classic_chrome 'Muted Chrome'|Select a muted look with cool shadows
+act|Select: Warm Print|lut_develop.sh select builtin:portra 'Warm Print'|Select a warm, soft-contrast look
+act|Select: Teal & Amber|lut_develop.sh select lumix_blockbuster 'Teal & Amber'|Select a look with cool shadows and warm highlights
 
 cat|SYS|SYS|System
 grp|Status & Log
 act|SD File Browser (+Hid)|viewer.sh all all|Explore all SD files, hidden & logs
 act|Browse All DCIM Shots|viewer.sh dcim img|View camera & 7Hack photos newest first
-act|Hardware Self-Test|selftest.sh|Verify LCD, LV tap, AF, HUD & stack
 act|Camera Status|status.sh|FW, battery, RAM & free SD MB
-act|List Active Mods|mods_list.sh|Show scripts enabled in auto/
 act|Save Logs to SD|save_logs.sh|Dump dmesg & 7h logs to card
 act|Stop Active Job|stop_job.sh|Cancel running capture/stack & clear busy status
 grp|Safety & Info
@@ -157,7 +63,5 @@ act|About & Credits|about.sh|7Hack version, license & authors
 grp|Quick Guides
 act|Guide: Controls & Help|guide.sh controls|Shortcuts, dials, touch & ? GUIDE button
 act|Guide: JPEG Stack|guide.sh superres|Shoot or merge JPEG frames at 1x/1.4x/2x
-act|Guide: Ghost & Pano|guide.sh ghost|How to use Onion-Skin & Pano Edge guides
 act|Guide: Contrast AF|guide.sh focus|Fixed focus regions and manual focus merge
-act|Guide: JPEG LUTs|guide.sh luts|Separate LCD preview and JPEG export
-act|Guide: LCD Scopes|guide.sh video|Waveform, zebras and framing guides
+act|Guide: JPEG LUTs|guide.sh luts|Select, compare and develop a JPEG copy

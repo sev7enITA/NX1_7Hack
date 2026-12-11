@@ -14,7 +14,7 @@ case "$1" in
     TXT="CONTRAST AF: Center and Upper are fixed regions. Contrast AF is experimental. Check focus in the captured image."
     ;;
   luts)
-    TXT="JPEG LUTs: Preview changes the display overlay. Develop saves a separate graded JPEG in DCIM/1017HACK."
+    TXT="Select a look. Shoot a JPEG, then Preview Latest JPEG to compare with OK. Develop Latest JPEG Copy saves to DCIM/1017HACK."
     ;;
   video)
     TXT="LCD TOOLS: Show waveform, false color, zebras or framing guides. Use the rear LCD and select Scopes Off when done."

@@ -44,9 +44,6 @@ case "${1:-list}" in
     mkdir -p "$D/state"
     echo "$NAME" > "$D/state/active_recipe"
     [ -n "$LUT" ] && echo "$LUT" > "$D/state/active_lut"
-    if [ -n "$LUT" ] && [ -z "$SEVENH_DRY_HUD" ] && [ -x "$D/scripts/lut_live.sh" ]; then
-      NX7_BOOT=1 SEVENH_FAST_TEST=1 "$D/scripts/lut_live.sh" "$LUT" >/dev/null 2>&1 || true
-    fi
     echo "recipe_applied name=$NAME prefs=$APPLIED lut=${LUT:-none}"
     if [ -n "$LUT" ]; then
       msg "Recipe $NAME applied ($APPLIED prefs, LUT: $LUT)" 4

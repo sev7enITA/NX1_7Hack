@@ -13,7 +13,7 @@ run_stack() {
   shift
   case "$operation" in
     composite|nd|focus-merge) out=$1 ;;
-    astro|superres|lut|recompress) out=$2 ;;
+    astro|superres|lut|lut-preview|recompress) out=$2 ;;
     gnd) out=$3 ;;
     *) return 2 ;;
   esac
@@ -21,7 +21,7 @@ run_stack() {
   JOB_OUTPUT_TMP="$out.7h-part.$$"
   case "$operation" in
     composite|nd|focus-merge) shift; set -- "$operation" "$JOB_OUTPUT_TMP" "$@" ;;
-    astro|superres|lut|recompress)
+    astro|superres|lut|lut-preview|recompress)
       first=$1; shift 2; set -- "$operation" "$first" "$JOB_OUTPUT_TMP" "$@" ;;
     gnd)
       first=$1; second=$2; shift 3; set -- "$operation" "$first" "$second" "$JOB_OUTPUT_TMP" "$@" ;;
