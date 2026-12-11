@@ -7,6 +7,8 @@
 
 **Release status.** v1.5.1 remains an experimental snapshot. The project is preparing a smaller camera-test beta with startup, recovery and cancellation updates. The beta package will be evaluated on the camera before a public release.
 
+**Camera-test observation.** In an early private test, the Live LUT overlay produced no visible change on the rear LCD and the camera controls became unresponsive after capture. Private follow-up testing focuses on normal shooting, a before/after comparison of a captured JPEG and separate JPEG export. Treat Live LUT as experimental.
+
 ## Verification status
 
 | Workflow | Available evidence |
