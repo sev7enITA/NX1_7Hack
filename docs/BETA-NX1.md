@@ -1,4 +1,4 @@
-# 7Hack 1.5.2-beta.4 camera test
+# 7Hack 1.5.2-beta.5 camera test
 
 Private test package for Samsung NX1 with Samsung firmware 1.41. Use the same ZIP for the startup, shooting and post-capture tests. The SD contains [Italian setup and test steps](../sdcard/PROVA-NX1.txt) and [recovery steps](../sdcard/RESTORE.txt).
 

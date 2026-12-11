@@ -1081,28 +1081,22 @@ else
   ko "v1.3.2 capture ($CAP_FB_OUT | $CAP_RAW_OUT)"
 fi
 
-# 9. v1.3.3 regression: telnet default engineering password (sev7en@lab) + SD telnet_pass.txt + LCD/EFL guards
+# 9. Lab Telnet requires explicit opt-in and a dedicated password.
 TN_D="$W/tn_d"; TN_SD="$W/tn_sd"
 mkdir -p "$TN_D/state" "$TN_SD/7hack"
-TN_OUT=$(PATH="$P/bin:$PATH" SEVENH_D="$P" SEVENH_SD="$TN_SD" sh -c '
-  pidof() { return 0; }
+TN_OUT=$(SEVENH_SD="$TN_SD" sh -c '
+  msg() { echo "$*"; }
   D="'"$TN_D"'"
   . "'"$P/scripts/telnet_start.sh"'"
-  telnet_start
-  OK_DEF=$(printf "sev7en@lab\necho DEF_OK\n" | SHELL_AFTER_LOGIN="/bin/sh" BB="'"$P/bin/busybox"'" SEVENH_D="'"$TN_D"'" sh "'"$P/scripts/tlogin.sh"'" 2>&1 || true)
-  BAD_DEF=$(printf "wrongpw123\necho BAD_OK\n" | SHELL_AFTER_LOGIN="/bin/sh" BB="'"$P/bin/busybox"'" SEVENH_D="'"$TN_D"'" sh "'"$P/scripts/tlogin.sh"'" 2>&1 || true)
-  printf "custom99\n" > "'"$TN_SD/7hack/telnet_pass.txt"'"
-  telnet_start
-  OK_CUS=$(printf "custom99\necho CUS_OK\n" | SHELL_AFTER_LOGIN="/bin/sh" BB="'"$P/bin/busybox"'" SEVENH_D="'"$TN_D"'" sh "'"$P/scripts/tlogin.sh"'" 2>&1 || true)
-  echo "$OK_DEF | $BAD_DEF | $OK_CUS"
+  telnet_start && exit 1
+  touch "$SEVENH_SD/7hack-lab-telnet"
+  telnet_start && exit 1
+  test ! -e "$D/state/telnet.pw"
 ' 2>&1)
-if has "$TN_OUT" "DEF_OK" && ! has "$TN_OUT" "BAD_OK" && has "$TN_OUT" "CUS_OK" && \
-   grep -q "monitor_sure_lcd" "$ROOT/sdcard/7hack/payload/scripts/telnet_pw.sh" && \
-   grep -q "efl_begin" "$ROOT/sdcard/7hack/payload/scripts/telnet_pw.sh" && \
-   grep -q "efl_begin" "$ROOT/sdcard/7hack/payload/scripts/webremote_pw.sh"; then
-  ok "v1.3.3 telnet: seeds sev7en@lab default, supports SD telnet_pass.txt & LCD/EFL popup guards"
+if has "$TN_OUT" "marker" && has "$TN_OUT" "unique 16+"; then
+  ok "Lab Telnet fails closed without opt-in and dedicated password"
 else
-  ko "v1.3.3 telnet ($TN_OUT)"
+  ko "Lab Telnet opt-in ($TN_OUT)"
 fi
 
 # 10. v1.3.3 regression: persistent SD trace.log in 7h-menu, save_logs.sh & cam-test.py syntax
@@ -1116,43 +1110,13 @@ else
   ko "v1.3.3 telemetry"
 fi
 
-# 11. v1.3.4 regression: real NX1 mlan0 net_ip + webremote default sev7en@lab auto-seed + ppu-test 0xFB2E4AE0
-WR_D="$W/wr_d"; WR_SD="$W/wr_sd"
-cp -R "$P" "$WR_D"
-rm -f "$WR_D/state/httpd.conf"
-mkdir -p "$WR_SD/7hack/logs"
-cat > "$WR_D/bin/mock-ip" <<'IPMOCK'
-#!/bin/sh
-case "$*" in
-  *"show mlan0"*) echo "    inet 192.168.188.52/24 brd 192.168.188.255 scope global mlan0" ;;
-esac
-IPMOCK
-chmod +x "$WR_D/bin/mock-ip"
-WR_OUT=$(PATH="$WR_D/bin:$PATH" SEVENH_D="$WR_D" SEVENH_SD="$WR_SD" SEVENH_IP="$WR_D/bin/mock-ip" sh -c '
-  . "'"$ROOT/sdcard/7hack/payload/scripts/env.sh"'" 2>/dev/null || true
-  efl_begin() { :; }; efl_end() { :; }; msg() { echo "MSG: $1"; }
-  D="'"$WR_D"'"
-  echo "NET_IP=$(net_ip)"
-  mkdir -p "$D/state"
-  H=$(busybox httpd -m "sev7en@lab" 2>/dev/null)
-  printf "A:*\n/:7hack:%s\n" "$H" > "$D/state/httpd.conf"
-  grep -q "^/:7hack:." "$D/state/httpd.conf" && echo "HTTPD_SEED_OK"
-' 2>&1)
-rm -f "$WR_D/state/httpd.conf"
-WR_REAL=$(PATH="$WR_D/bin:$PATH" SEVENH_D="$WR_D" SEVENH_SD="$WR_SD" SEVENH_IP="$WR_D/bin/mock-ip" sh "$ROOT/sdcard/7hack/payload/scripts/webremote.sh" 2>&1 || true)
-kill "$(cat /tmp/7hack-httpd.pid 2>/dev/null)" 2>/dev/null || true
-rm -f /tmp/7hack-httpd.pid
-if grep -q "mlan0" "$ROOT/sdcard/7hack/payload/scripts/env.sh" && \
-   grep -q "net_ip" "$ROOT/sdcard/7hack/payload/scripts/telnet_now.sh" && \
-   grep -q "net_ip" "$ROOT/sdcard/7hack/payload/scripts/webremote.sh" && \
-   has "$WR_OUT" "NET_IP=192.168.188.52" && \
-   has "$WR_OUT" "HTTPD_SEED_OK" && \
-   grep -q "^/:7hack:." "$WR_D/state/httpd.conf" && \
-   ! grep -rn 'busybox nice' "$ROOT/sdcard/7hack/" >/dev/null 2>&1 && \
+# 11. The Studio launcher binds only to the loopback interface.
+if grep -Fq 'httpd -f -p 127.0.0.1:8080' "$ROOT/sdcard/7hack/payload/scripts/webremote.sh" &&
+   grep -Fq '7hack-ssh' "$ROOT/sdcard/7hack/payload/scripts/webremote.sh" &&
    has "$OUT_PPU" "max_ddr=0xFFF00000"; then
-  ok "v1.3.4 mlan0 & hardware LV: detects mlan0 IP, seeds webremote sev7en@lab & PPU decodes 0xFB2E4AE0"
+  ok "Web Studio is restricted to the SSH tunnel and the PPU fixture decodes correctly"
 else
-  ko "v1.3.4 mlan0 ($WR_OUT | $WR_REAL | $OUT_PPU)"
+  ko "Web Studio binding or PPU fixture ($OUT_PPU)"
 fi
 
 # 12. v1.4.0 regression: 7h-ctl wait-shutter evdev (S1 ignore, S2 press, MENU cancel, no-evdev fallback)
@@ -1369,7 +1333,7 @@ assert 'deleted DCIM/1017HACK/DEL_TEST.TXT' in b_delok and not os.path.exists(os
 
 _, b_kok = call('a=key&k=ok')
 _, b_kbad = call('a=key&k=ok;id')
-assert 'key clicked: ok' in b_kok and 'invalid key' in b_kbad, (b_kok, b_kbad)
+assert 'Tasto inviato: ok' in b_kok and 'invalid key' in b_kbad, (b_kok, b_kbad)
 
 _, b_mon = call('a=mod&m=norec.sh&v=on')
 assert 'mod norec.sh=on' in b_mon and os.path.exists(os.path.join(ws_d, 'scripts/auto/norec.sh')), b_mon

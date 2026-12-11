@@ -121,8 +121,16 @@ sysroot: $(FW)
 vendor:
 	tools/vendor.sh
 
+SSH_BUILD ?= build/ssh/dropbear-2026.95
+
+$(SSH_BUILD)/configure: toolchain/fetch-nx1-ssh.sh
+	toolchain/fetch-nx1-ssh.sh "$(dir $(SSH_BUILD))"
+
+$(SSH_BUILD)/dropbearmulti: toolchain/build-nx1-ssh.sh $(SSH_BUILD)/configure
+	toolchain/build-nx1-ssh.sh "$(SSH_BUILD)"
+
 # Assemble the SD-card payload (no flashing involved)
-sdcard: all
+sdcard: all $(SSH_BUILD)/dropbearmulti
 	rm -rf build/sdcard build/NX1-7Hack-$(VERSION)-sdcard.zip
 	mkdir -p build/sdcard/7hack/bin
 	cp -R sdcard/. build/sdcard/
@@ -131,11 +139,9 @@ sdcard: all
 	cp vendor/bin/busybox vendor/bin/mod_gui vendor/bin/keyscan vendor/bin/popup_ok vendor/bin/popup_entry \
 	   vendor/bin/popup_timeout vendor/bin/focus_buttons vendor/bin/focus_stack vendor/bin/onscreen_key \
 	   vendor/bin/shutter_to_rec vendor/bin/mod_lapse vendor/bin/poker build/sdcard/7hack/bin/
-ifdef SSH_BUILD
 	cp "$(SSH_BUILD)/dropbearmulti" build/sdcard/7hack/bin/
 	mkdir -p build/sdcard/7hack/LICENSES/dropbear
 	cp "$(SSH_BUILD)/LICENSE" build/sdcard/7hack/LICENSES/dropbear/
-endif
 	echo "$(VERSION)" > build/sdcard/7hack/VERSION
 	find build/sdcard -name '.*' ! -name . -prune -exec rm -rf {} +
 	mkdir -p build/sdcard/7hack/LICENSES/source/nx500_nx1_modding/mod_gui

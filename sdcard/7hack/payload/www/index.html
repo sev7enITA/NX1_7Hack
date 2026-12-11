@@ -83,7 +83,7 @@
 </head>
 <body>
 <div class="topbar">
-  <div class="brand"><span class="dot" id="connDot"></span>NX1 · 7Hack Studio <span class="chip ac" id="verChip">v1.5</span></div>
+  <div class="brand"><span class="dot" id="connDot"></span>NX1 · 7Hack Studio <span class="chip ac" id="verChip">--</span></div>
   <div class="chips">
     <span class="chip">Bat <b id="stBat">--</b>%</span>
     <span class="chip">RAM <b id="stRam">--</b>MB</span>
@@ -93,24 +93,19 @@
   </div>
 </div>
 
-<div class="jobbar" id="jobBar">
-  <span class="jtxt" id="jobTxt">Operazione in corso...</span>
-  <button class="btn sm rec" onclick="stopJob()">STOP</button>
-</div>
-
 <div class="shell">
   <!-- LEFT: LIVE VIEW MONITOR -->
   <div class="panel mon-col">
     <div class="vf-wrap" id="vfBox" onclick="tapAf(event)">
       <canvas id="vfCan" width="720" height="480"></canvas>
       <div class="vf-hud">
-        <span class="vf-pill" id="lvBadge">LV avvio...</span>
-        <span class="vf-pill" id="ettrBadge">Tap frame = AF · Spazio = Scatta</span>
+        <span class="vf-pill" id="lvBadge">Anteprima in pausa</span>
+        <span class="vf-pill" id="ettrBadge">Tocca il riquadro per AF · Spazio per scattare</span>
       </div>
     </div>
 
     <div class="vf-tools">
-      <button class="btn sm" id="btnLv" onclick="toggleLv()">Pausa LV</button>
+      <button class="btn sm" id="btnLv" onclick="toggleLv()">Avvia anteprima</button>
       <select id="lvQual" style="width:auto;padding:5px 8px;font-size:12px">
         <option value="65">LV Veloce (Q65)</option>
         <option value="78" selected>LV Standard (Q78)</option>
@@ -133,7 +128,6 @@
       <button class="btn pri" onclick="shootNow()">SCATTA</button>
       <button class="btn" onclick="go('af')">AF (S1)</button>
       <button class="btn rec" onclick="go('rec')">REC ●</button>
-      <button class="btn amb" onclick="go('ettr')">ETTR</button>
     </div>
   </div>
 
@@ -141,8 +135,6 @@
   <div class="panel">
     <div class="tabs">
       <button class="tab act" onclick="switchTab('shoot',this)">Scatto</button>
-      <button class="tab" onclick="switchTab('focus',this)">Focus</button>
-      <button class="tab" onclick="switchTab('look',this)">Look/Vid</button>
       <button class="tab" onclick="switchTab('files',this)">Galleria</button>
       <button class="tab" onclick="switchTab('sys',this)">Sistema</button>
     </div>
@@ -150,56 +142,8 @@
     <!-- TAB 1: SCATTO & TASTIERA -->
     <div class="pane act" id="tab-shoot">
       <div class="sec">
-        <h3>Scatto &amp; Qualità <span id="lblQual" style="color:var(--ac)">--</span></h3>
-        <div class="g4">
-          <select id="shDelay"><option value="0">Timer 0s</option><option value="2">Timer 2s</option><option value="5">Timer 5s</option><option value="10">Timer 10s</option></select>
-          <button class="btn sm" onclick="go('drive','&m=single')">Single</button>
-          <button class="btn sm" onclick="go('drive','&m=cont')">Burst</button>
-          <button class="btn sm" onclick="go('drive','&m=bracket')">AEB</button>
-        </div>
-        <div class="g4">
-          <button class="btn sm" onclick="go('quality','&m=none')">Q100 RAW</button>
-          <button class="btn sm" onclick="go('quality','&m=low')">Q96 SF</button>
-          <button class="btn sm" onclick="go('quality','&m=med')">Q88 Fine</button>
-          <button class="btn sm" onclick="go('quality','&m=high')">Q75 Norm</button>
-        </div>
-        <div class="g2">
-          <button class="btn sm" onclick="go('trigger','&m=shutter')">Trigger Menu: S2</button>
-          <button class="btn sm" onclick="go('trigger','&m=countdown5')">Trigger Menu: 5s</button>
-        </div>
-      </div>
-
-      <div class="sec">
-        <h3>Super-Resolution &amp; Stack (in-camera)</h3>
-        <div class="g2">
-          <button class="btn pri" onclick="goJob('superres','&scale=1.4&mode=shoot&n=4')">56MP Multi-Shot (1.4x)</button>
-          <button class="btn pri" onclick="goJob('superres','&scale=2.0&mode=shoot&n=4')">112MP Ultra-Res (2.0x)</button>
-          <button class="btn" onclick="goJob('superres','&scale=1.0&mode=shoot&n=4')">28MP Clean Stack</button>
-          <button class="btn" onclick="goJob('superres','&scale=1.4&mode=merge&n=4')">Unisci Ultimi 4 JPG</button>
-        </div>
-        <div class="g3">
-          <button class="btn sm" onclick="goJob('stack','&m=composite&n=4')">Live Composite</button>
-          <button class="btn sm" onclick="goJob('stack','&m=nd&n=4')">Live ND</button>
-          <button class="btn sm" onclick="goJob('stack','&m=gnd&n=2')">Live GND</button>
-          <button class="btn sm" onclick="goJob('stack','&m=astro&n=6')">Astro Stack</button>
-          <button class="btn sm" onclick="go('stack','&m=set-dark')">Salva Dark</button>
-          <button class="btn sm" onclick="go('stack','&m=precap-flush')">Salva Pre-Cap</button>
-        </div>
-      </div>
-
-      <div class="sec">
-        <h3>Bulb · Intervallometro · HDR</h3>
-        <div class="row">
-          <input id="bulbSec" type="number" value="30" min="1" max="3600" style="width:82px">
-          <button class="btn grow" onclick="goJob('bulb','&sec='+val('bulbSec'))">Bulb (s)</button>
-          <input id="hdrCnt" type="number" value="1" min="1" max="10" style="width:68px">
-          <button class="btn grow" onclick="goJob('hdr','&b='+val('hdrCnt'))">HDR Burst</button>
-        </div>
-        <div class="row">
-          <input id="ivN" type="number" value="10" min="1" max="999" style="width:74px" placeholder="Scatti">
-          <input id="ivS" type="number" value="5" min="1" max="3600" style="width:74px" placeholder="Sec">
-          <button class="btn grow" onclick="goJob('interval','&n='+val('ivN')+'&s='+val('ivS'))">Avvia Intervallometro</button>
-        </div>
+        <h3>Scatto remoto</h3>
+        <select id="shDelay"><option value="0">Nessun ritardo</option><option value="2">2 secondi</option><option value="5">5 secondi</option><option value="10">10 secondi</option></select>
       </div>
 
       <div class="sec">
@@ -213,144 +157,12 @@
           <button class="btn sm" onclick="vkey('right')">▶</button>
           <button class="btn sm" onclick="vkey('pb')">PLAY</button>
           <button class="btn sm" onclick="vkey('down')">▼</button>
-          <button class="btn sm" onclick="vkey('del')">DEL</button>
         </div>
         <div class="g4">
           <button class="btn sm" onclick="vkey('iso')">ISO</button>
           <button class="btn sm" onclick="vkey('wb')">WB</button>
           <button class="btn sm" onclick="vkey('ev')">+/- EV</button>
           <button class="btn sm" onclick="vkey('ael')">AEL</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 2: FOCUS -->
-    <div class="pane" id="tab-focus">
-      <div class="sec">
-        <h3>Controllo Fuoco &amp; Encoder <span id="lblAfPos" style="color:var(--ac)">--</span></h3>
-        <div class="g3">
-          <button class="btn sm" onclick="go('afmode','&m=single')">Single AF</button>
-          <button class="btn sm" onclick="go('afmode','&m=caf')">Continuous AF</button>
-          <button class="btn sm" onclick="go('afmode','&m=manual')">Manual MF</button>
-        </div>
-        <div class="g3">
-          <button class="btn sm" onclick="go('af','&d=-100')">◀◀ -100</button>
-          <button class="btn sm" onclick="go('af','&d=-25')">◀ -25</button>
-          <button class="btn sm" onclick="go('af','&d=-5')">◀ -5</button>
-          <button class="btn sm" onclick="go('af','&d=5')">+5 ▶</button>
-          <button class="btn sm" onclick="go('af','&d=25')">+25 ▶</button>
-          <button class="btn sm" onclick="go('af','&d=100')">+100 ▶▶</button>
-        </div>
-        <div class="g3">
-          <button class="btn pri sm" onclick="goJob('af_pro','&m=center')">Precision CDAF</button>
-          <button class="btn pri sm" onclick="goJob('af_pro','&m=upper')">Occhio/Ritratto</button>
-          <button class="btn pri sm" onclick="goJob('af_pro','&m=starry')">Starry AF</button>
-        </div>
-      </div>
-
-      <div class="sec">
-        <h3>Memorie A / B / INF &amp; Cinema Rack</h3>
-        <div class="g3">
-          <button class="btn sm" onclick="go('focus_mem','&op=set&slot=A')">Salva A</button>
-          <button class="btn sm" onclick="go('focus_mem','&op=set&slot=B')">Salva B</button>
-          <button class="btn sm" onclick="go('focus_mem','&op=set&slot=INF')">Salva INF</button>
-          <button class="btn sm" onclick="go('focus_mem','&op=go&slot=A')">Vai A <span id="lblFA"></span></button>
-          <button class="btn sm" onclick="go('focus_mem','&op=go&slot=B')">Vai B <span id="lblFB"></span></button>
-          <button class="btn sm" onclick="go('focus_mem','&op=go&slot=INF')">Vai INF <span id="lblFI"></span></button>
-        </div>
-        <div class="g3">
-          <button class="btn amb sm" onclick="goJob('rack','&dur=1500')">Rack 1.5s</button>
-          <button class="btn amb sm" onclick="goJob('rack','&dur=2500')">Rack 2.5s</button>
-          <button class="btn amb sm" onclick="goJob('rack','&dur=5000')">Rack 5.0s</button>
-        </div>
-      </div>
-
-      <div class="sec">
-        <h3>Focus Stacking Automatico</h3>
-        <div class="g3">
-          <button class="btn sm" onclick="goJob('stack','&m=smart-stack&n=5')">Smart A→B (5)</button>
-          <button class="btn sm" onclick="goJob('stack','&m=smart-stack&n=7')">Smart A→B (7)</button>
-          <button class="btn sm" onclick="goJob('stack','&m=smart-stack&n=11')">Smart A→B (11)</button>
-        </div>
-        <button class="btn sm" onclick="goJob('stack','&m=focus-merge&n=5')">Focus Merge ultimi 5 JPG</button>
-      </div>
-    </div>
-
-    <!-- TAB 3: LOOK, LUT, VIDEO & DISPLAY -->
-    <div class="pane" id="tab-look">
-      <div class="sec">
-        <h3>3D LUT Pellicola (LUMIX / Fuji / Kodak)</h3>
-        <select id="lutSel">
-          <option value="lumix_blockbuster">LUMIX BlockBuster-S</option>
-          <option value="lumix_smoky">LUMIX Smoky Color-S</option>
-          <option value="lumix_bloom">LUMIX Bloom</option>
-          <option value="lumix_backlight">LUMIX Backlight-N</option>
-          <option value="lumix_nisebeni">LUMIX Nisebeni</option>
-          <option value="lumix_classic_neo">LUMIX L.ClassicNeo</option>
-          <option value="lumix_mono_d">LUMIX L.Monochrome D</option>
-          <option value="fuji_classic_chrome">Fuji Classic Chrome</option>
-          <option value="fuji_classic_neg">Fuji Classic Neg</option>
-          <option value="fuji_velvia">Fuji Velvia Vivid</option>
-          <option value="fuji_eterna">Fuji Eterna Cinema</option>
-          <option value="fuji_nostalgic_neg">Fuji Nostalgic Neg</option>
-          <option value="fuji_reala_ace">Fuji Reala Ace</option>
-          <option value="fuji_acros">Fuji Acros B&amp;W</option>
-          <option value="builtin:portra">Kodak Portra 400</option>
-          <option value="builtin:tri-x">Kodak Tri-X 400 B&amp;W</option>
-          <option value="builtin:rec709">Rec.709 S-Curve</option>
-        </select>
-        <div class="g3">
-          <button class="btn pri sm" onclick="goJob('lut','&op=develop&name='+val('lutSel'))">Applica su Ultimo JPG</button>
-          <button class="btn sm" onclick="go('lut','&op=live&name='+val('lutSel'))">Live LUT su LCD</button>
-          <button class="btn sm" onclick="go('lut','&op=off')">Live LUT OFF</button>
-        </div>
-      </div>
-
-      <div class="sec">
-        <h3>Ricette Colore (.7hr) &amp; Slot</h3>
-        <div class="row">
-          <select id="recSel" class="grow">
-            <option value="LUMIX_BlockBuster">LUMIX BlockBuster</option>
-            <option value="LUMIX_Smoky">LUMIX Smoky</option>
-            <option value="LUMIX_Nisebeni">LUMIX Nisebeni</option>
-            <option value="Fuji_ClassicNeg">Fuji ClassicNeg</option>
-            <option value="Fuji_Eterna">Fuji Eterna</option>
-            <option value="ClassicChrome">ClassicChrome</option>
-            <option value="GammaDR_Cine">GammaDR Cine</option>
-            <option value="PortraWarm">PortraWarm</option>
-            <option value="TriX_Mono">TriX Mono</option>
-          </select>
-          <button class="btn sm pri" onclick="go('recipe','&r='+val('recSel'))">Applica</button>
-        </div>
-        <div class="row">
-          <input id="expName" type="text" placeholder="Nome export (es. MiaRicetta)" class="grow">
-          <button class="btn sm" onclick="go('recipe_export','&r='+val('expName'))">Esporta .7hr</button>
-        </div>
-        <div class="g3">
-          <button class="btn sm" onclick="go('recipe_slot','&op=load&n=1')">Carica Slot 1</button>
-          <button class="btn sm" onclick="go('recipe_slot','&op=load&n=2')">Carica Slot 2</button>
-          <button class="btn sm" onclick="go('recipe_slot','&op=save&n=1')">Salva Slot 1</button>
-        </div>
-      </div>
-
-      <div class="sec">
-        <h3>Video Bitrate &amp; Schermo Camera <span id="lblBr" style="color:var(--amb)">--</span></h3>
-        <div class="g4">
-          <button class="btn sm rec" onclick="go('bitrate','&p=cinema4k')">4K 200M</button>
-          <button class="btn sm" onclick="go('bitrate','&p=fhd120')">120p 180M</button>
-          <button class="btn sm" onclick="go('bitrate','&p=nxks2')">NX-KS2 160M</button>
-          <button class="btn sm" onclick="go('bitrate','&p=stock')">Stock 80M</button>
-        </div>
-        <div class="g3">
-          <button class="btn sm" onclick="go('stealth')">Stealth REC</button>
-          <button class="btn sm" onclick="go('disp','&t=lcd&m=video')">LCD Clean Feed</button>
-          <button class="btn sm" onclick="go('disp','&t=lcd&m=on')">LCD Normale</button>
-        </div>
-        <div class="g4">
-          <button class="btn sm" onclick="go('hud','&op=scope&v=waveform')">Waveform</button>
-          <button class="btn sm" onclick="go('hud','&op=scope&v=falsecolor')">FalseColor</button>
-          <button class="btn sm" onclick="go('hud','&op=ghost&v=full')">Ghost 38%</button>
-          <button class="btn sm" onclick="go('hud','&op=off')">HUD OFF</button>
         </div>
       </div>
     </div>
@@ -362,7 +174,6 @@
         <div class="g3" id="scopeBtns">
           <button class="btn sm on" onclick="setScope('7hack',this)">7HACK</button>
           <button class="btn sm" onclick="setScope('dcim',this)">DCIM</button>
-          <button class="btn sm" onclick="setScope('all',this)">TUTTA SD (+Hid)</button>
         </div>
         <div class="g2">
           <select id="fFilter" onchange="loadFiles(0)">
@@ -398,30 +209,8 @@
     <!-- TAB 5: SISTEMA, MOD, OROLOGIO, GPS & LOG -->
     <div class="pane" id="tab-sys">
       <div class="sec">
-        <h3>Orologio &amp; Geotag GPS</h3>
-        <div class="g2">
-          <button class="btn pri" onclick="setTime()">Sincronizza Orologio</button>
-          <button class="btn" onclick="sendGps()">GPS dal Dispositivo</button>
-        </div>
-        <div class="row">
-          <input id="mlat" type="text" placeholder="Lat (es. 45.4642)">
-          <input id="mlon" type="text" placeholder="Lon (es. 9.1900)">
-          <button class="btn sm" onclick="sendManualGps()">Tag</button>
-        </div>
-      </div>
-
-      <div class="sec">
-        <h3>Mod Camera (Runtime &amp; Avvio)</h3>
-        <div id="modsList" class="g2"></div>
-      </div>
-
-      <div class="sec">
-        <h3>Diagnostica &amp; Log Camera</h3>
-        <div class="g3">
-          <button class="btn grn sm" onclick="go('selftest')">Self-Test HW</button>
-          <button class="btn sm" onclick="goJob('bitrate','&p=bench')">Bench SD</button>
-          <button class="btn sm" onclick="refreshStatus()">Aggiorna Stato</button>
-        </div>
+        <h3>Stato e log</h3>
+        <button class="btn sm" onclick="refreshStatus()">Aggiorna stato</button>
         <div class="row">
           <select id="logSel" class="grow">
             <option value="actions">actions.log</option>
@@ -444,59 +233,29 @@
   <div class="row">
     <b class="grow" id="mTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">File</b>
     <a id="mDl" class="btn sm pri" download style="text-decoration:none">Scarica</a>
-    <button class="btn sm rec" id="mDel" onclick="delCurrent()">Elimina</button>
     <button class="btn sm" onclick="closeModal()">Chiudi</button>
   </div>
   <div class="mbody" id="mBody"></div>
 </div>
 
 <script>
-const MODS=[
-  ['norec.sh','No Limite Video 29:59'],['bitrate.sh','Bitrate Video Sbloccato'],
-  ['nolens.sh','Scatto Senza Obiettivo'],['bbaf.sh','Back-Button AF (AF-ON)'],
-  ['camcorder.sh','Tasto Scatto = Video REC'],['nopoweroff.sh','No Auto Power-Off'],
-  ['precapture.sh','Pre-Capture Ring RAM'],['film_mode.sh','Film Mode (36 Pose)'],
-  ['auto_lut.sh','Auto-LUT Nuovi Scatti'],['onscreen.sh','Pulsante Touch 7Hack'],
-  ['telnet_on.sh','Telnet all\'Avvio'],['webremote.sh','Web Studio all\'Avvio']
-];
-let lvOn=true, lvTimer=null, lvImg=new Image(), lastCanvasOk=false;
+let lvOn=false, lvTimer=null, lvImg=new Image(), lastCanvasOk=false;
 let scopes={hist:false,zebra:false,peak:false};
-let fScope='7hack', fDir='', fOff=0, fTotal=0, curFile=null, jobTimer=null;
+let fScope='7hack', fDir='', fOff=0, fTotal=0, curFile=null, nonce='';
 
 const $=id=>document.getElementById(id);
 const val=id=>$(id).value.trim();
 function log(t){$('log').textContent=t;}
 
 function go(a,q){
-  return fetch('/cgi-bin/7h?a='+a+(q||''),{cache:'no-store'})
-    .then(r=>r.text()).then(t=>{log(t);setTimeout(refreshStatus,350);return t;})
+  const readOnly = a === 'logs';
+  if(!readOnly && !nonce){log('Connessione non pronta. Ricarica Web Studio.');return;}
+  if(!readOnly && lvOn)toggleLv();
+  const url='/cgi-bin/7h?a='+a+(q||'')+(readOnly?'':'&nonce='+encodeURIComponent(nonce));
+  return fetch(url,{method:readOnly?'GET':'POST',cache:'no-store'})
+    .then(r=>r.text()).then(t=>{log(t);return t;})
     .catch(e=>log('Errore rete: '+e));
 }
-
-function goJob(a,q){
-  fetch('/cgi-bin/7h?a='+a+(q||''),{cache:'no-store'}).then(r=>r.json()).then(j=>{
-    if(j.ok){$('jobBar').classList.add('on');$('jobTxt').textContent='Avviato: '+j.started;pollJob();}
-    else log(JSON.stringify(j));
-  }).catch(e=>log('Errore job: '+e));
-}
-
-function pollJob(){
-  if(jobTimer)clearTimeout(jobTimer);
-  fetch('/cgi-bin/7h?a=job',{cache:'no-store'}).then(r=>r.json()).then(j=>{
-    if(j.running){
-      $('jobBar').classList.add('on');
-      $('jobTxt').textContent=(j.meta||'').replace(/^1\|/,'In corso: ');
-      if(j.log)log(j.log);
-      jobTimer=setTimeout(pollJob,1400);
-    }else{
-      $('jobBar').classList.remove('on');
-      if(j.log)log((j.meta||'')+'\n'+j.log);
-      refreshStatus();
-      if($('tab-files').classList.contains('act'))loadFiles(fOff);
-    }
-  }).catch(()=>{});
-}
-function stopJob(){fetch('/cgi-bin/7h?a=job_stop').then(r=>r.json()).then(j=>{log('Stop job: '+JSON.stringify(j));$('jobBar').classList.remove('on');refreshStatus();});}
 
 function vkey(k){go('key','&k='+k);}
 function shootNow(){go('shoot','&delay='+val('shDelay'));}
@@ -616,31 +375,11 @@ function refreshStatus(){
     $('stRam').textContent=s.ram_free_mb+'/'+s.ram_total_mb;
     $('stSd').textContent=s.sd_free;
     $('stAf').textContent=s.af_pos;
-    $('lblAfPos').textContent='Pos: '+s.af_pos;
-    $('lblFA').textContent=s.focus_a?'('+s.focus_a+')':'';
-    $('lblFB').textContent=s.focus_b?'('+s.focus_b+')':'';
-    $('lblFI').textContent=s.focus_inf?'('+s.focus_inf+')':'';
-    $('lblQual').textContent=s.jpeg_comp+' · '+s.trigger_mode;
-    $('lblBr').textContent=(s.bitrate||'').replace('bitrate: caps now (Mbps): ','');
     const yr=parseInt((s.cam_time||'').slice(0,4),10)||0;
     $('stClk').textContent=(s.cam_time||'').slice(0,16);
     $('clkChip').className=(yr<2020)?'chip warn':'chip';
-    const act=new Set((s.auto_mods||'').split(',').filter(Boolean));
-    renderMods(act);
-    if(s.job_running && !jobTimer){$('jobBar').classList.add('on');pollJob();}
+    nonce=s.nonce||'';
   }).catch(()=>{$('connDot').className='dot err';});
-}
-
-function renderMods(actSet){
-  const el=$('modsList'); el.innerHTML='';
-  MODS.forEach(([m,lbl])=>{
-    const on=actSet.has(m);
-    const d=document.createElement('div'); d.className='mod-row';
-    const sp=document.createElement('span'); sp.textContent=lbl;
-    const b=document.createElement('button'); b.className='btn sm '+(on?'grn':''); b.textContent=on?'ON':'OFF';
-    b.onclick=()=>go('mod','&m='+m+'&v='+(on?'off':'on'));
-    d.appendChild(sp); d.appendChild(b); el.appendChild(d);
-  });
 }
 
 /* --- FILE BROWSER & LIGHTBOX --- */
@@ -681,7 +420,7 @@ function loadFiles(off){
       b.querySelector('.fname').textContent=(it.hidden?'[H] ':'')+it.name;
       b.onclick=()=>{
         if(it.kind==='parent'){upDir();return;}
-        if(it.is_dir){fScope='all';fDir=it.rel;document.querySelectorAll('#scopeBtns .btn').forEach((x,idx)=>x.classList.toggle('on',idx===2));loadFiles(0);return;}
+        if(it.is_dir){fDir=it.rel;loadFiles(0);return;}
         openFile(it);
       };
       fl.appendChild(b);
@@ -714,47 +453,17 @@ function openFile(it){
   $('modal').classList.add('on');
 }
 function closeModal(){$('modal').classList.remove('on');$('mBody').innerHTML='';curFile=null;}
-function delCurrent(){
-  if(!curFile)return;
-  if(!confirm('Eliminare definitivamente '+curFile.name+' dalla SD?'))return;
-  const rel=curFile.rel; closeModal();
-  go('del','&p='+encodeURIComponent(rel)).then(()=>loadFiles(fOff));
-}
-
-/* --- CLOCK & GPS --- */
-function p2(n){return(n<10?'0':'')+n;}
-function setTime(){
-  const d=new Date();
-  go('time','&t='+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'-'+p2(d.getHours())+'-'+p2(d.getMinutes())+'-'+p2(d.getSeconds()));
-}
-function sendGps(){
-  if(!navigator.geolocation){log('Geolocalizzazione browser non disponibile su HTTP: inserisci Lat/Lon manuali.');return;}
-  navigator.geolocation.getCurrentPosition(
-    pos=>go('gps','&lat='+pos.coords.latitude.toFixed(6)+'&lon='+pos.coords.longitude.toFixed(6)+'&alt='+Math.round(pos.coords.altitude||0)),
-    e=>log('GPS bloccato su HTTP ('+e.message+'): usa Lat/Lon manuali.')
-  );
-}
-function sendManualGps(){
-  const la=val('mlat'),lo=val('mlon');
-  if(!la||!lo){log('Inserisci Lat e Lon');return;}
-  go('gps','&lat='+encodeURIComponent(la)+'&lon='+encodeURIComponent(lo)+'&alt=0');
-}
-
 /* --- DESKTOP SHORTCUTS --- */
 document.addEventListener('keydown',e=>{
   if(['INPUT','SELECT','TEXTAREA'].includes((e.target||{}).tagName))return;
   if(e.code==='Space'){e.preventDefault();shootNow();}
   else if(e.key==='r'||e.key==='R'){go('rec');}
   else if(e.key==='f'||e.key==='F'){go('af');}
-  else if(e.key==='['){go('af','&d=-25');}
-  else if(e.key===']'){go('af','&d=25');}
   else if(e.key==='Escape'&&$('modal').classList.contains('on')){closeModal();}
 });
 
-renderMods(new Set());
 refreshStatus();
 setInterval(refreshStatus,5000);
-snapNow();
 </script>
 </body>
 </html>

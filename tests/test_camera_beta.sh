@@ -274,3 +274,18 @@ sh "$SEVENH_D/scripts/native_look.sh" sample
 grep -q 'pw_type=2 smart_filter=2 af_lamp=2' "$SD/7hack/logs/samsung-look.log"
 test "$(cat "$TEST_PREF_VALUE")" = 2
 echo 'PASS native look logger records the Samsung preference state without changing it'
+
+CGI="$STAGED/payload/www/cgi-bin/7h"
+resp=$(REQUEST_METHOD=POST REMOTE_ADDR=127.0.0.1 HTTP_HOST=other.example QUERY_STRING=a=shoot sh "$CGI")
+echo "$resp" | grep -q '^Status: 403'
+resp=$(REQUEST_METHOD=GET REMOTE_ADDR=127.0.0.1 HTTP_HOST=127.0.0.1:8080 QUERY_STRING=a=shoot sh "$CGI")
+echo "$resp" | grep -q '^Status: 403'
+resp=$(REQUEST_METHOD=GET REMOTE_ADDR=127.0.0.1 HTTP_HOST=127.0.0.1:8080 QUERY_STRING=a=mod sh "$CGI")
+echo "$resp" | grep -q '^Status: 404'
+mkdir -p "$TMP/studio"
+printf 'testNonce\n' > "$TMP/studio/nonce"
+resp=$(REQUEST_METHOD=POST REMOTE_ADDR=127.0.0.1 HTTP_HOST=127.0.0.1:8080 \
+  SEVENH_STUDIO_RUN="$TMP/studio" SEVENH_ST="$TMP/bin/camera-stub" QUERY_STRING='a=shoot&nonce=testNonce' sh "$CGI")
+echo "$resp" | grep -q 'Richiesta di scatto inviata'
+grep -Fxq 'app nx capture single' "$CAMERA_LOG"
+echo 'PASS Studio validates the tunnel host and nonce before accepting a remote capture request'

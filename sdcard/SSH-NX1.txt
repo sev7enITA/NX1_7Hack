@@ -1,4 +1,4 @@
-7Hack 1.5.2-beta.4 | SSH privato sulla Samsung NX1
+7Hack 1.5.2-beta.5 | SSH privato sulla Samsung NX1
 Firmware Samsung 1.41
 
 1. Copia il contenuto della cartella nella radice di una SD di prova.
@@ -17,9 +17,28 @@ Firmware Samsung 1.41
    Alla prima connessione confronta l'impronta host con il file sulla SD.
    La chiave privata del client rimane sul Mac. SSH accetta solo chiavi
    pubbliche configurate e ascolta sull'indirizzo Wi-Fi della camera.
-   La configurazione non prevede password, SFTP o inoltro delle porte.
+   Il tunnel SSH consente il solo inoltro locale verso Web Studio.
 
 4. Per disattivare l'avvio SSH, elimina 7hack-ssh dalla SD a camera spenta
    e fai un avvio a freddo. Stop SSH blocca subito nuove connessioni.
    Le sessioni esistenti terminano a spegnimento o dopo inattivita'.
    La chiave host viene generata sulla camera e conservata in 7Hack p14.
+
+WEB STUDIO
+Avvia System > Remote > Start Web Studio sulla NX1.
+Sul Mac, sostituisci IP_NX1 nel comando e lascia il Terminale aperto:
+
+   ssh -N -L 127.0.0.1:8080:127.0.0.1:8080 -o IdentitiesOnly=yes -i ~/.ssh/nx1_lab_ed25519 -p 2222 root@IP_NX1
+
+Apri http://127.0.0.1:8080 nel browser. Web Studio espone stato, log,
+galleria e comandi di scatto e registrazione da verificare sul corpo.
+L'anteprima parte su richiesta e si mette in pausa prima del comando
+di scatto. La conferma dello scatto si verifica nel JPEG in Galleria.
+
+TELNET DI LABORATORIO
+Su una rete di prova isolata, crea 7hack-lab-telnet nella radice
+della SD e salva una password univoca di almeno 16 caratteri in
+7hack/telnet_pass.txt. Dall'LCD usa System > Remote > Start Telnet (Lab).
+Il client si collega all'IP indicato sulla porta 2323. Telnet trasmette
+la password in chiaro e si avvia solo dal menu. Per l'uso ordinario usa
+SSH. Rimuovi i due file dalla SD al termine della prova.

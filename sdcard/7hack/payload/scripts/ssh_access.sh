@@ -86,7 +86,7 @@ mkdir -p "$state" && chmod 700 "$state" || exit 1
 # Import only bare Ed25519 public keys. Options, account files and host keys never come from the SD.
 if [ ! -s "$pubkeys" ] ||
    ! awk '$1 == "ssh-ed25519" && $2 ~ /^[A-Za-z0-9+\/]+$/ && length($2) == 68 {
-     print $1, $2; found=1
+     print "permitopen=\"127.0.0.1:8080\"", $1, $2; found=1
    } END {if (!found) exit 1}' "$pubkeys" > "$runtime/keys.$$"; then
   rm -f "$runtime/keys.$$"
   record 'SSH unavailable: add an Ed25519 public key to 7hack/ssh/authorized_keys.'

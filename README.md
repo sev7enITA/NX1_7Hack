@@ -5,7 +5,7 @@
 
 7Hack is an experimental SD-boot extension for Samsung NX1 running official firmware **1.41**. It provides an on-camera SD file browser, rear-LCD overlays, JPEG development with project LUTs, and several experimental capture and JPEG processing tools. [Project site](https://fabriziodegni.com/NX1/) · [Published v1.5.1 archive](https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.5.1)
 
-**Camera-test branch.** The 1.5.2-beta.4 package is for on-body testing before public distribution. It requests a single startup banner and provides before/after comparison of a captured JPEG and separate JPEG export. Live LCD LUT and automatic development are outside this test. Follow the [beta checklist](docs/BETA-NX1.md) and [SD recovery guide](sdcard/RESTORE.txt) for this candidate. The published v1.5.1 archive is the earlier experimental snapshot.
+**Camera-test branch.** The 1.5.2-beta.5 package is for on-body testing before public distribution. It requests a single startup banner and provides before/after comparison of a captured JPEG and separate JPEG export. Live LCD LUT and automatic development are outside this test. Follow the [beta checklist](docs/BETA-NX1.md) and [SD recovery guide](sdcard/RESTORE.txt) for this candidate. The published v1.5.1 archive is the earlier experimental snapshot.
 
 ## Verification status
 
@@ -16,7 +16,7 @@
 | v1.5.1 menu, display and jobs | Historical project suite reports 221 checks in Docker/QEMU, including synthetic input and simulated camera commands. Physical checks of this build remain pending |
 | GitHub Actions | Five firmware-container tests, syntax checks and static guards |
 
-The JPEG merge aligns, blends and optionally upscales existing JPEGs. Output dimensions depend on the input. The mechanism does not move the sensor. Contrast AF uses fixed focus regions, ETTR gives a manual suggestion, and the live-view buffer is saved on request. The Web Studio prototype polls JPEG previews and its click sends general autofocus without positional targeting. Network services and advanced capture tools are experimental.
+The JPEG merge aligns, blends and optionally upscales existing JPEGs. Output dimensions depend on the input. The mechanism does not move the sensor. Contrast AF uses fixed focus regions, ETTR gives a manual suggestion, and the live-view buffer is saved on request. The Web Studio prototype polls JPEG previews and its click sends general autofocus without positional targeting. In this camera-test build, SSH is included in the standard package. Web Studio uses an SSH tunnel, and manual Telnet is available for an isolated test network. See the [remote access guide](sdcard/SSH-NX1.txt).
 
 ## Quick start (default package, `MODE=start`)
 

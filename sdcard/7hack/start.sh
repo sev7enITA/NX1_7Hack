@@ -167,7 +167,8 @@ fi
 mkdir -p "$D/scripts/auto" "$D/state" || install_failed
 rm -f "$D/scripts/auto/splash.sh" "$D/scripts/auto/boot_blink.sh" \
       "$D/scripts/auto/auto_lut.sh" "$D/scripts/auto/hud.sh" \
-      "$D/scripts/auto/precapture.sh" || install_failed
+      "$D/scripts/auto/precapture.sh" "$D/scripts/auto/webremote.sh" \
+      "$D/scripts/auto/telnet_on.sh" || install_failed
 
 # Dismiss the factory OSD before starting the watcher and drawing the banner.
 leave_factory
