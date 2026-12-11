@@ -1,4 +1,4 @@
-7Hack 1.5.2-beta.6 | SSH privato sulla Samsung NX1
+7Hack 1.5.2-beta.7 | SSH privato sulla Samsung NX1
 Firmware Samsung 1.41
 
 1. Copia il contenuto della cartella nella radice di una SD di prova.

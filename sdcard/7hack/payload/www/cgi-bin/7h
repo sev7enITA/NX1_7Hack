@@ -87,7 +87,7 @@ if [ -n "$REQUEST_METHOD" ]; then
     *) printf 'Status: 403 Forbidden\nContent-Type: text/plain\n\nUse the 7Hack SSH tunnel.\n'; exit 0 ;;
   esac
   case "$A" in
-    status_json|status|ls|file|logs|frame) ;;
+    status_json|status|ls|file|logs|frame|ota_status) ;;
     shoot|rec|af|key)
       nonce=$(cat "${SEVENH_STUDIO_RUN:-/tmp/7h-studio}/nonce" 2>/dev/null)
       if [ "$REQUEST_METHOD" != POST ] || [ -z "$nonce" ] || [ "$(qparam nonce)" != "$nonce" ]; then
@@ -549,6 +549,7 @@ case "$A" in
     "$BB" date -s "$1-$2-$3 $4:$5:$6" >/dev/null 2>&1
     echo "camera clock set to $1-$2-$3 $4:$5:$6"
     ;;
+  ota_status) /bin/sh "$D/scripts/ota.sh" status ;;
   status)
     echo "7Hack $(cat "$D/VERSION" 2>/dev/null || echo 1.5.0)"
     echo "uptime $(cut -d' ' -f1 /proc/uptime 2>/dev/null || echo 0) s"

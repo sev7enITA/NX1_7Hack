@@ -111,6 +111,18 @@ if [ -f "$SD/7hack-splash-only" ]; then
   exit 0
 fi
 
+# The SD bootstrap selects the authenticated OTA slot before the standard installer runs.
+ota() {
+  SEVENH_D="$D" SEVENH_OTA_BOOTSTRAP="$RUN/payload" SEVENH_OTA_BUSYBOX="$BB" \
+    SEVENH_VERSION_INFO="$VERSION_INFO" /bin/sh "$RUN/payload/scripts/ota.sh" "$@"
+}
+if [ -x "$RUN/payload/scripts/ota.sh" ] && [ -r "$RUN/payload/ota/trusted.pem" ]; then
+  ota boot >> "$L" 2>&1 || log "OTA candidate was rejected; continuing with installed payload"
+  if [ -f "$D/.ota-active" ] || [ -f "$D/.ota-trial" ]; then
+    V=$(cat "$D/VERSION")
+  fi
+fi
+
 # Recover the old directory if an earlier power loss interrupted the rename.
 if [ ! -e "$D" ] && [ -d "$D.prev" ]; then
   mv "$D.prev" "$D" || exit 3
@@ -190,6 +202,7 @@ log "start_result=$R"
 led_snapshot startup_complete
 save
 if [ "$R" = OK ]; then
+  [ ! -f "$D/.ota-trial" ] || : > /tmp/7h-ota-healthy
   if [ -f "$SD/7hack-ssh" ]; then
     SEVENH_D="$D" SEVENH_SD="$SD" /bin/sh "$D/scripts/ssh_access.sh" boot \
       >/tmp/7h-ssh-start.log 2>&1 </dev/null &
@@ -197,6 +210,11 @@ if [ "$R" = OK ]; then
   exit 0
 fi
 popup "7Hack $V: input watcher did not start. See 7hack/logs." 8
+if [ -f "$D/.ota-trial" ] && ota rollback-now >> "$L" 2>&1; then
+  log "OTA failed its health check; previous payload restored for next boot"
+  save
+  exit 6
+fi
 if [ "$updated" -eq 1 ] && [ "$previous" -eq 1 ]; then
   # The failed tree and its logs remain available. Never start the older version in this boot.
   failed="$D.failed.$(date +%Y%m%d-%H%M%S).$$"

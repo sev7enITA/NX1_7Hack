@@ -211,6 +211,7 @@
       <div class="sec">
         <h3>Stato e log</h3>
         <button class="btn sm" onclick="refreshStatus()">Aggiorna stato</button>
+        <button class="btn sm" onclick="go('ota_status')">Stato aggiornamenti</button>
         <div class="row">
           <select id="logSel" class="grow">
             <option value="actions">actions.log</option>
@@ -248,7 +249,7 @@ const val=id=>$(id).value.trim();
 function log(t){$('log').textContent=t;}
 
 function go(a,q){
-  const readOnly = a === 'logs';
+  const readOnly = a === 'logs' || a === 'ota_status';
   if(!readOnly && !nonce){log('Connessione non pronta. Ricarica Web Studio.');return;}
   if(!readOnly && lvOn)toggleLv();
   const url='/cgi-bin/7h?a='+a+(q||'')+(readOnly?'':'&nonce='+encodeURIComponent(nonce));

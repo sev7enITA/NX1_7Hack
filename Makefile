@@ -39,11 +39,11 @@ COMMON   := src/common/nx7.c
 LV_SRCS  := src/common/nx7_lv.c
 LV_MODS  := build/bin/7h-vision build/bin/7h-holygrail build/bin/7h-precapture
 MODS     := $(patsubst src/mods/%.c,build/bin/%,$(wildcard src/mods/*.c))
-DYN_ALL  := $(if $(wildcard $(SYSROOT)/lib/libc.so.6),build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer,)
+DYN_ALL  := $(if $(wildcard $(SYSROOT)/lib/libc.so.6),build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer build/dyn/7h-ota-verify,)
 
 .PHONY: all dyn test sysroot fw-info sdcard clean vendor run-cam
 all: $(MODS) $(DYN_ALL)
-dyn: build/dyn/efl-probe build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer
+dyn: build/dyn/efl-probe build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer build/dyn/7h-ota-verify
 
 # VERSION is a prerequisite: a version bump rebuilds every binary (the version is compiled in)
 $(LV_MODS): build/bin/%: src/mods/%.c $(COMMON) $(LV_SRCS) src/common/nx7.h src/common/nx7_lv.h VERSION
@@ -106,6 +106,11 @@ test:
 	sh tests/test_cutting_edge.sh
 
 # Run a binary under the camera's own glibc (qemu-user via Docker binfmt):  make run-cam BIN=build/bin/7h-ctl ARGS=version
+build/dyn/7h-ota-verify: src/dyn/7h-ota-verify.c toolchain/crt0-dyn.S VERSION build/dyn/inc/gnu/stubs-hard.h
+	@mkdir -p $(dir $@)
+	$(CC) $(DYNFLAGS) -o $@ toolchain/crt0-dyn.S $< $(SYSROOT)/usr/lib/libcrypto.so.1.0.0 $(SYSROOT)/lib/libdl.so.2 $(DYN_BASE) $(LIBGCC)
+	$(CROSS)strip --strip-unneeded $@
+
 run-cam:
 	$(SYSROOT)/lib/ld-2.13.so --library-path $(SYSROOT)/lib:$(SYSROOT)/usr/lib $(BIN) $(ARGS)
 
@@ -135,7 +140,7 @@ sdcard: all $(SSH_BUILD)/dropbearmulti
 	mkdir -p build/sdcard/7hack/bin
 	cp -R sdcard/. build/sdcard/
 	cp $(MODS) build/sdcard/7hack/bin/
-	cp build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer build/sdcard/7hack/bin/
+	cp build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer build/dyn/7h-ota-verify build/sdcard/7hack/bin/
 	cp vendor/bin/busybox vendor/bin/mod_gui vendor/bin/keyscan vendor/bin/popup_ok vendor/bin/popup_entry \
 	   vendor/bin/popup_timeout vendor/bin/focus_buttons vendor/bin/focus_stack vendor/bin/onscreen_key \
 	   vendor/bin/shutter_to_rec vendor/bin/mod_lapse vendor/bin/poker build/sdcard/7hack/bin/
