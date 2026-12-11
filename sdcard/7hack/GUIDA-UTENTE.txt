@@ -1,5 +1,8 @@
 Samsung NX1 | 7Hack | Guida rapida
 
+Prima di installare o aggiornare, leggi AVVERTENZE.txt nella radice
+della SD. L’uso di 7Hack è a tuo rischio e pericolo.
+
 PROVA-NX1.txt nella radice della SD descrive il collaudo sul corpo.
 RESTORE.txt spiega la disattivazione e il ripristino.
 

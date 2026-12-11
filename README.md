@@ -3,7 +3,11 @@
 [![Firmware](https://img.shields.io/badge/Samsung%20NX1-fw%201.41-0ea5e9)](#quick-start-default-package-modestart)
 [![License](https://img.shields.io/badge/License-GPLv3%20%2F%20AGPL--3.0-f59e0b)](#credits)
 
-7Hack is an experimental SD-boot extension for Samsung NX1 running official firmware **1.41**. It provides an on-camera SD file browser, rear-LCD overlays, JPEG development with project LUTs, and several experimental capture and JPEG processing tools. [Project site](https://fabriziodegni.com/NX1/) · [Published v1.5.1 archive](https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.5.1)
+7Hack is an experimental SD-boot extension for Samsung NX1 running official firmware **1.41**. It provides an on-camera SD file browser, rear-LCD overlays, JPEG development with project LUTs, and several experimental capture and JPEG processing tools.
+
+**Read before downloading or installing.** 7Hack is experimental and may cause camera or SD card damage, boot failure, or data loss. Installation, updates and use are at your own risk. The software is provided as is, without warranty, to the extent permitted by law. Read the [risk notice in Italian and English](sdcard/AVVERTENZE.txt), including the limitation of liability for Fabrizio Degni and contributors, and the [recovery instructions](RESTORE.md).
+
+[Project site](https://fabriziodegni.com/NX1/) · [Published v1.5.1 archive](https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.5.1)
 
 **Camera-test branch.** The 1.5.2-beta.7 package is for on-body testing before public distribution. It requests a single startup banner and provides before/after comparison of a captured JPEG and separate JPEG export. Live LCD LUT and automatic development are outside this test. Follow the [beta checklist](docs/BETA-NX1.md) and [SD recovery guide](sdcard/RESTORE.txt) for this candidate. The published v1.5.1 archive is the earlier experimental snapshot.
 

@@ -1,5 +1,7 @@
 # Aggiornamenti OTA 7Hack per Samsung NX1 1.41
 
+Prima di aggiornare, leggi le [avvertenze d’uso](../sdcard/AVVERTENZE.txt) e fai un backup dei dati.
+
 La prima installazione usa la SD bootstrap 7Hack con il file pubblico `7hack/payload/ota/trusted.pem`. Lascia quella SD nella NX1. Le release successive arrivano via rete e vengono installate in `/opt/usr/7hack` su p14 durante un avvio a freddo. Il firmware Samsung 1.41, il suo updater e le sue partizioni di sistema restano fuori dal pacchetto OTA.
 
 ## Pubblicazione

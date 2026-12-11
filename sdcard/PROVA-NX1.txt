@@ -1,4 +1,5 @@
 7Hack | Prova sul corpo
+Prima di procedere, leggi AVVERTENZE.txt nella radice della SD.
 Candidato privato per Samsung NX1 con firmware 1.41.
 La versione installata è indicata in 7hack/VERSION. Per la prova OTA
 segui il documento PROVA-OTA.md nella cartella che accompagna la SD.
