@@ -236,11 +236,14 @@ EOF
     ;;
   reboot)
     reserve
+    supported || die 'Native OTA reboot requires a Samsung NX1 on firmware 1.41.'
     ! is_busy || die 'A camera job is active.'
     [ -d "$PENDING" ] || [ -f "$STORE/rollback" ] || die 'No update or rollback queued.'
+    [ -x /sbin/reboot ] || die 'Native reboot is unavailable. Use a cold boot on the camera.'
     sync
-    say 'Reboot requested.'
-    "$BB" reboot
+    # On the NX1, /sbin/reboot invokes systemd. The BusyBox applet did not restart the body.
+    /sbin/reboot || die 'Native reboot failed. Use a cold boot on the camera.'
+    say 'Native reboot request accepted. Reconnect and check OTA status.'
     ;;
   *) exit 2 ;;
 esac

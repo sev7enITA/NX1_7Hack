@@ -60,6 +60,15 @@ class CatalogueTests(unittest.TestCase):
                 ota.camera_command(args, "confirm")
             self.assertEqual(run.call_args.kwargs["timeout"], 30)
 
+    def test_disconnect_during_reboot_requires_fresh_status(self):
+        args = SimpleNamespace(host="camera.local", port=2222, known_hosts=None, identity="/tmp/key")
+        with patch.object(ota.subprocess, "run") as run:
+            run.side_effect = ota.subprocess.CalledProcessError(255, ["ssh"])
+            with self.assertRaisesRegex(ValueError, "check OTA status before retrying"):
+                ota.camera_command(args, "reboot")
+            with self.assertRaises(ota.subprocess.CalledProcessError):
+                ota.camera_command(args, "status")
+
 
 if __name__ == "__main__":
     unittest.main()

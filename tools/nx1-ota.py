@@ -172,6 +172,11 @@ def camera_command(args, action, payload=None):
     except subprocess.TimeoutExpired as error:
         raise ValueError(f"Camera did not finish {action} within {timeout}s. "
                          "Reconnect and check OTA status before retrying.") from error
+    except subprocess.CalledProcessError as error:
+        if action == "reboot" and error.returncode == 255:
+            raise ValueError("SSH closed before the reboot result was received. "
+                             "Reconnect and check OTA status before retrying.") from error
+        raise
 
 
 def stage(args):
