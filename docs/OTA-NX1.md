@@ -16,6 +16,15 @@ python3 tools/nx1-ota.py publish \
 
 Per distribuire il catalogo copia `releases/` sul server HTTPS e pubblica `latest.json` per ultimo. Mantieni intatti i percorsi e i file delle release già pubblicate. Per collaudare un catalogo sul Mac usa `python3 tools/nx1-ota.py serve --feed dist-ota`. Il server locale ascolta solo in loopback.
 
+### Canale stabile su Hostinger
+
+La destinazione del catalogo stabile è `https://fabriziodegni.com/NX1/ota/stable/`. Sul sito già ospitato su Hostinger il percorso corrisponde a `public_html/NX1/ota/stable/`. Il client sul Mac scarica i file via HTTPS e li inoltra alla NX1 via SSH sulla rete locale.
+
+1. Prepara la SD bootstrap di produzione con la chiave pubblica di firma. Firma la release sul Mac con la relativa chiave privata, conservata separatamente dalle chiavi di collaudo e da SSH.
+2. Completa il collaudo del pacchetto sul gruppo pilota. Registra versione, progressivo e commit del pacchetto approvato. Prima del lancio, verifica menu e scatto sulla NX1 e usa un avvio a freddo manuale finché il riavvio remoto integrato resta da correggere sul corpo.
+3. Carica `releases/<progressivo>/manifest`, `signature` e `payload.tar`. Dalla rete pubblica verifica che i tre URL rispondano in HTTPS, con l’origine attesa e senza ritorni a una pagina HTML. Verifica firma e digest dei file scaricati.
+4. Pubblica `latest.json` per ultimo e verifica che punti a quella release. L’indice deve essere rivalidato dalla cache. Conserva gli artefatti delle release già pubblicate. Per sospendere le nuove installazioni, ritira l’indice e pulisci la relativa cache. Il ritiro dell’indice non annulla un aggiornamento già ricevuto dalla fotocamera.
+
 ## Aggiornamento dalla rete
 
 1. Collega la NX1 alla rete privata e avvia SSH dall'attuale bootstrap. Verifica l'impronta host dalla SD al primo collegamento. Il client OTA usa le chiavi host già registrate.
