@@ -18,7 +18,7 @@ if [ "$ARMED_TRIGGER" = "shutter" ] && [ -z "$SEVENH_FAST_TEST" ]; then
 fi
 busy_stage "Shooting $N focus steps..."
 msg "Smart Stack A->B ($N shots)..." 3
-"$D/bin/7h-ctl" bracket-ab "$PA" "$PB" "$N" 350 >/dev/null 2>&1 || {
+job_run "$D/bin/7h-ctl" bracket-ab "$PA" "$PB" "$N" 350 >/dev/null 2>&1 || {
   busy_watch_stop
   msg "Focus bracket A->B failed" 4
   exit 1

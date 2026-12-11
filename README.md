@@ -9,9 +9,9 @@
 
 [Project site](https://fabriziodegni.com/NX1/) · [Published v1.5.1 archive](https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.5.1)
 
-**Camera-test branch.** The 1.5.2-beta.11 SD package is for on-body testing before public distribution. It requests a single startup banner and provides before/after comparison of a captured JPEG and separate JPEG export. Live LCD LUT and automatic development are outside this test. Follow the [beta checklist](docs/BETA-NX1.md) and [SD recovery guide](sdcard/RESTORE.txt) for this candidate. The published v1.5.1 archive is the earlier experimental snapshot.
+**Camera-test release (`v1.5.3`).** The `1.5.3` SD package (`SEQUENCE=13`) consolidates all `1.5.2-beta.1..11` hardening and audit fixes for on-body verification on Samsung NX1 firmware **1.41**. It requests a single startup banner on LCD only, provides before/after comparison of a captured JPEG and separate atomic JPEG export, includes on-camera **System > OTA Update** controls (`Status`, `Confirm Trial OTA`, `Schedule OTA Rollback`), and enforces minimum multi-frame checks and DCF rollover-safe chronological selection. Live LCD LUT and automatic development remain outside this test. Follow the [camera test checklist](docs/BETA-NX1.md) and [SD recovery guide](sdcard/RESTORE.txt).
 
-The private camera-test branch also includes a signed OTA bootstrap for the 7Hack user-partition payload. The beta.12 test update exercises the NX1's native reboot from the beta.11 bootstrap. See the [OTA setup and recovery guide](docs/OTA-NX1.md).
+The package also includes a signed RSA-3072 OTA bootstrap for the 7Hack user-partition payload (`/opt/usr/7hack` on `p14`), native NX1 `/sbin/reboot` support, and Dropbear `ssh-ed25519` private Wi-Fi SSH (`:2222`) tunneling to loopback Web Studio (`127.0.0.1:8080`). See the [OTA setup and recovery guide](docs/OTA-NX1.md).
 
 ## Verification status
 

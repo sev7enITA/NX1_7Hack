@@ -200,6 +200,40 @@ exec "$REAL_MV" "$@"
         self.assertFalse((self.store / "rollback").exists())
         self.assert_active(10)
 
+    def test_menu_ota_controls_confirm_status_and_rollback(self):
+        self.slot(self.active, 13, trial=True)
+        self.slot(self.previous, 12)
+        scripts_dir = self.active / "scripts"
+        bin_dir = self.active / "bin"
+        scripts_dir.mkdir(parents=True, exist_ok=True)
+        bin_dir.mkdir(parents=True, exist_ok=True)
+        toast_log = self.root / "toast.log"
+        (scripts_dir / "env.sh").write_text(
+            f'msg() {{ printf "%s|%s\\n" "$1" "$2" >> "{toast_log}"; }}\n'
+        )
+        status_out = self.camera("menu-status")
+        self.assertEqual(status_out.returncode, 0, status_out.stderr)
+        self.assertIn("stage=trial", status_out.stdout)
+        healthy = Path("/tmp/7h-ota-healthy")
+        created_healthy = not healthy.exists()
+        if created_healthy:
+            healthy.touch()
+        try:
+            confirm_out = self.camera("menu-confirm")
+        finally:
+            if created_healthy:
+                healthy.unlink(missing_ok=True)
+        self.assertEqual(confirm_out.returncode, 0, confirm_out.stderr)
+        self.assertIn("OTA_CONFIRMED", confirm_out.stdout)
+        self.assertTrue((self.active / ".ota-active").exists())
+        rb_out = self.camera("menu-rollback")
+        self.assertEqual(rb_out.returncode, 0, rb_out.stderr)
+        self.assertTrue((self.store / "rollback").exists())
+        toasts = toast_log.read_text()
+        self.assertIn("OTA: trial", toasts)
+        self.assertIn("OTA confirmed:", toasts)
+        self.assertIn("OTA rollback armed", toasts)
+
 
 if __name__ == "__main__":
     unittest.main()

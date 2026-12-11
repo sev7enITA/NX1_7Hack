@@ -6,10 +6,11 @@ N=${1:-4}
 busy_guard "Live ND" || exit 1
 OUT=$(dcf_next "LVND")
 FILES=$(latest_jpgs "$N")
-[ -n "$FILES" ] || { msg "Need JPEGs in DCIM first" 4; exit 1; }
-busy_watch_start "Live ND" "Averaging $N frames..." || exit 1
-msg "Averaging $N frames (Live ND)..." 2
-if run_stack nd "$OUT" $FILES; then
+set -- $FILES
+[ $# -ge 2 ] || { msg "Need >=2 JPEGs in DCIM first" 4; exit 1; }
+busy_watch_start "Live ND" "Averaging $# frames..." || exit 1
+msg "Averaging $# frames (Live ND)..." 2
+if run_stack nd "$OUT" "$@"; then
   busy_watch_stop
   echo "live_nd_ok out=$OUT"
   msg "Saved 1017HACK/$(basename "$OUT") - Open 7Hack Browser!" 4

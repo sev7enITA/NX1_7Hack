@@ -575,27 +575,59 @@ static const help_entry_t HELP_TABLE[] = {
     { "recipe_start.sh",
       "AUTO-LOAD RECIPE SLOT 1 AT BOOT\n"
       "What it does: Automatically restores Recipe Slot 1 every cold boot/wake." },
+    { "lut_develop.sh preview",
+      "PREVIEW LATEST JPEG WITH SELECTED LOOK\n"
+      "What it does: Renders a 960px comparison preview and opens 7Hack Viewer in BEFORE/AFTER mode without modifying your original DCIM JPEG.\n"
+      "Controls: Toggle BEFORE/AFTER on screen or press MENU / half-shutter to return." },
+    { "lut_develop.sh develop",
+      "DEVELOP FULL-SIZE JPEG COPY\n"
+      "What it does: Applies the selected look to your latest DCIM JPEG via atomic temporary write and saves a separate copy in DCIM/1017HACK/." },
+    { "lut_develop.sh select",
+      "SELECT POST-CAPTURE JPEG LOOK\n"
+      "What it does: Stores the active LUT preset for Preview Latest JPEG and Develop Latest JPEG Copy (leaves live view untouched)." },
+    { "native_look.sh",
+      "SAMSUNG PICTURE WIZARD & DIAGNOSTIC SAMPLE\n"
+      "What it does: Guides stock Picture Wizard live styling or records read-only Picture Wizard, Smart Filter and AF-lamp preferences to SD logs." },
+    { "ssh_access.sh",
+      "PRIVATE KEY-ONLY SSH (PORT 2222)\n"
+      "What it does: Manages Dropbear SSH bound strictly to the camera's private RFC1918 Wi-Fi IP with ssh-ed25519 public-key authentication only.\n"
+      "Setup: Place 7hack-ssh on SD root and your ssh-ed25519 key in 7hack/ssh/authorized_keys." },
+    { "remote_diag.sh",
+      "SAVE REMOTE, DISPLAY & LED DIAGNOSTICS\n"
+      "What it does: Captures Wi-Fi routes, SSH listener state, MONITOROUT, power-save offsets, and Linux LED/backlight readings to SD/7hack/logs/." },
+    { "ota.sh menu-status",
+      "OTA UPDATE STATUS\n"
+      "What it does: Displays active 7Hack version, OTA lifecycle stage (bootstrap, pending, trial, confirmed, rollback-pending), and monotonic sequence." },
+    { "ota.sh menu-confirm",
+      "CONFIRM TRIAL OTA RELEASE\n"
+      "What it does: Marks an active trial OTA boot as confirmed so subsequent cold boots keep the new release instead of rolling back." },
+    { "ota.sh menu-rollback",
+      "SCHEDULE OTA ROLLBACK\n"
+      "What it does: Queues a rollback to the previous verified OTA slot on the next cold boot (or via nx1-ota.py reboot)." },
     { "webremote.sh",
-      "WEB REMOTE v2 PWA (PHONE LIVE VIEW & CONTROL)\n"
-      "What it does: Starts httpd (:8080) with live MJPEG viewfinder, Tap-AF, Auto-ETTR, recipe switcher, and browser GPS geotagging. Connect NX1 to phone/PC via Wi-Fi or USB RNDIS." },
+      "LOCAL WEB STUDIO (LOOPBACK SSH TUNNEL)\n"
+      "What it does: Starts or stops busybox httpd strictly on 127.0.0.1:8080 with per-session CSRF nonce. Open via ssh -p 2222 -L 8080:127.0.0.1:8080 root@<IP>." },
     { "webremote_off.sh",
-      "STOP WEB REMOTE SERVER\n"
-      "What it does: Stops the busybox httpd Web Remote daemon to save power." },
+      "STOP WEB STUDIO SERVER\n"
+      "What it does: Stops the local loopback httpd Web Studio daemon." },
     { "webremote_pw.sh",
       "SET WEB REMOTE PASSWORD\n"
-      "What it does: Updates Basic-Auth credentials used to protect Web Remote v2 (:8080)." },
+      "What it does: Legacy Basic-Auth helper (Web Studio v1.5.3 uses SSH Ed25519 tunnel + loopback nonce)." },
     { "usb_rndis.sh",
       "USB RNDIS ETHERNET TETHERING (192.168.77.1)\n"
-      "What it does: Configures USB 3.0 gadget in RNDIS Ethernet mode without triggering Mass Storage unmount. Open http://192.168.77.1:8080 on laptop/tablet." },
+      "What it does: Configures USB 3.0 gadget in RNDIS Ethernet mode without triggering Mass Storage unmount." },
     { "geotag_recent.sh",
       "GPS GEOTAG & VERTICAL EXIF TAGGER\n"
-      "What it does: Writes lossless APP1 Exif GPS coordinates (captured from Web Remote phone GPS) or sets EXIF Orientation=6 on your latest DCIM JPEG without re-encoding." },
+      "What it does: Writes lossless APP1 Exif GPS coordinates or sets EXIF Orientation=6 on your latest DCIM JPEG without re-encoding." },
     { "upload.sh",
       "INCREMENTAL FTP PHOTO UPLOAD\n"
       "What it does: Uploads new DCIM photos via ftpput using credentials stored in SD/7hack-upload." },
     { "telnet_now.sh",
-      "PASSWORD-GUARDED TELNET SHELL\n"
-      "What it does: Starts telnetd (/bin/login with salted SHA-256) and shows current IP for developer access." },
+      "OPT-IN LAB TELNET FALLBACK (PORT 2323)\n"
+      "What it does: Starts clear-text telnetd on private Wi-Fi :2323 only when SD/7hack-lab-telnet exists and SD/7hack/telnet_pass.txt has a unique 16+ char password." },
+    { "telnet_off.sh",
+      "STOP LAB TELNET LISTENER\n"
+      "What it does: Stops the manual Lab Telnet listener on port 2323." },
     { "telnet_pw.sh",
       "SET TELNET PASSWORD\n"
       "What it does: Configures salted SHA-256 login password for 7Hack telnet access." },

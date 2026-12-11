@@ -49,7 +49,36 @@ latest_jpgs() {
   busybox find "$SD_ROOT/DCIM" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) \
     ! -path "$SD_ROOT/DCIM/1017HACK/*" ! -path "$SD_ROOT/DCIM/7HACK/*" ! -path "$SD_ROOT/DCIM/7H_PRECAP/*" \
     -exec busybox stat -c '%Y %n' '{}' + 2>/dev/null |
-    sort -n -k1,1 | tail -n "$N" | cut -d ' ' -f 2-
+    awk '
+      {
+        ts = $1
+        path = substr($0, index($0, " ") + 1)
+        n = split(path, seg, "/")
+        base = seg[n]
+        dir = (n >= 2) ? seg[n - 1] : ""
+        fnum = 100
+        if (match(dir, /^[0-9][0-9][0-9]/)) fnum = substr(dir, 1, 3) + 0
+        snum = 0
+        if (match(base, /[0-9][0-9][0-9][0-9]/)) snum = substr(base, RSTART, 4) + 0
+        idx++
+        T[idx] = ts; F[idx] = fnum; S[idx] = snum; P[idx] = path
+        key = ts ":" dir
+        if (!(key in hi) || snum > hi[key]) hi[key] = snum
+        if (snum > 0 && (!(key in lo) || snum < lo[key])) lo[key] = snum
+      }
+      END {
+        for (i = 1; i <= idx; i++) {
+          n = split(P[i], seg, "/")
+          dir = (n >= 2) ? seg[n - 1] : ""
+          key = T[i] ":" dir
+          s = S[i]
+          if (hi[key] >= 9900 && (key in lo) && lo[key] <= 99 && s > 0 && s <= 99) s += 10000
+          seq = F[i] * 100000 + s
+          printf "%s %d %s\n", T[i], seq, P[i]
+        }
+      }
+    ' |
+    sort -n -k1,1 -k2,2 | tail -n "$N" | cut -d ' ' -f 3-
 }
 
 dcf_next() {

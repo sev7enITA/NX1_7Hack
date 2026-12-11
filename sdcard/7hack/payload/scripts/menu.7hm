@@ -73,6 +73,10 @@ act|Start Web Studio|webremote.sh start|Open 7Hack Studio through the SSH tunnel
 act|Stop Web Studio|webremote.sh stop|Stop the local browser service
 act|Start Telnet (Lab)|telnet_now.sh|Manual clear-text fallback for an isolated network
 act|Stop Telnet (Lab)|telnet_off.sh|Stop accepting new Telnet connections
+grp|OTA Update
+act|OTA Update Status|ota.sh menu-status|Show version, OTA stage & sequence
+act|Confirm Trial OTA|ota.sh menu-confirm|Keep current trial OTA after reboot
+act|Schedule OTA Rollback|ota.sh menu-rollback|Revert to previous OTA on cold boot
 grp|Quick Guides
 act|Guide: Controls & Help|guide.sh controls|Shortcuts, dials, touch & ? GUIDE button
 act|Guide: JPEG Stack|guide.sh superres|Shoot or merge JPEG frames at 1x/1.4x/2x

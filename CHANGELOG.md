@@ -2,6 +2,27 @@
 
 All notable changes to Samsung NX1 · 7Hack are documented in this file.
 
+## [1.5.3] — 2026-12-11 (Signed OTA Hardening, Display Stability, Cooperative Job Lock & Audit Fixes)
+### Added
+- **Signed RSA-3072 OTA Architecture & On-Camera Controls (`ota.sh`, `src/dyn/7h-ota-verify.c`, `tools/nx1-ota.py`, `menu.7hm`)**:
+  - Added `7h-ota-verify` (linked against NX1 `libcrypto.so.1.0.0`) for on-camera RSA-3072 manifest signature verification and strict USTAR payload archive validation (`SEQUENCE=13`), monotonic `highwater` anti-rollback, recoverable `trial` boot staging, and native `/sbin/reboot` support.
+  - Exposed on-camera **`System > OTA Update`** actions (`OTA Update Status`, `Confirm Trial OTA`, `Schedule OTA Rollback`) with EVF-safe rear-LCD toast feedback (`EFL_NO_SWITCH=1`) and updated `7h-menu` `? GUIDE` help descriptions.
+- **Private Key-Only SSH & Loopback Web Studio Tunnel (`ssh_access.sh`, `dropbearmulti`, `webremote.sh`, `www/cgi-bin/7h`)**:
+  - Static ARMv7 `dropbearmulti` (`:2222` on private RFC1918 `mlan0`, `ssh-ed25519` public keys only, `permitopen="127.0.0.1:8080"`) paired with loopback-only Web Studio (`127.0.0.1:8080`) using per-session CSRF nonces and `DCIM`-confined downloads.
+  - Opt-in Lab Telnet (`:2323`) requiring `7hack-lab-telnet` and a unique 16+ character password in `7hack/telnet_pass.txt`.
+- **Post-Capture LUT Before/After Preview & Desktop Session Review (`lut_develop.sh`, `7h-viewer --look-preview`, `tools/review-session.py`)**:
+  - Replaced continuous full-screen `7h-hud` Live LUT with idle preset selection, fast 960px `BEFORE`/`AFTER` LCD comparison (`lut_develop.sh preview`), and atomic full-resolution export to `DCIM/1017HACK/` (`lut_develop.sh develop`).
+  - Added `tools/review-session.py` (`tests/test_review_session.py`) to inspect SD session logs and outputs offline on desktop.
+
+### Fixed
+- **Display Blanking & Boot Safety (`start.sh`, `boot.sh`, `EV_OK.sh`, `splash.sh`, `restore_prefs.sh`)**:
+  - Verified model `NX1` + firmware `1.41` *before* touching `/opt/usr/7hack`, retired risky persistent `auto/` scripts, added `7hack-restore` verified preference recovery across all 6 journaled `prefman` offsets, and eliminated `st app disp lcd` / `st app disp auto` switching in `EV_OK.sh` (`EFL_NO_SWITCH=1` + `monitor_sure_lcd`).
+- **Cooperative `flock` Job Lock, Shutter Key Release & Atomic Stack Writes (`env.sh`, `7h-ctl job-lock`, `stop_job.sh`, `stack_common.sh`, `superres.sh`, `focus_smart_stack.sh`)**:
+  - Replaced PID-only busy checks with FD-9 `7h-ctl job-lock` + `/proc/<pid>/stat` `(pgid, sid, starttime)` token verification, guaranteed `s2`/`s1` shutter release and `.7h-part.$$` cleanup on cancel/exit, and wrapped `focus_smart_stack.sh`'s `bracket-ab` in `job_run` for clean mid-sweep cancellation.
+- **DCF Rollover-Safe `latest_jpgs` & Multi-Frame Stack Guards (`stack_common.sh`, `live_nd.sh`, `astro_stack.sh`, `live_composite.sh`, `ettr.sh`)**:
+  - Upgraded `latest_jpgs` to sort chronologically by modification timestamp with DCF folder and same-second `SAM_9999 -> SAM_0001` wrap tie-breaking.
+  - Added `>= 2` input JPEG checks and exact frame-count reporting in `live_nd.sh`, `astro_stack.sh`, and `live_composite.sh`, and fixed `ettr.sh` 1/3-EV click reporting.
+
 ## [1.5.1] — 2026-12-05 (Menu Availability, Live Busy Pill & Display Blanking Fix)
 ### Fixed
 - **Menu Unavailable After Capture/Action (`src/dyn/7h-menu.c`, `env.sh`, `EV_OK.sh`, `EV_EV.sh`, `TOUCH_SWIPE.sh`, `TOUCH_TAP2.sh`)**:

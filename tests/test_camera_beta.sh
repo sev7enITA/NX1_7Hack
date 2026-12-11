@@ -129,7 +129,7 @@ grep -q start_result=RESTORED "$RUN/start.log"
 echo 'PASS recovery verifies preference and disables next boot'
 
 mkdir -p "$TMP/runtime/scripts" "$TMP/runtime/bin" "$SD/DCIM/100PHOTO"
-for name in env pref native_look stack_common stop_job bulb ettr jpeg_comp splash lut_develop EV_OK; do cp "$SCRIPTS/$name.sh" "$TMP/runtime/scripts/"; done
+for name in env pref native_look stack_common stop_job bulb ettr jpeg_comp splash lut_develop EV_OK live_nd astro_stack live_composite; do cp "$SCRIPTS/$name.sh" "$TMP/runtime/scripts/"; done
 ln -sf "$TEST_BUSYBOX" "$TMP/runtime/bin/busybox"
 ln -sf "$TEST_JOB_CTL" "$TMP/runtime/bin/7h-ctl"
 cat > "$TMP/runtime/bin/popup_timeout" <<'MSG'
@@ -206,9 +206,15 @@ test -z "$(find "$TMP" -name '*.7h-part.*' -print)"
 echo 'PASS concurrent job refused and cancelling an encode removes partial file'
 
 touch -t 202612100100 "$SD/DCIM/100PHOTO/SAM_9998.JPG"
+if sh "$SEVENH_D/scripts/live_nd.sh" 4 >/dev/null 2>&1; then echo 'FAIL live_nd accepted 1 JPEG'; exit 1; fi
+if sh "$SEVENH_D/scripts/astro_stack.sh" 6 >/dev/null 2>&1; then echo 'FAIL astro_stack accepted 1 JPEG'; exit 1; fi
 touch -t 202612100200 "$SD/DCIM/100PHOTO/SAM_0001.JPG"
 selected=$(sh -c '. "$SEVENH_D/scripts/env.sh"; . "$SEVENH_D/scripts/stack_common.sh"; latest_jpgs 1')
 test "${selected##*/}" = SAM_0001.JPG
+touch -t 202612100300 "$SD/DCIM/100PHOTO/SAM_9999.JPG" "$SD/DCIM/100PHOTO/SAM_0002.JPG"
+selected_same_sec=$(sh -c '. "$SEVENH_D/scripts/env.sh"; . "$SEVENH_D/scripts/stack_common.sh"; latest_jpgs 1')
+test "${selected_same_sec##*/}" = SAM_0002.JPG
+rm -f "$SD/DCIM/100PHOTO/SAM_9999.JPG" "$SD/DCIM/100PHOTO/SAM_0002.JPG"
 sh "$SEVENH_D/scripts/jpeg_comp.sh" set none && { echo 'FAIL camera rejection announced success'; exit 1; }
 test ! -e "$SEVENH_D/config/jpeg_comp"
 echo 'PASS chronological selection and JPEG preset rejection'

@@ -17,8 +17,20 @@ LOCK=${SEVENH_OTA_LOCK:-/tmp/7h-ota.lock}
 action=${1:-status}
 umask 077
 
+is_menu=0
+case "$action" in menu-*) is_menu=1 ;; esac
+menu_toast() {
+  [ "$is_menu" = 1 ] && [ -r "$D/scripts/env.sh" ] || return 0
+  (
+    set +eu
+    EFL_NO_SWITCH=1
+    export EFL_NO_SWITCH
+    . "$D/scripts/env.sh"
+    msg "$1" "${2:-4}"
+  ) >/dev/null 2>&1 || true
+}
 say() { printf '%s\n' "$*"; }
-die() { say "$*" >&2; exit 1; }
+die() { menu_toast "$*" 4; say "$*" >&2; exit 1; }
 valid_number() {
   case "$1" in ''|*[!0-9]*|0*) return 1 ;; esac
   [ "${#1}" -le 8 ]
@@ -210,7 +222,9 @@ EOF
     record_trial || die 'Could not persist the activated sequence.'
     discard_pending
     move_slot "$D/.ota-trial" "$D/.ota-active"
-    say "OTA_CONFIRMED version=$(cat "$D/VERSION")"
+    ver_now=$(cat "$D/VERSION" 2>/dev/null || echo unknown)
+    say "OTA_CONFIRMED version=$ver_now"
+    menu_toast "OTA confirmed: $ver_now" 4
     ;;
   rollback-now)
     reserve
@@ -222,17 +236,21 @@ EOF
     : > "$STORE/rollback"
     sync
     say 'Rollback scheduled for the next cold boot.'
+    menu_toast 'OTA rollback armed for next cold boot.' 5
     ;;
   status|menu-status)
-    say "version=$(cat "$D/VERSION" 2>/dev/null || echo unknown)"
+    ver_now=$(cat "$D/VERSION" 2>/dev/null || echo unknown)
+    say "version=$ver_now"
     if [ -f "$STORE/rollback" ]; then stage=rollback-pending
     elif [ -f "$D/.ota-trial" ]; then stage=trial
     elif [ -d "$PENDING" ]; then stage=pending
     elif [ -f "$D/.ota-active" ]; then stage=confirmed
     else stage=bootstrap
     fi
+    high_seq=$(cat "$STORE/highwater" 2>/dev/null || cat "$D/ota/SEQUENCE" 2>/dev/null || echo 0)
     say "stage=$stage"
     say "highest_sequence=$(cat "$STORE/highwater" 2>/dev/null || echo 0)"
+    menu_toast "7Hack $ver_now | OTA: $stage (seq $high_seq)" 5
     ;;
   reboot)
     reserve

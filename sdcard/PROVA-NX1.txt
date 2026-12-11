@@ -37,7 +37,14 @@ segui il documento PROVA-OTA.md nella cartella che accompagna la SD.
    MENU o premendo a meta' il pulsante di scatto.
    Develop Latest JPEG Copy salva una copia in DCIM/1017HACK.
 
-5. Se serve assistenza
+5. Aggiornamenti OTA dal menu fotocamera
+   In System > OTA Update puoi verificare lo stato (OTA Update Status),
+   confermare direttamente sul corpo una release in prova dopo il riavvio
+   (Confirm Trial OTA) senza dover usare il Mac, oppure prenotare il
+   ritorno allo slot precedente al prossimo avvio a freddo (Schedule OTA
+   Rollback).
+
+6. Se serve assistenza
    Conserva 7hack/logs/start-*.txt e samsung-look.log. Annota in quale
    avvio lampeggia ciascuna spia e se Picture Wizard modifica il live
-   view Samsung. Per disattivare la beta segui RESTORE.txt.
+   view Samsung. Per disattivare 7Hack segui RESTORE.txt.
