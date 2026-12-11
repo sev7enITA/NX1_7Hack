@@ -20,14 +20,15 @@ N=${1:-6}
 busy_guard "Astro Stack" || exit 1
 OUT=$(dcf_next "ASTR")
 FILES=$(latest_jpgs "$N")
-[ -n "$FILES" ] || { msg "Need astro light JPEGs in DCIM" 4; exit 1; }
+FRAMES=$(jpeg_count "$FILES")
+[ "$FRAMES" -ge 2 ] || { msg "Need >=2 astro light JPEGs in DCIM" 4; exit 1; }
 DARK="none"
 [ -f "$DARK_PATH" ] && DARK="$DARK_PATH"
-busy_watch_start "Astro Stack" "Stacking frames..."
-is_auto || msg "Stacking astro frames..." 2
-if run_stack astro "$DARK" "$OUT" $FILES; then
+busy_watch_start "Astro Stack" "Stacking $FRAMES frames..." || exit 1
+is_auto || msg "Stacking $FRAMES astro frames..." 2
+if run_stack_frames "$FILES" astro "$DARK" "$OUT"; then
   busy_watch_stop
-  echo "astro_stack_ok out=$OUT"
+  echo "astro_stack_ok frames=$FRAMES out=$OUT"
   msg "Saved 1017HACK/$(basename "$OUT") - Open 7Hack Browser!" 4
 else
   busy_watch_stop

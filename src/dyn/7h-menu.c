@@ -175,22 +175,6 @@ static const char *busy_file_path(void)
     return (bf && *bf) ? bf : "/tmp/7h-busy";
 }
 
-static void write_busy_file(const char *path, pid_t pid, pid_t pgid, long start_sec,
-                            const char *label, const char *stage)
-{
-    char tmp[256];
-    FILE *f;
-    snprintf(tmp, sizeof tmp, "%s.tmp.%d", path, (int)getpid());
-    f = fopen(tmp, "w");
-    if (!f) return;
-    fprintf(f, "PID=%d\nPGID=%d\nSTART=%ld\nLABEL=%s\nSTAGE=%s\n",
-            (int)pid, (int)pgid, start_sec,
-            label && label[0] ? label : "7Hack Job",
-            stage && stage[0] ? stage : "Running...");
-    fclose(f);
-    rename(tmp, path);
-}
-
 static int read_busy_pid(const char *path, long *start_out, char *lbl_out, size_t lblsz,
                          char *stg_out, size_t stgsz)
 {
@@ -393,10 +377,10 @@ typedef struct {
 
 static const help_entry_t HELP_TABLE[] = {
     { "superres.sh",
-      "HANDHELD SUPER-RESOLUTION (56MP / 112MP / 28MP)\n"
-      "What it does: Arms and waits for your Shutter S2 press (or 5s countdown if chosen/unavailable), captures 4 frames, and fuses sub-pixel tremor into higher resolution.\n"
-      "How to use: Select mode, focus with half-press S1, then press Shutter S2 when ready (MENU cancels). View results in 'Browse 7Hack Photos'!\n"
-      "Output: Saved in DCIM/1017HACK/SR*.JPG using your JPEG Quality setting." },
+      "JPEG STACK AND UPSCALE (1X / 1.4X / 2X)\n"
+      "Aligns and blends multiple JPEGs. Upscaled dimensions depend on the input. This mode does not move the sensor when taking photos.\n"
+      "Use JPEG or RAW+JPEG. For Shoot & Stack, select a trigger and press S2 or wait for the countdown. Stop Active Job cancels a registered sequence.\n"
+      "Outputs are separate JPEGs in DCIM/1017HACK. Compare detail against one source frame at the same output size." },
     { "viewer.sh",
       "NATIVE SD FILE BROWSER & MEDIA VIEWER (7h-viewer)\n"
       "What it does: Explores 7Hack outputs (DCIM/1017HACK), full DCIM, and entire SD storage including hidden files/folders (.*), sorted newest-first by default.\n"
@@ -429,9 +413,9 @@ static const help_entry_t HELP_TABLE[] = {
       " - Low (default): Q96 + 4:4:4 + SuperFine\n"
       " - Med: Q88 + 4:2:2 + Fine   |   High: Q75 + 4:2:0 + Normal (smallest size)." },
     { "precision_af.sh",
-      "PRECISION CDAF & PORTRAIT EYE-ZONE AF\n"
-      "What it does: Overrides rough PDAF stops with a 2-stage Tenengrad + Laplacian lens-motor sweep + parabolic vertex lock on target.\n"
-      "How to use: Switch lens/body to MF or AF, frame subject in Center (or Upper 1/3 portrait zone) and press OK. Lens locks sharpest plane automatically." },
+      "EXPERIMENTAL CONTRAST AF\n"
+      "Sweeps an electronically controlled lens and measures live-view contrast in a fixed center or upper region.\n"
+      "Upper-zone mode uses geometry alone. Aim the region at the subject and confirm focus on the LCD." },
     { "focus_trap.sh",
       "FOCUS TRAP (AUTO CATCH-AF SHUTTER)\n"
       "What it does: Calibrates focus contrast threshold then watches the center zone, firing the shutter automatically the instant a moving subject enters focus.\n"
@@ -476,17 +460,14 @@ static const help_entry_t HELP_TABLE[] = {
       "What it does: Sweeps the lens around infinity measuring pinpoint star energy in Live View and locks the sharpest focus step.\n"
       "How to use: Point at bright stars with lens near infinity (MF), keep tripod steady, press OK and wait ~4 seconds." },
     { "lut_develop.sh",
-      "3D LUT FILM DEVELOP (LUMIX / FUJI / FILM)\n"
-      "What it does: Applies a 17x17x17 .cube 3D LUT (Panasonic LUMIX Real Time, Fujifilm Sims, Portra, Tri-X) onto your latest DCIM JPEG (<4MB RAM).\n"
-      "How to use: Shoot a JPEG first (Neutral/Standard recommended), then select any LUT preset. Graded copy saves to DCIM/1017HACK/LUT_*.JPG." },
-    { "auto_lut.sh",
-      "AUTO-LUT ON NEW SHOTS\n"
-      "What it does: Keeps Live LUT active on LCD AND automatically bakes the selected LUT into a Playback-visible DCIM/1017HACK/LUT_*.JPG every time you take a new photo!\n"
-      "How to use: Toggle ON, pick any Live LUT or .7hr recipe, then shoot normally." },
-    { "lut_live.sh",
-      "LIVE REAL-TIME LCD LUT PREVIEW\n"
-      "What it does: Renders your chosen LUMIX or Fujifilm 3D LUT directly over the rear LCD Live View via DP PPU tap (non-destructive, zero baked files).\n"
-      "How to use: Run on rear LCD (not EVF). Pick 'Live LUT: OFF' in the same group to return to normal Live View." },
+      "JPEG LOOKS\n"
+      "1. Select a look. Shoot a JPEG or RAW+JPEG with the Samsung shutter.\n"
+      "2. After the SD light clears, Preview Latest JPEG compares the original and the look. Tap the image or press OK. Close with MENU or a half-press.\n"
+      "3. Develop Latest JPEG Copy saves the look to a new JPEG in DCIM/1017HACK. Browse LUT Copies opens it." },
+    { "native_look.sh",
+      "SAMSUNG PICTURE WIZARD\n"
+      "In Samsung shooting mode use MENU > Shooting > Picture Wizard. Compare Standard and Classic with Smart Filter off.\n"
+      "Log Samsung Look records the native style and AF lamp preference for diagnosis." },
     { "lut3d_probe.sh",
       "HARDWARE 3D-LUT PROBE (libudd5.so)\n"
       "What it does: Runs a read-only probe of DRIMe V libudd5.so and verifies all installed 17^3 .cube LUT files on the SD card." },
@@ -495,43 +476,41 @@ static const help_entry_t HELP_TABLE[] = {
       "What it does: Overlays live DP PPU scopes over rear LCD: Waveform, RGB Parade, False Color IRE map, Clipping Zebras, Dual-Color Optical Peaking + Sharpness Bar, or Histogram.\n"
       "How to use: Requires rear LCD active. Pick 'Turn Scopes Off' / 'Turn Focus HUD Off' when finished." },
     { "ettr.sh",
-      "ETTR HIGHLIGHT HEADROOM METER\n"
-      "What it does: Samples live P99.5 highlight headroom from the DP PPU display processor and calculates exact 1/3-EV dial shift to maximize dynamic range under 95% IRE clipping.\n"
-      "How to use: Frame your scene and press OK to read the recommended +/- EV dial adjustment." },
+      "ETTR EXPOSURE ESTIMATE\n"
+      "Estimates highlight headroom from live view and suggests an adjustment in 1/3-EV clicks.\n"
+      "Adjust the dial yourself and check clipping in the recorded image." },
     { "motion_capture.sh",
       "MOTION-TRAP AUTO SHUTTER\n"
       "What it does: Builds an EMA background model of the center ROI and fires the shutter automatically whenever a moving subject enters.\n"
       "How to use: Put NX1 on tripod/surface, frame the zone (e.g. bird feeder or doorway) and press OK." },
     { "precapture.sh",
-      "PRE-CAPTURE LIVE-VIEW RING BUFFER (10 FRAMES)\n"
-      "What it does: Continuously buffers the last 10 Live View JPEG frames in RAM (/tmp/7h-ring) and flushes them chronologically when triggered.\n"
-      "How to use: Enable toggle ON while shooting action, or turn OFF anytime to free RAM." },
+      "LIVE-VIEW BUFFER WITH MANUAL SAVE\n"
+      "Keeps up to 10 preview JPEGs in RAM. Choose Save Buffered Frames to copy them onto the SD.\n"
+      "This buffer uses preview frames and is not tied to the shutter." },
     { "film_mode.sh",
-      "ANALOG FILM-CAMERA MODE (36-EXP ROLL)\n"
-      "What it does: Disables post-shot Quick Review (Q-View OFF, pref 0x210) and tracks a 36-frame roll journal so you shoot like an analog film body." },
+      "DISABLE SAMSUNG QUICK VIEW\n"
+      "Saves the original setting before requesting Quick View off. Choose Restore Samsung Quick View to restore it." },
     { "live_composite.sh",
-      "LIVE COMPOSITE (LIGHT TRAILS / STAR TRAILS)\n"
-      "What it does: Blends bright pixels across multiple JPEGs (per-pixel Lighten Max) without overexposing dark sky/buildings.\n"
-      "How to use: Shoot a burst or series of shots in M mode on tripod, then run Live Composite to merge light trails into DCIM/1017HACK/COMP*.JPG." },
+      "JPEG LIGHTEN BLEND\n"
+      "Combines the brightest pixels from recent JPEGs. Shoot the sequence first." },
     { "live_nd.sh",
-      "LIVE ND (COMPUTATIONAL LONG EXPOSURE)\n"
-      "What it does: Averages multiple handheld or tripod JPEGs in DCIM to simulate a slow-shutter ND filter (silky water/clouds, lower noise).\n"
-      "How to use: Shoot 4-8 quick frames, then press OK to generate the averaged result in DCIM/1017HACK/LVND*.JPG." },
+      "JPEG FRAME AVERAGE\n"
+      "Averages recent JPEGs to blend movement. Shoot a steady sequence first. The result is a separate JPEG in DCIM/1017HACK." },
     { "live_gnd.sh",
-      "LIVE GND (DIGITAL GRADUATED ND BLEND)\n"
-      "What it does: Blends a dark-sky shot and a bright-foreground shot across a smooth cubic-Hermite horizon transition.\n"
-      "How to use: Shoot 2 frames (bright foreground, then dark sky), press OK; merged JPEG saves in DCIM/1017HACK/LGND*.JPG." },
+      "JPEG HORIZON BLEND\n"
+      "Blends two recent JPEGs using a feathered horizon. Shoot the bright and dark frames first." },
     { "astro_stack.sh",
       "ASTRO STACK + DARK-FRAME SUBTRACTION\n"
       "What it does: Subtracts a dark master frame and runs outlier-clipped averaging across sky frames (saves to DCIM/1017HACK/ASTR*.JPG).\n"
       "How to use: Shoot 1 lens-cap dark frame -> 'Set Last as Dark Frame', then shoot sky frames and run Astro Stack!" },
     { "bulb.sh",
-      "LONG-EXPOSURE BULB TIMER\n"
-      "What it does: Holds timed exposures beyond Samsung's 30s limit.\n"
-      "How to use: Set Mode Dial to M and shutter speed to BULB, then launch Bulb Timer and choose exposure seconds." },
+      "BULB TIMER\n"
+      "Select M and BULB on the camera. The timer starts after a 5-second countdown.\n"
+      "Stop Active Job requests release of the keys held by the job." },
     { "hdr.sh",
-      "EXTENDED HDR BRACKET BURSTS\n"
-      "What it does: Automates multi-step AE exposure bracketing bursts cleanly for high-contrast scenes." },
+      "SAMSUNG AE BRACKET TRIGGER\n"
+      "Select AE Bracket in the Samsung drive menu first. The timer issues shutter requests and keeps the selected drive mode.\n"
+      "Use Stop Active Job to cancel the sequence." },
     { "intervalometer.sh",
       "SIMPLE INTERVALOMETER\n"
       "What it does: Captures N still frames at fixed intervals using the camera shutter command." },
@@ -584,12 +563,6 @@ static const help_entry_t HELP_TABLE[] = {
     { "onscreen.sh",
       "BOOT AUTO-SHOW 7HACK TOUCH BUTTON\n"
       "What it does: Keeps the small 7Hack button visible on LCD automatically on boot/wake (OFF by default for clean viewfinder)." },
-    { "splash.sh",
-      "BOOT CONFIRMATION SPLASH (4s TOAST)\n"
-      "What it does: Shows a clean 4-second bottom toast + SD LED blink confirming 7Hack is active at boot, then disappears automatically." },
-    { "boot_blink.sh",
-      "SD LED BOOT CONFIRMATION\n"
-      "What it does: Blinks the card activity LED when 7Hack finishes starting in background." },
     { "keysdebug.sh",
       "INPUT & TOUCH DEBUG LOGGER\n"
       "What it does: Logs raw keycodes and touch coordinates from /dev/event0-2 to /tmp/7h-keys.log for troubleshooting." },
@@ -602,27 +575,59 @@ static const help_entry_t HELP_TABLE[] = {
     { "recipe_start.sh",
       "AUTO-LOAD RECIPE SLOT 1 AT BOOT\n"
       "What it does: Automatically restores Recipe Slot 1 every cold boot/wake." },
+    { "lut_develop.sh preview",
+      "PREVIEW LATEST JPEG WITH SELECTED LOOK\n"
+      "What it does: Renders a 960px comparison preview and opens 7Hack Viewer in BEFORE/AFTER mode without modifying your original DCIM JPEG.\n"
+      "Controls: Toggle BEFORE/AFTER on screen or press MENU / half-shutter to return." },
+    { "lut_develop.sh develop",
+      "DEVELOP FULL-SIZE JPEG COPY\n"
+      "What it does: Applies the selected look to your latest DCIM JPEG via atomic temporary write and saves a separate copy in DCIM/1017HACK/." },
+    { "lut_develop.sh select",
+      "SELECT POST-CAPTURE JPEG LOOK\n"
+      "What it does: Stores the active LUT preset for Preview Latest JPEG and Develop Latest JPEG Copy (leaves live view untouched)." },
+    { "native_look.sh",
+      "SAMSUNG PICTURE WIZARD & DIAGNOSTIC SAMPLE\n"
+      "What it does: Guides stock Picture Wizard live styling or records read-only Picture Wizard, Smart Filter and AF-lamp preferences to SD logs." },
+    { "ssh_access.sh",
+      "PRIVATE KEY-ONLY SSH (PORT 2222)\n"
+      "What it does: Manages Dropbear SSH bound strictly to the camera's private RFC1918 Wi-Fi IP with ssh-ed25519 public-key authentication only.\n"
+      "Setup: Place 7hack-ssh on SD root and your ssh-ed25519 key in 7hack/ssh/authorized_keys." },
+    { "remote_diag.sh",
+      "SAVE REMOTE, DISPLAY & LED DIAGNOSTICS\n"
+      "What it does: Captures Wi-Fi routes, SSH listener state, MONITOROUT, power-save offsets, and Linux LED/backlight readings to SD/7hack/logs/." },
+    { "ota.sh menu-status",
+      "OTA UPDATE STATUS\n"
+      "What it does: Displays active 7Hack version, OTA lifecycle stage (bootstrap, pending, trial, confirmed, rollback-pending), and monotonic sequence." },
+    { "ota.sh menu-confirm",
+      "CONFIRM TRIAL OTA RELEASE\n"
+      "What it does: Marks an active trial OTA boot as confirmed so subsequent cold boots keep the new release instead of rolling back." },
+    { "ota.sh menu-rollback",
+      "SCHEDULE OTA ROLLBACK\n"
+      "What it does: Queues a rollback to the previous verified OTA slot on the next cold boot (or via nx1-ota.py reboot)." },
     { "webremote.sh",
-      "WEB REMOTE v2 PWA (PHONE LIVE VIEW & CONTROL)\n"
-      "What it does: Starts httpd (:8080) with live MJPEG viewfinder, Tap-AF, Auto-ETTR, recipe switcher, and browser GPS geotagging. Connect NX1 to phone/PC via Wi-Fi or USB RNDIS." },
+      "LOCAL WEB STUDIO (LOOPBACK SSH TUNNEL)\n"
+      "What it does: Starts or stops busybox httpd strictly on 127.0.0.1:8080 with per-session CSRF nonce. Open via ssh -p 2222 -L 8080:127.0.0.1:8080 root@<IP>." },
     { "webremote_off.sh",
-      "STOP WEB REMOTE SERVER\n"
-      "What it does: Stops the busybox httpd Web Remote daemon to save power." },
+      "STOP WEB STUDIO SERVER\n"
+      "What it does: Stops the local loopback httpd Web Studio daemon." },
     { "webremote_pw.sh",
       "SET WEB REMOTE PASSWORD\n"
-      "What it does: Updates Basic-Auth credentials used to protect Web Remote v2 (:8080)." },
+      "What it does: Legacy Basic-Auth helper (Web Studio v1.5.3 uses SSH Ed25519 tunnel + loopback nonce)." },
     { "usb_rndis.sh",
       "USB RNDIS ETHERNET TETHERING (192.168.77.1)\n"
-      "What it does: Configures USB 3.0 gadget in RNDIS Ethernet mode without triggering Mass Storage unmount. Open http://192.168.77.1:8080 on laptop/tablet." },
+      "What it does: Configures USB 3.0 gadget in RNDIS Ethernet mode without triggering Mass Storage unmount." },
     { "geotag_recent.sh",
       "GPS GEOTAG & VERTICAL EXIF TAGGER\n"
-      "What it does: Writes lossless APP1 Exif GPS coordinates (captured from Web Remote phone GPS) or sets EXIF Orientation=6 on your latest DCIM JPEG without re-encoding." },
+      "What it does: Writes lossless APP1 Exif GPS coordinates or sets EXIF Orientation=6 on your latest DCIM JPEG without re-encoding." },
     { "upload.sh",
       "INCREMENTAL FTP PHOTO UPLOAD\n"
       "What it does: Uploads new DCIM photos via ftpput using credentials stored in SD/7hack-upload." },
     { "telnet_now.sh",
-      "PASSWORD-GUARDED TELNET SHELL\n"
-      "What it does: Starts telnetd (/bin/login with salted SHA-256) and shows current IP for developer access." },
+      "OPT-IN LAB TELNET FALLBACK (PORT 2323)\n"
+      "What it does: Starts clear-text telnetd on private Wi-Fi :2323 only when SD/7hack-lab-telnet exists and SD/7hack/telnet_pass.txt has a unique 16+ char password." },
+    { "telnet_off.sh",
+      "STOP LAB TELNET LISTENER\n"
+      "What it does: Stops the manual Lab Telnet listener on port 2323." },
     { "telnet_pw.sh",
       "SET TELNET PASSWORD\n"
       "What it does: Configures salted SHA-256 login password for 7Hack telnet access." },
@@ -910,9 +915,6 @@ static void spawn_detached_sh(const char *cmd_line, const char *label, int boot_
         pid_t p2 = fork();
         if (p2 == 0) {
             int fd, logfd, st = 0, rc = 0;
-            int sync_p[2] = { -1, -1 };
-            int track_busy = 0;
-            const char *bf = busy_file_path();
             pid_t p3;
             struct timeval tv0, tv1;
             char actfile[64];
@@ -929,47 +931,24 @@ static void spawn_detached_sh(const char *cmd_line, const char *label, int boot_
             if (logfd >= 0) { dup2(logfd, 1); dup2(logfd, 2); close(logfd); }
             snprintf(actfile, sizeof actfile, "/tmp/7h-act-%d.log", (int)getpid());
             gettimeofday(&tv0, NULL);
-            fprintf(stderr, "[7h-menu] run: %s\n", cmd_line);
+            fprintf(stderr, "[7h-menu] run %s: %s\n", label, cmd_line);
             fflush(stderr);
-            if (!boot_mode && strstr(cmd_line, "stop_job.sh") == NULL && strstr(cmd_line, "viewer.sh") == NULL) {
-                track_busy = 1;
-                setenv("SEVENH_BUSY_FILE", bf, 1);
-                if (pipe(sync_p) != 0) { sync_p[0] = sync_p[1] = -1; }
-            }
             p3 = fork();
             if (p3 == 0) {
-                if (sync_p[1] >= 0) close(sync_p[1]);
-                if (sync_p[0] >= 0) {
-                    char ch;
-                    if (read(sync_p[0], &ch, 1) < 0) {}
-                    close(sync_p[0]);
-                }
+                if (setsid() < 0) _exit(126);
                 if (!boot_mode) {
                     int afd = open(actfile, O_WRONLY | O_CREAT | O_TRUNC, 0644);
                     if (afd >= 0) { dup2(afd, 1); dup2(afd, 2); close(afd); }
                 }
-                execl("/bin/sh", "sh", "-c", cmd_line, (char *)NULL);
+                char command[680];
+                snprintf(command, sizeof command, "exec %s", cmd_line);
+                execl("/bin/sh", "sh", "-c", command, (char *)NULL);
                 _exit(127);
             }
-            if (track_busy && sync_p[0] >= 0) close(sync_p[0]);
-            if (p3 < 0) {
-                if (track_busy && sync_p[1] >= 0) close(sync_p[1]);
-                _exit(127);
-            }
-            if (track_busy) {
-                write_busy_file(bf, p3, getpid(), (long)tv0.tv_sec, label, "Running...");
-                if (sync_p[1] >= 0) {
-                    if (write(sync_p[1], "1", 1) < 0) {}
-                    close(sync_p[1]);
-                }
-            }
+            if (p3 < 0) _exit(127);
             while (waitpid(p3, &st, 0) < 0 && errno == EINTR) ;
             gettimeofday(&tv1, NULL);
             rc = WIFEXITED(st) ? WEXITSTATUS(st) : (WIFSIGNALED(st) ? 128 + WTERMSIG(st) : 1);
-            if (track_busy) {
-                int bpid = read_busy_pid(bf, NULL, NULL, 0, NULL, 0);
-                if (bpid == (int)p3) unlink(bf);
-            }
             fprintf(stderr, "[7h-menu] exit=%d cmd=%s\n", rc, cmd_line);
             if (!boot_mode) {
                 char outbuf[4097];
@@ -1003,8 +982,6 @@ static void spawn_detached_sh(const char *cmd_line, const char *label, int boot_
                             fwrite(outbuf, 1, nread, tf);
                             if (outbuf[nread - 1] != '\n') fputc('\n', tf);
                         }
-                        fflush(tf);
-                        fsync(fileno(tf));
                         fclose(tf);
                     }
                     if (rc != 0) {
@@ -1012,8 +989,6 @@ static void spawn_detached_sh(const char *cmd_line, const char *label, int boot_
                         sf = fopen(sdlog, "a");
                         if (sf) {
                             fprintf(sf, "exit=%d cmd=%s\n", rc, cmd_line);
-                            fflush(sf);
-                            fsync(fileno(sf));
                             fclose(sf);
                         }
                         if (rc == 126 || rc == 127) {
@@ -1254,9 +1229,16 @@ static void process_evdev_key(const struct input_event *ev)
     case 35:  /* KEY_H */
         if (can_ok_exit) act = ACT_HELP;
         break;
+    case 125: /* NXKEY_S1 */
+    case 126: /* NXKEY_S2 */
+        if (ev->value == 1) {
+            UI.show_help = 0;
+            UI.exited = 1;
+            if (!UI.headless) elm_exit();
+        }
+        return;
     case 127: /* NXKEY_MENU */
     case 1:   /* KEY_ESC */
-    case 125: /* NXKEY_S1 */
     case 183: /* NXKEY_PB */
         if (can_ok_exit) act = ACT_EXIT;
         break;
@@ -1611,7 +1593,7 @@ int main(int argc, char **argv)
         }
     }
 
-    UI.lock_fd = open("/tmp/7h-menu.lock", O_CREAT | O_RDWR, 0644);
+    UI.lock_fd = open("/tmp/7h-menu.lock", O_CREAT | O_RDWR | O_CLOEXEC, 0644);
     if (UI.lock_fd >= 0 && flock(UI.lock_fd, LOCK_EX | LOCK_NB) != 0) {
         close(UI.lock_fd);
         return 0;

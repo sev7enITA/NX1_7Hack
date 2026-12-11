@@ -1,3 +1,3 @@
 #!/bin/sh
-. /opt/usr/7hack/scripts/env.sh
-msg "Uninstall on camera is disabled for safety: remove the SD card to return to stock. Full restore: RESTORE.md" 8
+. "${SEVENH_D:-/opt/usr/7hack}/scripts/env.sh"
+msg "Disable: shut down, remove this SD and cold boot. To restore saved preferences, see RESTORE.txt on the beta SD card." 8

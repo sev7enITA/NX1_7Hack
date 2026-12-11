@@ -39,11 +39,11 @@ COMMON   := src/common/nx7.c
 LV_SRCS  := src/common/nx7_lv.c
 LV_MODS  := build/bin/7h-vision build/bin/7h-holygrail build/bin/7h-precapture
 MODS     := $(patsubst src/mods/%.c,build/bin/%,$(wildcard src/mods/*.c))
-DYN_ALL  := $(if $(wildcard $(SYSROOT)/lib/libc.so.6),build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer,)
+DYN_ALL  := $(if $(wildcard $(SYSROOT)/lib/libc.so.6),build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer build/dyn/7h-ota-verify,)
 
 .PHONY: all dyn test sysroot fw-info sdcard clean vendor run-cam
 all: $(MODS) $(DYN_ALL)
-dyn: build/dyn/efl-probe build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer
+dyn: build/dyn/efl-probe build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer build/dyn/7h-ota-verify
 
 # VERSION is a prerequisite: a version bump rebuilds every binary (the version is compiled in)
 $(LV_MODS): build/bin/%: src/mods/%.c $(COMMON) $(LV_SRCS) src/common/nx7.h src/common/nx7_lv.h VERSION
@@ -106,6 +106,11 @@ test:
 	sh tests/test_cutting_edge.sh
 
 # Run a binary under the camera's own glibc (qemu-user via Docker binfmt):  make run-cam BIN=build/bin/7h-ctl ARGS=version
+build/dyn/7h-ota-verify: src/dyn/7h-ota-verify.c toolchain/crt0-dyn.S VERSION build/dyn/inc/gnu/stubs-hard.h
+	@mkdir -p $(dir $@)
+	$(CC) $(DYNFLAGS) -o $@ toolchain/crt0-dyn.S $< $(SYSROOT)/usr/lib/libcrypto.so.1.0.0 $(SYSROOT)/lib/libdl.so.2 $(DYN_BASE) $(LIBGCC)
+	$(CROSS)strip --strip-unneeded $@
+
 run-cam:
 	$(SYSROOT)/lib/ld-2.13.so --library-path $(SYSROOT)/lib:$(SYSROOT)/usr/lib $(BIN) $(ARGS)
 
@@ -121,17 +126,32 @@ sysroot: $(FW)
 vendor:
 	tools/vendor.sh
 
+SSH_BUILD ?= build/ssh/dropbear-2026.95
+
+$(SSH_BUILD)/configure: toolchain/fetch-nx1-ssh.sh
+	toolchain/fetch-nx1-ssh.sh "$(dir $(SSH_BUILD))"
+
+$(SSH_BUILD)/dropbearmulti: toolchain/build-nx1-ssh.sh $(SSH_BUILD)/configure
+	toolchain/build-nx1-ssh.sh "$(SSH_BUILD)"
+
 # Assemble the SD-card payload (no flashing involved)
-sdcard: all
-	rm -rf build/sdcard build/NX1-7Hack-$(VERSION)-sdcard.zip && mkdir -p build/sdcard
+sdcard: all $(SSH_BUILD)/dropbearmulti
+	rm -rf build/sdcard build/NX1-7Hack-$(VERSION)-sdcard.zip
+	mkdir -p build/sdcard/7hack/bin
 	cp -R sdcard/. build/sdcard/
-	cp build/bin/* build/sdcard/7hack/bin/ 2>/dev/null || true
-	for f in build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer; do if [ -x "$$f" ]; then cp "$$f" build/sdcard/7hack/bin/; fi; done
-	cp -R vendor/bin/. build/sdcard/7hack/bin/ 2>/dev/null || true
+	cp $(MODS) build/sdcard/7hack/bin/
+	cp build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer build/dyn/7h-ota-verify build/sdcard/7hack/bin/
+	cp vendor/bin/busybox vendor/bin/mod_gui vendor/bin/keyscan vendor/bin/popup_ok vendor/bin/popup_entry \
+	   vendor/bin/popup_timeout vendor/bin/focus_buttons vendor/bin/focus_stack vendor/bin/onscreen_key \
+	   vendor/bin/shutter_to_rec vendor/bin/mod_lapse vendor/bin/poker build/sdcard/7hack/bin/
+	cp "$(SSH_BUILD)/dropbearmulti" build/sdcard/7hack/bin/
+	mkdir -p build/sdcard/7hack/LICENSES/dropbear
+	cp "$(SSH_BUILD)/LICENSE" build/sdcard/7hack/LICENSES/dropbear/
 	echo "$(VERSION)" > build/sdcard/7hack/VERSION
 	find build/sdcard -name '.*' ! -name . -prune -exec rm -rf {} +
 	mkdir -p build/sdcard/7hack/LICENSES/source/nx500_nx1_modding/mod_gui
 	cp LICENSES/* build/sdcard/7hack/LICENSES/
+	cp LICENSE build/sdcard/7hack/LICENSES/GPL-3.0.txt
 	cp vendor/src/LICENSE vendor/src/keyscan.c vendor/src/popup_ok.c vendor/src/popup_entry.c vendor/src/popup_timeout.c \
 	   vendor/src/focus_stack.c vendor/src/focus_buttons.c vendor/src/poker.c vendor/src/onscreen_key.c vendor/src/shutter_to_rec.c vendor/src/mod_lapse.c build/sdcard/7hack/LICENSES/source/nx500_nx1_modding/
 	cp vendor/src/mod_gui/*.c build/sdcard/7hack/LICENSES/source/nx500_nx1_modding/mod_gui/

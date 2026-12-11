@@ -1,65 +1,42 @@
 #!/bin/sh
 . "${SEVENH_D:-/opt/usr/7hack}/scripts/env.sh"
-BF=${SEVENH_BUSY_FILE:-/tmp/7h-busy}
-PPID_F=/tmp/7h-busy-pill.pid
-B_PID=""
-B_PGID=""
-B_LBL=""
-STOPPED=0
 
-if [ -r "$BF" ]; then
-  B_PID=$(sed -n 's/^PID=//p' "$BF" 2>/dev/null | head -n 1)
-  B_PGID=$(sed -n 's/^PGID=//p' "$BF" 2>/dev/null | head -n 1)
-  B_LBL=$(sed -n 's/^LABEL=//p' "$BF" 2>/dev/null | head -n 1)
+job_file=$(busy_file_path)
+if ! busy_read "$job_file" || [ "$BUSY_PID" = "$$" ]; then
+  echo "stop_job_ok stopped=0"
+  msg "No cancellable 7Hack job running" 2
+  exit 0
+fi
+job_pid=$BUSY_PID
+job_token=$BUSY_TOKEN
+job_label=$BUSY_LABEL
+identity="$BUSY_GROUP $BUSY_SESSION $job_token"
+
+# Only dedicated job sessions are signalled as a group. Never sweep process names.
+target=$job_pid
+if [ "$BUSY_GROUP" = "$job_pid" ] && [ "$BUSY_SESSION" = "$job_pid" ]; then
+  target="-$job_pid"
+fi
+if [ "$(job_identity "$job_pid" 2>/dev/null)" != "$identity" ] ||
+   ! kill -TERM "$target" 2>/dev/null; then
+  echo "stop_job_ok stopped=0"
+  msg "7Hack job already ended" 2
+  exit 0
 fi
 
-kill_target() {
-  T_PID=$1
-  T_PGID=$2
-  [ -n "$T_PID" ] || return 1
-  kill -0 "$T_PID" 2>/dev/null || return 1
-  if [ -n "$T_PGID" ] && [ "$T_PGID" -gt 1 ] 2>/dev/null; then
-    kill -TERM "-$T_PGID" 2>/dev/null || true
-  fi
-  kill -TERM "$T_PID" 2>/dev/null || true
-  i=0
-  while kill -0 "$T_PID" 2>/dev/null && [ "$i" -lt 5 ]; do
-    busybox sleep 0.1 2>/dev/null || sleep 1
-    i=$((i + 1))
-  done
-  if kill -0 "$T_PID" 2>/dev/null; then
-    if [ -n "$T_PGID" ] && [ "$T_PGID" -gt 1 ] 2>/dev/null; then
-      kill -KILL "-$T_PGID" 2>/dev/null || true
-    fi
-    kill -KILL "$T_PID" 2>/dev/null || true
-  fi
-  return 0
-}
-
-if kill_target "$B_PID" "$B_PGID"; then
-  STOPPED=1
-fi
-
-if [ -r "$PPID_F" ]; then
-  OLDP=$(cat "$PPID_F" 2>/dev/null || true)
-  [ -n "$OLDP" ] && kill "$OLDP" 2>/dev/null || true
-  rm -f "$PPID_F"
-fi
-
-if [ -z "$SEVENH_FAST_TEST" ]; then
-  for proc_pat in "7h-ctl wait-shutter" "7h-stack" "7h-vision"; do
-    for P in $(find_own_proc "$proc_pat"); do
-      [ "$P" = "$$" ] && continue
-      kill -TERM "$P" 2>/dev/null || true
-      STOPPED=1
-    done
-  done
-fi
-
-rm -f "$BF"
-echo "stop_job_ok stopped=$STOPPED label=${B_LBL:-none}"
-if [ "$STOPPED" = "1" ]; then
-  msg "Stopped: ${B_LBL:-active job}" 3
-else
-  msg "No active job running" 2
-fi
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+  result=$(cat "$job_file.result" 2>/dev/null)
+  case "$result" in
+    "$job_pid $job_token 0")
+      echo "stop_job_ok stopped=1 label=$job_label"
+      msg "Stopped: $job_label" 3
+      exit 0
+      ;;
+    "$job_pid $job_token 1") break ;;
+  esac
+  [ "$(job_identity "$job_pid" 2>/dev/null)" = "$identity" ] || break
+  busybox sleep 0.25
+done
+echo "stop_job_unconfirmed label=$job_label"
+msg "Stop unconfirmed. Check camera controls and wait for cleanup." 5
+exit 1

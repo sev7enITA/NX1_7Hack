@@ -2,17 +2,15 @@
 # MODE=start: start 7Hack at a cold boot WITHOUT any system-partition write. Runs from RAM (boot.sh stages it).
 # Writes only:  $OPTU/7hack          (user partition p14, mounted after the factory-image restore: safe)
 #               $H/logs/start-*.txt  on the SD card; $RUN/start.log in RAM
-# Never touches the rootfs (p10), the firmware, prefman or the photos. The SD trigger stays armed, so 7Hack
-# starts at every cold boot while this card is in the camera (remove the card = stock camera).
+# Normal start does not change p10, firmware or photos. Explicit recovery only restores journaled preferences.
 #
-# 0.8: every step is shown on the factory OSD (the green text of the dfmsd daemon that the info.tg trigger
-# starts: it needs no EFL and works whatever the display setting) and written to the SD card, so whatever
-# fails on a real camera is visible and on the card.
+# Normal startup is silent until the one-shot version banner. Recovery uses the factory OSD.
 RUN=${RUN:-/tmp/7hack-run}
 H=${H:-/mnt/mmc/7hack}
 SD=${SD:-$(dirname "$H")}
 OPTU=${OPTU:-/opt/usr}
 D=$OPTU/7hack
+VERSION_INFO=${VERSION_INFO:-/etc/version.info}
 BB=${BB:-$RUN/bin/busybox}
 L=$RUN/start.log
 V=$(cat "$RUN/VERSION" 2>/dev/null)
@@ -22,7 +20,6 @@ save() {   # log + 7h-keys report/debug on the SD card
   cp "$L" "$H/logs/start-$(date '+%Y%m%d-%H%M%S').txt" 2>/dev/null
   cp /tmp/7h-keys.status "$H/logs/7h-keys-status.txt" 2>/dev/null
   cp /tmp/7h-keys.log "$H/logs/7h-keys-debug.txt" 2>/dev/null
-  sync
 }
 # Progress on the factory OSD: best effort, never blocks (timeout 3 s). Lines 2..7, then wrap.
 OSDN=${OSDN:-2}
@@ -41,8 +38,26 @@ popup() {
   fi
 }
 
+led_snapshot() {
+  log "led_sample=$1 dfmsd_pids=$("$BB" pidof dfmsd 2>/dev/null) watcher_pids=$("$BB" pidof 7h-keys 2>/dev/null)"
+  for led in "${SEVENH_LEDS_DIR:-/sys/class/leds}"/*; do
+    [ -r "$led/brightness" ] || continue
+    log "led=${led##*/} brightness=$(cat "$led/brightness") trigger=$(cat "$led/trigger" 2>/dev/null)"
+  done
+}
+leave_factory() {
+  "$BB" killall -KILL dfmsd 2>/dev/null
+  sleep "${FACTORY_EXIT_WAIT:-2}"
+  led_snapshot after_factory
+}
+run_splash() {
+  [ -z "${NO_OSD:-}" ] || return 0
+  NX7_BOOT=1 SEVENH_D="$1" /bin/sh "$1/scripts/splash.sh" >> "$L" 2>&1 ||
+    log "splash_result=FAILED"
+}
+
+
 log "7Hack start $V uptime=$(cut -d' ' -f1 /proc/uptime 2>/dev/null) usb=$(cat /sys/devices/platform/jack/usb_online 2>/dev/null)"
-osd "7Hack $V: SD trigger OK, starting..."
 
 # 0. kill switch (a file on the card) and the USB cable
 if [ -f "$SD/7hack-off" ]; then
@@ -59,87 +74,173 @@ if [ -n "$u" ] && [ "$u" != 0 ]; then
   save; sleep ${USB_WAIT:-12}; exit 0
 fi
 
-# 1. payload: install it, or refresh it, from the staged copy (never the rootfs)
-if [ -f "$RUN/payload/init" ]; then
-  if [ -f "$D/VERSION" ] && [ "$(cat "$D/VERSION")" = "$V" ] && [ -f "$D/.complete" ]; then
-    log "payload $V already in $D"
+# Validate both values before touching the payload on p14.
+model=$(sed -n '2p' "$VERSION_INFO" 2>/dev/null | tr -d '\r')
+fw=$(sed -n '1p' "$VERSION_INFO" 2>/dev/null | tr -d '\r')
+if [ "$model" != NX1 ] || [ -z "$fw" ] || ! grep -Fxq "$fw" "$RUN/supported_fw.txt"; then
+  osd "7Hack refused: requires Samsung NX1 firmware 1.41"
+  log "start_result=UNSUPPORTED_BODY model=${model:-missing} firmware=${fw:-missing}"
+  save
+  exit 2
+fi
+
+if [ -f "$SD/7hack-restore" ]; then
+  osd "7Hack: restoring saved preferences..."
+  if NX7_BOOT=1 SEVENH_D="$D" /bin/sh "$RUN/payload/scripts/restore_prefs.sh" >> "$L" 2>&1 &&
+     touch "$SD/7hack-off" && rm -f "$SD/7hack-restore"; then
+    osd "7Hack restore complete. Power off, then remove the SD or cold boot."
+    log "start_result=RESTORED"
+    save
+    exit 0
+  fi
+  osd "7Hack restore incomplete. See 7hack/logs before retrying."
+  log "start_result=RESTORE_FAILED"
+  save
+  exit 5
+fi
+
+led_snapshot before_factory
+if [ -f "$SD/7hack-splash-only" ]; then
+  # Isolate the same post-logo drawing from installed payload and input watcher.
+  leave_factory
+  sleep "${START_SETTLE:-4}"
+  run_splash "$RUN/payload"
+  led_snapshot splash_only_complete
+  log "start_result=SPLASH_ONLY"
+  save
+  exit 0
+fi
+
+# The SD bootstrap selects the authenticated OTA slot before the standard installer runs.
+ota() {
+  SEVENH_D="$D" SEVENH_OTA_BOOTSTRAP="$RUN/payload" SEVENH_OTA_BUSYBOX="$BB" \
+    SEVENH_VERSION_INFO="$VERSION_INFO" /bin/sh "$RUN/payload/scripts/ota.sh" "$@"
+}
+ota_ready=0
+if [ -r "$RUN/payload/scripts/ota.sh" ] && [ -r "$RUN/payload/ota/trusted.pem" ]; then
+  if ota boot >> "$L" 2>&1; then
+    ota_ready=1
   else
-    osd "1/3  installing 7Hack $V in camera memory..."
-    log "payload: $(cat "$D/VERSION" 2>/dev/null || echo none) -> $V"
-    rm -rf "$D.new" && cp -R "$RUN/payload" "$D.new" && mkdir -p "$D.new/log" \
-      && chmod 0755 "$D.new/init" "$D.new/bin/"* "$D.new/scripts/"*.sh "$D.new/scripts/auto/"*.sh \
-      && chmod 0755 "$D.new/www/cgi-bin/7h" 2>/dev/null \
-      && touch "$D.new/.complete" && sync || {
-        log "FAIL: payload copy to $D.new"; osd "FAILED: 7Hack could not be copied to camera memory"; save; exit 3; }
-    [ -d "$D/log" ] && cp -R "$D/log/." "$D.new/log/" 2>/dev/null       # keep the boot history
-    [ -d "$D/state" ] && cp -R "$D/state" "$D.new/" 2>/dev/null        # passwords, journals, mod choices
-    [ -d "$D/config" ] && cp -R "$D/config" "$D.new/" 2>/dev/null      # JPEG quality & runtime configs
-    # The mods the user switched on are copies in scripts/auto: keep them (and keep them executable, or the
-    # menu would show them as off). The copies shipped in the new payload are only for a fresh install.
-    rm -f "$D.new/scripts/auto/"*.sh
-    if [ -d "$D/scripts/auto" ]; then
-      for m in "$D/scripts/auto/"*.sh; do
-        [ -f "$m" ] || continue; n=$(basename "$m")
-        [ -f "$D.new/scripts/$n" ] && cp "$D.new/scripts/$n" "$D.new/scripts/auto/$n" && chmod 0755 "$D.new/scripts/auto/$n"
-      done
-    fi
-    mkdir -p "$D.new/state"
-    if [ ! -f "$D.new/state/.v103_clean_osd" ]; then
-      rm -f "$D.new/scripts/auto/onscreen.sh"
-      : > "$D.new/state/.v103_clean_osd"
-    fi
-    # macOS Finder metadata (._<name>, .DS_Store) never goes into the camera
-    $BB find "$D.new" \( -name '._*' -o -name '.DS_Store' \) -type f -exec rm -f {} \; 2>/dev/null
-    rm -rf "$D.prev"; [ -d "$D" ] && mv "$D" "$D.prev"
-    mv "$D.new" "$D" && sync && rm -rf "$D.prev" || {
-      log "FAIL: payload rename"; osd "FAILED: 7Hack could not be activated (rename)"; save; exit 3; }
-    log "payload installed in $D"
+    log "OTA boot did not complete"
   fi
 fi
-[ -f "$D/init" ] || { log "FAIL: no payload in $D"; osd "FAILED: 7Hack files missing on the card (7hack/payload)"; save; exit 4; }
-
-# 2. The mods that are on by default (one name per line in scripts/defaults) are switched on unless the user
-#    switched them off in the menu (state/mods.off). Before 0.8 an update kept only the mods of the previous
-#    install, so the 7Hack button never appeared on a camera updated from an older version.
-if [ -f "$D/scripts/defaults" ]; then
-  mkdir -p "$D/scripts/auto" "$D/state"; touch "$D/state/mods.off"
-  while read -r m; do
-    case "$m" in ''|\#*) continue;; esac
-    [ -f "$D/scripts/$m" ] || continue
-    [ -f "$D/scripts/auto/$m" ] && continue
-    grep -qx "$m" "$D/state/mods.off" && continue
-    cp "$D/scripts/$m" "$D/scripts/auto/$m" && chmod 0755 "$D/scripts/auto/$m" && log "default mod on: $m"
-  done < "$D/scripts/defaults"
-  sync
+if [ "$ota_ready" -ne 1 ] &&
+   { [ -f "$D/.ota-trial" ] || { [ ! -e "$D" ] && [ -d "$D.ota-prev" ]; }; }; then
+  leave_factory
+  log "start_result=OTA_RECOVERY_FAILED"
+  save
+  exit 6
+fi
+if [ -f "$D/.ota-trial" ]; then
+  V=$(cat "$D/VERSION")
+elif [ -f "$D/.ota-active" ]; then
+  installed=$(cat "$D/ota/SEQUENCE" 2>/dev/null)
+  bootstrap=$(cat "$RUN/payload/ota/SEQUENCE" 2>/dev/null)
+  # A newer SD bootstrap upgrades older installations directly. Keep newer OTA releases.
+  if [ "$installed" -ge "$bootstrap" ] 2>/dev/null; then
+    V=$(cat "$D/VERSION")
+  fi
 fi
 
-# 3. Leave factory mode the way the field-validated installer does (SIGKILL, then 2 s): the factory OSD goes
-#    away and the screen is clean for the on-screen button and the popups. No display switching here.
-#    (This is the last OSD line: the factory OSD is gone after the kill.)
-osd "2/3  starting keys and gestures..."
-$BB killall -KILL dfmsd 2>/dev/null; sleep ${FACTORY_EXIT_WAIT:-2}
+# Recover the old directory if an earlier power loss interrupted the rename.
+if [ ! -e "$D" ] && [ -d "$D.prev" ]; then
+  mv "$D.prev" "$D" || exit 3
+fi
 
-# 4. Start: 7h-keys (keys + touch gestures) runs the enabled mods (7Hack button, splash) itself. The popup of
-#    the splash is the "3/3 done" message.
+previous=0
+updated=0
+install_failed() {
+  osd "7Hack could not activate the new payload. See 7hack/logs."
+  log "start_result=INSTALL_FAILED"
+  save
+  exit 3
+}
+
+if [ "$(cat "$D/VERSION" 2>/dev/null)" != "$V" ] || [ ! -f "$D/.complete" ]; then
+  (
+    set -e
+    test -s "$RUN/payload/init"
+    test -x "$RUN/payload/bin/7h-keys"
+    rm -rf "$D.new"
+    cp -R "$RUN/payload" "$D.new"
+    mkdir -p "$D.new/log" "$D.new/state" "$D.new/scripts/auto"
+    chmod 0755 "$D.new/init" "$D.new/bin/"* "$D.new/scripts/"*.sh "$D.new/www/cgi-bin/7h"
+    rm -f "$D.new/scripts/auto/"*.sh
+    for dir in log state config; do
+      if [ -d "$D/$dir" ]; then
+        mkdir -p "$D.new/$dir"
+        cp -R "$D/$dir/." "$D.new/$dir/"
+      fi
+    done
+    # Inherit settings, but do not automatically re-enable old mods during beta.
+    if [ -d "$D/scripts/auto" ] && [ ! -d "$D.new/state/previous-auto" ]; then
+      cp -R "$D/scripts/auto" "$D.new/state/previous-auto"
+    fi
+    "$BB" find "$D.new" \( -name '._*' -o -name '.DS_Store' \) -type f -exec rm -f {} \;
+    touch "$D.new/.complete"
+    sync
+  )
+  [ "$?" -eq 0 ] || install_failed
+  if [ -d "$D" ]; then
+    rm -rf "$D.prev" && mv "$D" "$D.prev" || install_failed
+    previous=1
+  fi
+  if ! mv "$D.new" "$D"; then
+    [ "$previous" -eq 0 ] || mv "$D.prev" "$D"
+    install_failed
+  fi
+  updated=1
+  sync
+  log "payload staged at $D"
+fi
+
+# Retire old startup commands, including copies left by a previous session.
+mkdir -p "$D/scripts/auto" "$D/state" || install_failed
+rm -f "$D/scripts/auto/splash.sh" "$D/scripts/auto/boot_blink.sh" \
+      "$D/scripts/auto/auto_lut.sh" "$D/scripts/auto/hud.sh" \
+      "$D/scripts/auto/precapture.sh" "$D/scripts/auto/webremote.sh" \
+      "$D/scripts/auto/telnet_on.sh" || install_failed
+
+# Dismiss the factory OSD before starting the watcher and drawing the banner.
+leave_factory
+
 cd /
 /bin/sh "$D/init" sdtrigger >> "$L" 2>&1
 sleep ${START_SETTLE:-4}
-KP=$(cat /tmp/7h-keys.pid 2>/dev/null)
-[ -n "$KP" ] || KP=$(cat /tmp/7hack-keyscan.pid 2>/dev/null)
-[ -n "$KP" ] || KP=$($BB pidof 7h-keys 2>/dev/null | $BB awk '{print $1}')
-if [ -n "$KP" ] && grep -q 7h-keys "/proc/$KP/cmdline" 2>/dev/null; then
+KP=$(cat "${KEYS_PID_FILE:-/tmp/7h-keys.pid}" 2>/dev/null)
+if [ -n "$KP" ] && grep -qx 7h-keys "/proc/$KP/comm" 2>/dev/null; then
   log "7h-keys running pid=$KP"; R=OK
 else
-  log "7h-keys NOT running (pid file: ${KP:-none}): applying the enabled mods here"
+  log "7h-keys not ready (pid: ${KP:-none}); no further mods started"
   R=NO_KEYS
-  for m in "$D/scripts/auto/"*.sh; do [ -f "$m" ] && /bin/sh "$m" >> "$L" 2>&1; done
 fi
-sleep ${BUTTON_WAIT:-2}
-OS=$(for d in /proc/[0-9]*; do tr '\0' ' ' < $d/cmdline 2>/dev/null | grep -E "$D/bin/(7h-button|onscreen_key)" >/dev/null && echo "$d"; done | head -1)
-log "on-screen 7Hack button: $( [ -n "$OS" ] && echo running || echo NOT running)"
 log "mods enabled: $(ls "$D/scripts/auto" 2>/dev/null | $BB tr '\n' ' ')"
 log "boot.log:"; tail -n 5 "$D/log/boot.log" >> "$L" 2>/dev/null
 log "start_result=$R"
+[ "$R" != OK ] || run_splash "$D"
+led_snapshot startup_complete
 save
-[ "$R" = OK ] || popup "7Hack $V: the key and gesture program did not start. Logs saved on the SD card (7hack/logs)." 8
-exit 0
+if [ "$R" = OK ]; then
+  [ ! -f "$D/.ota-trial" ] || : > /tmp/7h-ota-healthy
+  if [ -f "$SD/7hack-ssh" ]; then
+    SEVENH_D="$D" SEVENH_SD="$SD" /bin/sh "$D/scripts/ssh_access.sh" boot \
+      >/tmp/7h-ssh-start.log 2>&1 </dev/null &
+  fi
+  exit 0
+fi
+popup "7Hack $V: input watcher did not start. See 7hack/logs." 8
+if [ -f "$D/.ota-trial" ] && ota rollback-now >> "$L" 2>&1; then
+  log "OTA failed its health check; previous payload restored for next boot"
+  save
+  exit 6
+fi
+if [ "$updated" -eq 1 ] && [ "$previous" -eq 1 ]; then
+  # The failed tree and its logs remain available. Never start the older version in this boot.
+  failed="$D.failed.$(date +%Y%m%d-%H%M%S).$$"
+  if mv "$D" "$failed"; then
+    mv "$D.prev" "$D" || log "Automatic rollback rename failed"
+    sync
+  fi
+fi
+touch "$SD/7hack-off" 2>/dev/null || log "Could not arm SD kill switch"
+exit 6

@@ -1,0 +1,50 @@
+7Hack | Prova sul corpo
+Prima di procedere, leggi AVVERTENZE.txt nella radice della SD.
+Candidato privato per Samsung NX1 con firmware 1.41.
+La versione installata è indicata in 7hack/VERSION. Per la prova OTA
+segui il documento PROVA-OTA.md nella cartella che accompagna la SD.
+
+1. Preparazione
+   A fotocamera spenta usa una SD di prova e scollega il cavo USB.
+   Copia il contenuto della cartella nella radice di quella SD. Lascia
+   7hack/MODE su start. Per ogni avvio a freddo spegni il corpo, togli
+   la batteria per 5 secondi, reinseriscila e accendi con LCD attivo.
+
+2. Splash e spie
+   Cerca il logo grafico 7Hack a pieno schermo dopo il logo Samsung.
+   Annota separatamente la spia di stato posteriore e la luce AF
+   anteriore a riposo e dopo uno scatto. Se una lampeggia ancora,
+   ripeti l'avvio con una SD normale priva del trigger 7Hack.
+   Poi crea un file vuoto 7hack-splash-only nella radice della SD
+   beta e fai un avvio a freddo. Parte solo lo splash. Annota se
+   le spie si comportano allo stesso modo. Togli il file e fai un
+   nuovo avvio a freddo per tornare alla beta completa.
+
+3. Samsung Picture Wizard
+   Usa P, scatto singolo e JPEG o RAW+JPEG. Nel menu Samsung spegni
+   Smart Filter. Nel menu Samsung delle impostazioni di scatto apri
+   Picture Wizard e scegli Standard. Guarda un soggetto colorato sul
+   display. Ripeti con Classic e scatta. Verifica l'effetto sul display
+   prima dello scatto e nel JPEG in riproduzione.
+   Dopo ogni scelta puoi usare 7Hack > Look & Color > Samsung Look >
+   Log Samsung Look. Il log viene salvato in 7hack/logs/samsung-look.log.
+
+4. Controllo del menu e della LUT su JPEG
+   Fai due scatti e controlla MENU e Playback Samsung. Apri 7Hack con
+   uno swipe dall'alto o con +/- e OK. In Look & Color > JPEG Preset
+   scegli JPEG: Punchy B&W. Dopo lo scatto apri Preview Latest JPEG.
+   Premi OK o tocca la foto per confrontare BEFORE e AFTER. Esci con
+   MENU o premendo a meta' il pulsante di scatto.
+   Develop Latest JPEG Copy salva una copia in DCIM/1017HACK.
+
+5. Aggiornamenti OTA dal menu fotocamera
+   In System > OTA Update puoi verificare lo stato (OTA Update Status),
+   confermare direttamente sul corpo una release in prova dopo il riavvio
+   (Confirm Trial OTA) senza dover usare il Mac, oppure prenotare il
+   ritorno allo slot precedente al prossimo avvio a freddo (Schedule OTA
+   Rollback).
+
+6. Se serve assistenza
+   Conserva 7hack/logs/start-*.txt e samsung-look.log. Annota in quale
+   avvio lampeggia ciascuna spia e se Picture Wizard modifica il live
+   view Samsung. Per disattivare 7Hack segui RESTORE.txt.

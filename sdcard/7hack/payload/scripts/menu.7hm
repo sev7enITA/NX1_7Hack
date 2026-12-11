@@ -1,250 +1,84 @@
-# 7Hack Sony Alpha Style Hierarchical Menu (7Hack v1.4.0)
+# 7Hack camera-test beta menu. Lab tools are marked in their labels.
 # Syntax:
 #   cat|<KEY>|<SHORT_6CH>|<FULL_TITLE>
 #   grp|<SUBGROUP_NAME>      (<= 12 chars so Col 2 renders without truncation)
 #   chk|<LABEL>|<SCRIPT>|<HINT>
 #   act|<LABEL>|<SCRIPT [ARGS]>|<HINT>
 
-cat|MODS|MODS|Mods
-grp|Boot & Core
-chk|7Hack On-Screen Btn|onscreen.sh|Floating 7Hack touch pill on LCD
-chk|Translucent EFL HUD|hud.sh|Guides and live exposure scopes
-chk|Splash at Boot|splash.sh|Startup banner and LED blink
-chk|LED Blink at Boot|boot_blink.sh|SD LED confirmation at cold boot
-chk|Input Debug Log|keysdebug.sh|Log keys and touch events to RAM
-grp|Camera Mods
-chk|No Video Rec Limit|norec.sh|Remove 29:59 movie cap (pref 0x306d)
-chk|High Video Bitrate|bitrate.sh|NX-KS2 160/180/90 Mbps in RAM
-chk|Release No Lens|nolens.sh|Allow shutter with manual lenses
-chk|Camcorder Keys|camcorder.sh|Shutter full=REC, half=OK
-chk|Back-Button AF|bbaf.sh|AF-ON focuses, shutter does not
-chk|No Auto Power-Off|nopoweroff.sh|Disable power & display timers
-grp|Auto & Misc
-chk|Pre-Capture Ring|precapture.sh|Keep 10 LV frames rolling in RAM
-chk|Film Mode (36 Roll)|film_mode.sh|Q-View OFF + 36-exp roll counter
-chk|USB RNDIS Tether|usb_rndis.sh|192.168.77.1 USB Ethernet gadget
-chk|Samsung Screenshots|screenshot.sh|Save OSD PNG/JPG to SD root
-chk|Load Recipe 1 Boot|recipe_start.sh|Apply Recipe slot 1 at cold boot
-chk|Telnet at Boot|telnet_on.sh|Password-protected telnetd daemon
-
 cat|SHOOT|SHOOT|Shooting
-grp|Super-Res
-act|56MP Multi-Shot (1.4x)|superres.sh 1.4 4|Burst 4 frames -> 56MP pixel-shift
-act|112MP Ultra-Res (2.0x)|superres.sh 2.0 4|Burst 4 frames -> 112MP Bilinear+USM
-act|28MP Clean Stack (1.0x)|superres.sh 1.0 4|Sub-pixel denoise + micro-contrast
-act|Super-Res Last 4 JPGs|superres.sh merge 1.4 4|Merge latest 4 DCIM JPEGs -> 56MP
+grp|JPEG Stack
+act|Shoot & Stack JPEG 1.4x|superres.sh 1.4 4|Request 4 frames, then align and upscale
+act|Shoot & Stack JPEG 2x|superres.sh 2.0 4|Experimental JPEG upscale
+act|Shoot & Stack JPEG 1x|superres.sh 1.0 4|Align and blend at input dimensions
+act|Merge 4 Recent JPEGs (1.4x)|superres.sh merge 1.4 4|Align and upscale existing JPEGs
 act|Browse 7Hack Photos|viewer.sh 7hack img|View Super-Res & LUT shots (newest first)
 act|Trigger: Shutter S2|trigger_mode.sh shutter|Arm capture: press Shutter S2 (5s fallback)
 act|Trigger: 5s Countdown|trigger_mode.sh countdown5|Use 5..4..3..2..1 timer before shooting
 act|Stop Active Job|stop_job.sh|Cancel running capture/stack & clear busy status
-grp|2026 Capture
-act|ETTR Highlight Lock|ettr.sh|Meter +EV dial shift under clip
-act|Motion-Trap Shutter|motion_capture.sh|Trigger capture on ROI luma delta
-chk|Pre-Capture (10 LV)|precapture.sh|Arm/stop RAM rolling capture
-act|Flush Pre-Capture Now|precapture.sh flush|Save RAM ring frames to 1017HACK
-chk|Film Mode (36 Roll)|film_mode.sh|Q-View OFF live + manual roll log
+grp|Exposure Tools
+act|ETTR Exposure Estimate|ettr.sh|Suggest 1/3-EV clicks for manual adjustment
 grp|In-Cam Stack
-act|Live Composite|live_composite.sh|Blend bright trails (1017HACK)
-act|Live ND Filter|live_nd.sh|Smooth motion multi-frame average
-act|Live GND Blend|live_gnd.sh|Smooth horizon Hermite blend
+act|JPEG Frame Average|live_nd.sh|Average recent JPEGs for motion blur
+act|JPEG Horizon Blend|live_gnd.sh|Blend 2 exposed JPEGs with a feathered edge
 act|Astro Stack + Dark|astro_stack.sh|Dark-frame subtract + sigma clip
 act|Set Last as Dark Frame|astro_stack.sh set-dark|Save lens-cap JPG as Astro dark
 act|Focus Merge (JPEG)|focus_merge.sh|Combine focus planes in-camera
-grp|Timers & HDR
-act|Bulb Exposure Timer|bulb.sh|Hold timed shutter in M + BULB
-act|HDR Bracket Bursts|hdr.sh|Shoot multi-frame bracket bursts
-act|Intervalometer|intervalometer.sh|Simple N-frame shot interval
-act|Time-Lapse Advanced|timelapse_adv.sh|mod_lapse GUI with EV smoothing
-grp|Lens & AF
-chk|Release No Lens|nolens.sh|Fire shutter without electronic lens
-chk|Back-Button AF|bbaf.sh|Bind AF exclusively to AF-ON key
-grp|JPEG Quality
-act|Comp: None (Q100 4:4:4)|jpeg_comp.sh set none|7Hack Q100 4:4:4 + camera RAW+SF
-act|Comp: Low (Q96 4:4:4)|jpeg_comp.sh set low|7Hack Q96 4:4:4 + camera SuperFine
-act|Comp: Med (Q88 4:2:2)|jpeg_comp.sh set med|7Hack Q88 4:2:2 + camera Fine
-act|Comp: High (Q75 4:2:0)|jpeg_comp.sh set high|7Hack Q75 4:2:0 + camera Normal
-act|JPEG Quality Status|jpeg_comp.sh status|Show active compression & chroma
+grp|Timers & AE
+act|Bulb Timer (Lab)|bulb.sh|Hold timed shutter in M + BULB
+act|AE Bracket Trigger (Lab)|hdr.sh|Select Samsung AE Bracket first
+grp|JPEG Export
 act|Re-Enc Last: None Q100|jpeg_comp.sh recompress none|Export latest DCIM photo Q100 4:4:4
 act|Re-Enc Last: Low Q96|jpeg_comp.sh recompress low|Export latest DCIM photo Q96 4:4:4
 act|Re-Enc Last: Med Q88|jpeg_comp.sh recompress med|Export latest DCIM photo Q88 4:2:2
 act|Re-Enc Last: High Q75|jpeg_comp.sh recompress high|Compress latest photo Q75 4:2:0
 
-cat|VIDEO|VIDEO|Movie & Cine
-grp|Bitrate Caps
-chk|No 29:59 Rec Limit|norec.sh|Disable recording time cap in RAM
-chk|High Video Bitrate|bitrate.sh|Apply saved/NX-KS2 Mbps ceilings
-act|Preset: 4K Master 200M|bitrate.sh cinema4k|200/180/120 Mbps Cinema mastering
-act|Preset: FHD 120p 180M|bitrate.sh fhd120|160/180/110 Mbps high-rate 120p
-act|Preset: NX-KS2 Caps|bitrate.sh nxks2|Apply 160 / 180 / 90 Mbps profile
-act|Preset: Stock Caps|bitrate.sh stock|Restore 80 / 60 / 50 Mbps caps
-act|Memory Status (Mbps)|bitrate.sh status|Inspect live encoder caps in RAM
-act|SD Write Benchmark|bitrate.sh bench|Measure card speed & 70% ceiling
-grp|Scopes & HUD
-act|Scope: Waveform|scopes.sh waveform|Luminance waveform monitor overlay
-act|Scope: False Color|scopes.sh falsecolor|IRE exposure false-color overlay
-act|Guide: Cinema 2.39|hud.sh guide 239|Anamorphic 2.39:1 frame lines
-act|Guide: Vertical 9:16|hud.sh guide 916|Social vertical 9:16 frame lines
-act|Shutter-Angle Calc|angle.sh|Compute 180-deg shutter speed
-grp|Rig & HDMI
-chk|Camcorder Keys|camcorder.sh|Shutter button starts/stops REC
-act|Stealth REC Toggle|stealth.sh|Screens dark + REC (also +/- AEL)
-act|Rack Focus A -> B|rack.sh|Smooth motor pull between A and B
-act|Clean Video (No OSD)|display.sh lcd video|Hide overlays on rear LCD
-act|Restore LCD OSD|display.sh lcd on|Bring Samsung OSD back on LCD
-act|Batch Video Clips|timelapse_adv.sh|Video clip intervalometer GUI
-
-cat|FOCUS|FOCUS|Focus & AF
-grp|AI Focus Pro
-act|Precision CDAF Lock|precision_af.sh center|2-stage Tenengrad + parabolic lock
-act|Portrait Eye-Zone AF|precision_af.sh upper|Upper-zone micro-precision AF sweep
-act|Focus Trap Catch-AF|focus_trap.sh 1.45 center|Auto-shoot when subject enters focus
-act|Live Dual Peaking HUD|scopes.sh peaking|Cyan/Magenta peaking + sharpness bar
-act|Turn Focus HUD Off|scopes.sh none|Disable live peaking HUD overlay
-grp|Astro & Pts
-act|Starry-Sky AF Sweep|starry_af.sh|Measure sharpest star point in LV
+cat|FOCUS|FOCUS|Focus Tools
+grp|Position
 act|Show Focus Position|focus_pos.sh|Read current lens step count
-act|Save Infinity (INF)|focus_mem.sh set INF|Store current focus as INF preset
-act|Go to Infinity (INF)|focus_mem.sh go INF|Move lens to saved INF preset
-grp|A/B Memory
-act|Set Focus Point A|focus_mem.sh set A|Save lens position to slot A
-act|Set Focus Point B|focus_mem.sh set B|Save lens position to slot B
-act|Cinema Rack Ease A->B|rack_ease.sh 2500|Smooth S-curve focus pull (2.5s)
-act|Cinema Rack Slow A->B|rack_ease.sh 5000|Ultra-smooth slow S-curve pull (5s)
-act|Go to Focus A|focus_mem.sh go A|Jump lens back to focus A
-act|Go to Focus B|focus_mem.sh go B|Jump lens back to focus B
-act|Rack Focus A -> B|rack.sh|Linear focus transition A to B
-act|Focus Memory Widget|focus_buttons.sh|Floating A/B touch buttons
-grp|Focus Stack
-act|Smart A->B Auto-Stack|focus_smart_stack.sh 7|7-plane A->B bracket + auto merge
-act|Smart A->B Deep (11)|focus_smart_stack.sh 11|11-plane macro stack + auto merge
-act|Focus Bracket Auto|focus_bracket.sh|Capture N shots stepping focus
-act|Focus Stack Classic|focus_stack.sh|Upstream focus bracketing GUI
+grp|JPEG Merge
 act|Focus Merge (JPEG)|focus_merge.sh|Blend sharpest planes in DCIM
 
 cat|LOOK|LOOK|Look & Color
-grp|LUMIX LUTs
-act|LUMIX BlockBuster-S|lut_develop.sh lumix_blockbuster|Cinema teal shadows & amber highlights
-act|LUMIX Smoky Color-S|lut_develop.sh lumix_smoky|Matte blacks & muted slate-warm tones
-act|LUMIX Bloom|lut_develop.sh lumix_bloom|Airy high-key lift with crisp whites
-act|LUMIX Backlight-N|lut_develop.sh lumix_backlight|Warm sunlit veil for backlit scenes
-act|LUMIX Nisebeni|lut_develop.sh lumix_nisebeni|Red-tinted shadows & deep tuned greens
-act|LUMIX L.ClassicNeo|lut_develop.sh lumix_classic_neo|Nostalgic 70s ivory-cyan film palette
-act|LUMIX L.Monochrome D|lut_develop.sh lumix_mono_d|Dynamic high-contrast monochrome print
-grp|Fuji Sim
-act|Fuji Classic Chrome|lut_develop.sh fuji_classic_chrome|Subdued saturation & deep cyan shadows
-act|Fuji Classic Neg|lut_develop.sh fuji_classic_neg|Superia street look with crisp contrast
-act|Fuji Velvia Vivid|lut_develop.sh fuji_velvia|Rich slide-film color & deep blacks
-act|Fuji Eterna Cinema|lut_develop.sh fuji_eterna|Soft low-sat cinema log-style print
-act|Fuji Nostalgic Neg|lut_develop.sh fuji_nostalgic_neg|Warm amber highlights & creamy shadows
-act|Fuji Reala Ace|lut_develop.sh fuji_reala_ace|Faithful color with punchy S-curve
-act|Fuji Acros B&W|lut_develop.sh fuji_acros|Smooth monochrome with deep sky tones
-act|Kodak Portra 400|lut_develop.sh builtin:portra|Warm lifted skin-tone film emulation
-act|Kodak Tri-X 400|lut_develop.sh builtin:tri-x|Classic punchy black & white grain look
-act|Rec.709 S-Curve|lut_develop.sh builtin:rec709|Balanced broadcast contrast LUT
-grp|Live LUT
-act|Live: BlockBuster-S|lut_live.sh lumix_blockbuster|Real-time LCD LUMIX BlockBuster-S
-act|Live: Smoky Color-S|lut_live.sh lumix_smoky|Real-time LCD LUMIX Smoky Color-S
-act|Live: Bloom|lut_live.sh lumix_bloom|Real-time LCD LUMIX Bloom look
-act|Live: Backlight-N|lut_live.sh lumix_backlight|Real-time LCD LUMIX Backlight-N
-act|Live: Nisebeni|lut_live.sh lumix_nisebeni|Real-time LCD LUMIX Nisebeni look
-act|Live: L.ClassicNeo|lut_live.sh lumix_classic_neo|Real-time LCD LUMIX L.ClassicNeo
-act|Live: Fuji ClassicNeg|lut_live.sh fuji_classic_neg|Real-time LCD Fuji Classic Neg
-act|Live: Fuji Chrome|lut_live.sh fuji_classic_chrome|Real-time LCD Fuji Classic Chrome
-act|Live: Fuji Velvia|lut_live.sh fuji_velvia|Real-time LCD Fuji Velvia Vivid
-act|Live: Fuji Eterna|lut_live.sh fuji_eterna|Real-time LCD Fuji Eterna Cinema
-act|Live: Fuji Reala Ace|lut_live.sh fuji_reala_ace|Real-time LCD Fuji Reala Ace
-act|Live: Fuji Acros B&W|lut_live.sh fuji_acros|Real-time LCD Fuji Acros B&W
-chk|Auto-LUT New Shots|auto_lut.sh|Auto-bake active LUT on every photo
-act|Browse LUT Photos|viewer.sh 7hack lut|View LUT-developed JPEGs (newest first)
-act|Turn Live LUT Off|lut_live.sh off|Disable real-time LCD LUT preview
-grp|Film Recipes
-act|LUMIX BlockBuster (.7hr)|recipe_share.sh apply LUMIX_BlockBuster|Apply BlockBuster-S camera recipe
-act|LUMIX Smoky (.7hr)|recipe_share.sh apply LUMIX_Smoky|Apply Smoky Color-S camera recipe
-act|LUMIX Nisebeni (.7hr)|recipe_share.sh apply LUMIX_Nisebeni|Apply Nisebeni camera recipe
-act|Fuji ClassicNeg (.7hr)|recipe_share.sh apply Fuji_ClassicNeg|Apply Classic Neg camera recipe
-act|Fuji Eterna (.7hr)|recipe_share.sh apply Fuji_Eterna|Apply Eterna Cinema camera recipe
-act|ClassicChrome (.7hr)|recipe_share.sh apply ClassicChrome|Crisp subdued documentary tones
-act|GammaDR Cine (.7hr)|recipe_share.sh apply GammaDR_Cine|Flat highlight-preserving cine
-act|PortraWarm (.7hr)|recipe_share.sh apply PortraWarm|Warm organic skin & shadow look
-act|TriX Mono (.7hr)|recipe_share.sh apply TriX_Mono|High-contrast B&W film curve
-act|Export MyLook (.7hr)|recipe_share.sh export MyLook|Save current look to SD card
-grp|Load Slots
-act|Load Recipe Slot 1|recipe.sh load 1|Apply saved binary slot 1
-act|Load Recipe Slot 2|recipe.sh load 2|Apply saved binary slot 2
-act|Load Recipe Slot 3|recipe.sh load 3|Apply saved binary slot 3
-act|Load Recipe Slot 4|recipe.sh load 4|Apply saved binary slot 4
-act|Load Recipe Slot 5|recipe.sh load 5|Apply saved binary slot 5
-act|Load Recipe Slot 6|recipe.sh load 6|Apply saved binary slot 6
-grp|Save Slots
-act|Save as Recipe 1|recipe.sh save 1|Store pref section 0 in slot 1
-act|Save as Recipe 2|recipe.sh save 2|Store pref section 0 in slot 2
-act|Save as Recipe 3|recipe.sh save 3|Store pref section 0 in slot 3
-act|Save as Recipe 4|recipe.sh save 4|Store pref section 0 in slot 4
-act|Save as Recipe 5|recipe.sh save 5|Store pref section 0 in slot 5
-act|Save as Recipe 6|recipe.sh save 6|Store pref section 0 in slot 6
-chk|Auto-Load Recipe 1|recipe_start.sh|Apply Recipe 1 on cold boot
+grp|JPEG Look
+act|Preview Latest JPEG|lut_develop.sh preview|Compare original and selected look on the rear LCD
+act|Develop Latest JPEG Copy|lut_develop.sh develop|Save a full-size copy to DCIM/1017HACK
+act|Browse LUT Copies|viewer.sh 7hack lut|Open developed copies in 7Hack Viewer
+grp|JPEG Preset
+act|JPEG: Punchy B&W|lut_develop.sh select builtin:tri-x 'Punchy B&W'|Select a high-contrast monochrome look
+act|JPEG: Muted Chrome|lut_develop.sh select fuji_classic_chrome 'Muted Chrome'|Select a muted look with cool shadows
+act|JPEG: Warm Print|lut_develop.sh select builtin:portra 'Warm Print'|Select a warm, soft-contrast look
+act|JPEG: Teal & Amber|lut_develop.sh select lumix_blockbuster 'Teal & Amber'|Select a look with cool shadows and warm highlights
 
-cat|DISP|DISP|Display & HUD
-grp|HUD & Scopes
-chk|Translucent EFL HUD|hud.sh|Toggle overlay process
-act|Scope: Waveform|scopes.sh waveform|Real-time luma waveform
-act|Scope: RGB Parade|scopes.sh parade|Real-time R/G/B parade channels
-act|Scope: False Color|scopes.sh falsecolor|Color-coded IRE exposure map
-act|Scope: Zebra+Peaking|scopes.sh zebra|Clipping zebras & edge peaking
-act|Scope: Histogram|scopes.sh histogram|Live RGB/Luma distribution
-act|Turn Scopes Off|scopes.sh none|Disable active scope pass
-grp|Rear LCD Out
-act|Rear LCD Off (60s)|display.sh lcd off 60|Blank rear panel during timelapse
-act|Rear: Video Only|display.sh lcd video|Clean feed on rear LCD
-act|Rear: Info OSD Only|display.sh lcd osd|Hide live image on rear LCD
-act|Rear: Normal Mode|display.sh lcd on|Restore standard LCD view
-act|Hide 7Hack Button|off_onscreen.sh|Clean view: dismiss floating pill
-act|Show 7Hack Button|button_show.sh|Show floating 7Hack touch button
-grp|EVF & Lapse
-act|EVF: Video Only|display.sh evf video|Clean feed in electronic finder
-act|EVF: Normal Mode|display.sh evf on|Restore standard EVF view
-act|Holy-Grail LV Ramp|holygrail.sh|Auto-ramp sunset timelapse
-chk|No Auto Power-Off|nopoweroff.sh|Keep camera awake during lapse
-grp|Ghost Align
-act|Ghost: Full (38% Ref)|ghost.sh full|Freeze ref frame at 38% to align next shot
-act|Ghost: Pano Right ->|ghost.sh edge-r|Show right 30% on left to pan right
-act|Ghost: Pano Left <-|ghost.sh edge-l|Show left 30% on right to pan left
-act|Ghost: Pano Down v|ghost.sh edge-b|Show bottom 30% on top to tilt down
-act|Ghost Overlay Off|ghost.sh off|Dismiss active ghost alignment overlay
-
-cat|CONN|CONN|Connect & Geo
-grp|Web Remote
-act|Start Web Studio v3|webremote.sh|HTTP live view, full camera control & SD gallery
-chk|Web Studio at Boot|webremote.sh|Auto-start local Web App on :8080
-act|Stop Web Remote|webremote_off.sh|Shut down httpd remote server
-act|Set Web Password|webremote_pw.sh|Configure Basic-Auth password
-chk|USB RNDIS Tether|usb_rndis.sh|Ethernet over USB (192.168.77.1)
-grp|GPS & FTP
-act|Geotag Latest JPEG|geotag_recent.sh|Write last Web Remote GPS Exif
-act|Tag Vertical (6)|geotag_recent.sh vertical 6|Rotate EXIF orientation flag = 6
-act|FTP Upload New|upload.sh|Send new DCIM files (7hack-upload)
-grp|Telnet Shell
-act|Telnet Now + IP|telnet_now.sh|Start password-guarded telnetd
-act|Stop Telnet|telnet_off.sh|Stop telnetd service
-act|Set Telnet Password|telnet_pw.sh|Set salted SHA-256 telnet pass
+grp|Samsung Look
+act|Picture Wizard Help|native_look.sh help|Use the stock Samsung Picture Wizard in live view
+act|Log Samsung Look|native_look.sh sample|Record the active stock style and AF lamp preference
 
 cat|SYS|SYS|System
 grp|Status & Log
 act|SD File Browser (+Hid)|viewer.sh all all|Explore all SD files, hidden & logs
 act|Browse All DCIM Shots|viewer.sh dcim img|View camera & 7Hack photos newest first
-act|Hardware Self-Test|selftest.sh|Verify LCD, LV tap, AF, HUD & stack
 act|Camera Status|status.sh|FW, battery, RAM & free SD MB
-act|List Active Mods|mods_list.sh|Show scripts enabled in auto/
 act|Save Logs to SD|save_logs.sh|Dump dmesg & 7h logs to card
 act|Stop Active Job|stop_job.sh|Cancel running capture/stack & clear busy status
 grp|Safety & Info
 act|Arm SD Kill Switch|killswitch_toggle.sh|Create 7hack-off to pause at boot
-act|Uninstall Info|uninstall_info.sh|How to return cleanly to stock
+act|Disable & Restore Help|uninstall_info.sh|SD kill switch and preference recovery
 act|About & Credits|about.sh|7Hack version, license & authors
+grp|Remote
+act|Start SSH|ssh_access.sh start|Start key-only SSH on camera Wi-Fi
+act|SSH Status|ssh_access.sh status|Read IP and status of the private SSH listener
+act|Stop SSH|ssh_access.sh stop|Stop accepting new SSH connections
+act|Save Remote Diagnostics|remote_diag.sh|Save listener, Wi-Fi, display and AF state to SD
+act|Start Web Studio|webremote.sh start|Open 7Hack Studio through the SSH tunnel
+act|Stop Web Studio|webremote.sh stop|Stop the local browser service
+act|Start Telnet (Lab)|telnet_now.sh|Manual clear-text fallback for an isolated network
+act|Stop Telnet (Lab)|telnet_off.sh|Stop accepting new Telnet connections
+grp|OTA Update
+act|OTA Update Status|ota.sh menu-status|Show version, OTA stage & sequence
+act|Confirm Trial OTA|ota.sh menu-confirm|Keep current trial OTA after reboot
+act|Schedule OTA Rollback|ota.sh menu-rollback|Revert to previous OTA on cold boot
 grp|Quick Guides
 act|Guide: Controls & Help|guide.sh controls|Shortcuts, dials, touch & ? GUIDE button
-act|Guide: Super-Resolution|guide.sh superres|How 56MP/112MP handheld burst works
-act|Guide: Ghost & Pano|guide.sh ghost|How to use Onion-Skin & Pano Edge guides
-act|Guide: Focus & A/B Stack|guide.sh focus|Precision AF, Focus-Trap, Rack & Smart Stack
-act|Guide: LUMIX & Fuji LUTs|guide.sh luts|Live preview, 28MP LUT develop & .7hr recipes
-act|Guide: Video & Scopes|guide.sh video|200M bitrate, SD bench, scopes & Stealth REC
+act|Guide: JPEG Stack|guide.sh superres|Shoot or merge JPEG frames at 1x/1.4x/2x
+act|Guide: Contrast AF|guide.sh focus|Fixed focus regions and manual focus merge
+act|Guide: JPEG LUTs|guide.sh luts|Select, compare and develop a JPEG copy

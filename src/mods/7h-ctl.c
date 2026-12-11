@@ -9,6 +9,7 @@
  *   7h-ctl wait-shutter [timeout_s]       wait for physical S2 press (MENU/PB cancels)
  */
 #include "nx7.h"
+#include <sys/file.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <linux/input.h>
@@ -154,6 +155,11 @@ int main(int argc, char **argv)
 {
     int fast = is_fast_test();
     if (argc < 2) return usage();
+    if (!strcmp(argv[1], "job-lock") && argc == 2) {
+        /* FD 9 is inherited from the job shell. The lock remains held by that
+         * open file description until the shell closes it. */
+        return flock(9, LOCK_EX | LOCK_NB) == 0 ? 0 : 1;
+    }
     if (!strcmp(argv[1], "version")) {
         char m[32], fw[32];
         if (nx7_model(m, sizeof m, fw, sizeof fw)) { m[0] = fw[0] = 0; }

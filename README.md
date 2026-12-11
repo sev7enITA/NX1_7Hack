@@ -1,13 +1,19 @@
-# Samsung NX1 · 7Hack (`v1.5.1`)
+# Samsung NX1 · 7Hack
 
 [![Firmware](https://img.shields.io/badge/Samsung%20NX1-fw%201.41-0ea5e9)](#quick-start-default-package-modestart)
 [![License](https://img.shields.io/badge/License-GPLv3%20%2F%20AGPL--3.0-f59e0b)](#credits)
 
-7Hack is an experimental SD-boot extension for Samsung NX1 running official firmware **1.41**. It provides an on-camera SD file browser, rear-LCD overlays, JPEG development with project LUTs, and several experimental capture and JPEG processing tools. [Project site](https://fabriziodegni.com/NX1/) · [Published v1.5.1 archive](https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.5.1)
+7Hack is an experimental SD-boot extension for Samsung NX1 running official firmware **1.41**. It provides an on-camera SD file browser, rear-LCD overlays, JPEG development with project LUTs, and several experimental capture and JPEG processing tools.
 
-**Release status.** v1.5.1 remains an experimental snapshot. The project is preparing a smaller camera-test beta with startup, recovery and cancellation updates. The beta package will be evaluated on the camera before a public release.
+**Read before downloading or installing.** 7Hack is experimental and may cause camera or SD card damage, boot failure, or data loss. Installation, updates and use are at your own risk. The software is provided as is, without warranty, to the extent permitted by law. Read the [risk notice in Italian and English](sdcard/AVVERTENZE.txt), including the limitation of liability for Fabrizio Degni and contributors, and the [recovery instructions](RESTORE.md).
 
-**Camera-test observation.** In an early private test, the Live LUT overlay produced no visible change on the rear LCD and the camera controls became unresponsive after capture. Private follow-up testing focuses on normal shooting, a before/after comparison of a captured JPEG and separate JPEG export. Treat Live LUT as experimental.
+[Project site](https://fabriziodegni.com/NX1/) · [Published v1.5.1 archive](https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.5.1)
+
+**Development status.** `main` contains the 7Hack 1.5.3 source for Samsung NX1 firmware **1.41**. The latest public archive is the experimental v1.5.1 build. The 1.5.3 work covers startup, job cancellation and post-capture tools. It requests a single startup banner on LCD only, provides before/after comparison of a captured JPEG and separate atomic JPEG export, includes on-camera **System > OTA Update** controls (`Status`, `Confirm Trial OTA`, `Schedule OTA Rollback`), and enforces minimum multi-frame checks and DCF rollover-safe chronological selection. Live LCD LUT and automatic development remain outside this test. Follow the [camera test checklist](docs/BETA-NX1.md) and [SD recovery guide](sdcard/RESTORE.txt).
+
+A private NX1 reported 1.5.3 confirmed. The remote shutter and JPEG path fixes have an ARM emulation test. Physical SD capture with the revised shutter remains to be verified. In an earlier camera test, the live LUT overlay produced no visible change on the rear LCD. The supported test workflow uses a captured JPEG for comparison and export. See the [changelog](CHANGELOG.md) and [project wiki](https://github.com/sev7enITA/NX1_7Hack/wiki).
+
+The 1.5.3 code includes a signed RSA-3072 OTA bootstrap for the 7Hack user-partition payload (`/opt/usr/7hack` on `p14`), native NX1 `/sbin/reboot` support, and Dropbear `ssh-ed25519` private Wi-Fi SSH (`:2222`) tunneling to loopback Web Studio (`127.0.0.1:8080`). See the [OTA setup and recovery guide](docs/OTA-NX1.md).
 
 ## Verification status
 
@@ -18,7 +24,7 @@
 | v1.5.1 menu, display and jobs | Historical project suite reports 221 checks in Docker/QEMU, including synthetic input and simulated camera commands. Physical checks of this build remain pending |
 | GitHub Actions | Five firmware-container tests, syntax checks and static guards |
 
-The JPEG merge aligns, blends and optionally upscales existing JPEGs. Output dimensions depend on the input. The mechanism does not move the sensor. Contrast AF uses fixed focus regions, ETTR gives a manual suggestion, and the live-view buffer is saved on request. The Web Studio prototype polls JPEG previews and its click sends general autofocus without positional targeting. Network services and advanced capture tools are experimental.
+The JPEG merge aligns, blends and optionally upscales existing JPEGs. Output dimensions depend on the input. The mechanism does not move the sensor. Contrast AF uses fixed focus regions, ETTR gives a manual suggestion, and the live-view buffer is saved on request. The Web Studio prototype polls JPEG previews and its click sends general autofocus without positional targeting. In this camera-test build, SSH is included in the standard package. Web Studio uses an SSH tunnel, and manual Telnet is available for an isolated test network. See the [remote access guide](sdcard/SSH-NX1.txt).
 
 ## Quick start (default package, `MODE=start`)
 

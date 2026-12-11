@@ -1,16 +1,19 @@
 #!/bin/sh
 . "${SEVENH_D:-/opt/usr/7hack}/scripts/env.sh"
-# Bulb timer: holds the shutter for N seconds. Set mode M and shutter speed BULB on the camera first.
-N=$(popup_entry "Bulb seconds (mode M, shutter BULB)" OK Cancel 30 number) || exit 0
-[ "$N" -gt 0 ] 2>/dev/null || exit 0
-busy_guard "Bulb ${N}s" || exit 1
-busy_watch_start "Bulb ${N}s" "Arming..."
-arm_shutter_or_countdown "Bulb ${N}s" 30 || { busy_watch_stop; exit 0; }
-if [ "$ARMED_TRIGGER" = "shutter" ] && [ -z "$SEVENH_FAST_TEST" ]; then
-  busybox sleep 1.0 2>/dev/null || sleep 1
+# Set M and BULB on the camera first. Only the timer holds the shutter.
+N=${1:-}
+[ -n "$N" ] || N=$(popup_entry "Bulb seconds (mode M, shutter BULB)" OK Cancel 30 number) || exit 0
+case "$N" in ''|*[!0-9]*) exit 2 ;; esac
+[ "$N" -ge 1 ] && [ "$N" -le 3600 ] || exit 2
+busy_watch_start "Bulb ${N}s" "Arming..." || exit 1
+# On this firmware a physical S2 press can itself start an exposure.
+if [ "$SEVENH_TRIGGER_DIRECT" != 1 ] && [ "$SEVENH_FAST_TEST" != 1 ]; then
+  run_countdown5 "Bulb ${N}s" || exit 1
 fi
-busybox killall mod_gui 2>/dev/null; sleep 1
 busy_stage "Exposing ${N}s..."
-${SEVENH_ST:-/usr/bin/st} key push s1; sleep 1; ${SEVENH_ST:-/usr/bin/st} key push s2; sleep "$N"; ${SEVENH_ST:-/usr/bin/st} key release s2; ${SEVENH_ST:-/usr/bin/st} key release s1
-busy_watch_stop
-msg "Bulb ${N}s complete" 3
+job_shutter_push s1 || exit 1
+job_run busybox sleep 1 || exit 1
+job_shutter_push s2 || exit 1
+job_run busybox sleep "$N" || exit 1
+busy_watch_stop || { msg "Bulb ended. Shutter release could not be verified." 5; exit 1; }
+msg "Bulb timer ended (${N}s)" 3

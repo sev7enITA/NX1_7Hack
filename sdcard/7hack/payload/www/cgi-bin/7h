@@ -79,7 +79,48 @@ start_bg_job() {
 
 A=$(qparam a)
 
+# HTTP requests are served by the loopback-only Studio behind SSH.
+# The terminal diagnostic entry point still accepts QUERY_STRING without HTTP metadata.
+if [ -n "$REQUEST_METHOD" ]; then
+  case "$REMOTE_ADDR:$HTTP_HOST" in
+    127.0.0.1:127.0.0.1:8080|127.0.0.1:localhost:8080) ;;
+    *) printf 'Status: 403 Forbidden\nContent-Type: text/plain\n\nUse the 7Hack SSH tunnel.\n'; exit 0 ;;
+  esac
+  case "$A" in
+    status_json|status|ls|file|logs|frame|ota_status) ;;
+    shoot|rec|af|key)
+      nonce=$(cat "${SEVENH_STUDIO_RUN:-/tmp/7h-studio}/nonce" 2>/dev/null)
+      if [ "$REQUEST_METHOD" != POST ] || [ -z "$nonce" ] || [ "$(qparam nonce)" != "$nonce" ]; then
+        printf 'Status: 403 Forbidden\nContent-Type: text/plain\n\nRefresh Web Studio and use its controls.\n'
+        exit 0
+      fi
+      ;;
+    *)
+      printf 'Status: 404 Not Found\nContent-Type: text/plain\n\nAction unavailable in this beta.\n'
+      exit 0
+      ;;
+  esac
+fi
+
 case "$A" in
+  shoot)
+    DEL=$(qparam delay)
+    case "$DEL" in
+      ''|*[!0-9]*) DEL=0 ;;
+      ???*) DEL=15 ;;
+    esac
+    [ "$DEL" -le 15 ] || DEL=15
+    if SHOT=$(NX7_TEST_MSG=1 /bin/sh "$D/scripts/remote_shoot.sh" "$DEL" 2>&1); then
+      RC=0
+    else
+      RC=$?
+      printf 'Status: 503 Service Unavailable\n'
+    fi
+    printf 'Content-Type: text/plain; charset=utf-8\nCache-Control: no-store\n\n%s\n' \
+      "${SHOT:-Scatto remoto non riuscito.}"
+    [ -n "$REQUEST_METHOD" ] && exit 0
+    exit "$RC"
+    ;;
   frame)
     Q=$(qparam q)
     case "$Q" in ''|*[!0-9]*) Q=72 ;; esac
@@ -111,6 +152,14 @@ case "$A" in
       exit 0
     fi
     FP="$SD_ROOT/$REL"
+    if [ -n "$REQUEST_METHOD" ]; then
+      dcim=$("$BB" readlink -f "$SD_ROOT/DCIM")
+      file=$("$BB" readlink -f "$FP")
+      case "$file" in
+        "$dcim"/*) [ -n "$dcim" ] || exit 1 ;;
+        *) printf 'Status: 403 Forbidden\nContent-Type: text/plain\n\nOnly DCIM files are available.\n'; exit 0 ;;
+      esac
+    fi
     FN=${FP##*/}
     SZ=$("$BB" wc -c < "$FP" 2>/dev/null | "$BB" tr -d ' ')
     CT="application/octet-stream"
@@ -176,8 +225,12 @@ case "$A" in
       "$(json_esc "${SDF:-?}")" "$(json_esc "${SDP:-?}")" "$(json_esc "${AFPOS:-?}")" "$(json_esc "$FA")" "$(json_esc "$FB")" "$(json_esc "$FINF")"
     printf '"bitrate":"%s","jpeg_comp":"%s","trigger_mode":"%s","active_lut":"%s","active_recipe":"%s",' \
       "$(json_esc "$BR")" "$(json_esc "${JC:-low}")" "$(json_esc "${TM:-shutter}")" "$(json_esc "$ALUT")" "$(json_esc "${AREC:-none}")"
-    printf '"hud_scope":"%s","hud_guide":"%s","cam_time":"%s","gps":"%s","auto_mods":"%s","job_running":%d,"job_meta":"%s"}\n' \
-      "$(json_esc "${HSCP:-none}")" "$(json_esc "${HGUD:-none}")" "$(json_esc "$NOW")" "$(json_esc "${GPSL:-none}")" "$(json_esc "$AUTOL")" "$JRUN" "$(json_esc "$JM")"
+    NONCE=""
+    if [ -n "$REQUEST_METHOD" ]; then
+      NONCE=$(cat "${SEVENH_STUDIO_RUN:-/tmp/7h-studio}/nonce" 2>/dev/null)
+    fi
+    printf '"hud_scope":"%s","hud_guide":"%s","cam_time":"%s","gps":"%s","auto_mods":"%s","job_running":%d,"job_meta":"%s","nonce":"%s"}\n' \
+      "$(json_esc "${HSCP:-none}")" "$(json_esc "${HGUD:-none}")" "$(json_esc "$NOW")" "$(json_esc "${GPSL:-none}")" "$(json_esc "$AUTOL")" "$JRUN" "$(json_esc "$JM")" "$(json_esc "$NONCE")"
     ;;
   ls)
     SCP=$(qparam scope); [ -n "$SCP" ] || SCP=7hack
@@ -212,31 +265,29 @@ case "$A" in
       echo '{"stopped":0}'
     fi
     ;;
-  shoot)
-    DEL=$(qparam delay)
-    case "$DEL" in ''|*[!0-9]*) DEL=0 ;; esac
-    [ "$DEL" -gt 15 ] && DEL=15
-    [ "$DEL" -gt 0 ] && sleep "$DEL"
-    if ! "$ST" app nx capture single >/dev/null 2>&1; then
-      "$ST" key push s1 >/dev/null 2>&1; sleep 1
-      "$ST" key push s2 >/dev/null 2>&1; sleep 1
-      "$ST" key release s2 >/dev/null 2>&1; "$ST" key release s1 >/dev/null 2>&1
-    fi
-    echo "photo taken (delay=${DEL}s)"
-    ;;
   rec)
-    "$ST" key click rec >/dev/null 2>&1
-    echo "REC toggled"
+    if "$ST" key click rec >/dev/null 2>&1; then
+      echo "Richiesta REC inviata. Verifica lo stato sulla fotocamera."
+    else
+      echo "Comando REC rifiutato dalla fotocamera."
+    fi
     ;;
   stealth)
     sh "$D/scripts/stealth.sh" 2>&1
     ;;
   key)
     K=$(qparam k)
+    if [ -n "$REQUEST_METHOD" ] && [ "$K" = del ]; then
+      echo "Cancellazione dalla tastiera remota disabilitata."
+      exit 0
+    fi
     case "$K" in
       up|down|left|right|ok|menu|fn|pb|del|ev|ael|iso|wb|af|rec|s1|s2)
-        "$ST" key click "$K" >/dev/null 2>&1
-        echo "key clicked: $K"
+        if "$ST" key click "$K" >/dev/null 2>&1; then
+          echo "Tasto inviato: $K"
+        else
+          echo "Tasto rifiutato: $K"
+        fi
         ;;
       *)
         echo "invalid key"
@@ -505,6 +556,7 @@ case "$A" in
     "$BB" date -s "$1-$2-$3 $4:$5:$6" >/dev/null 2>&1
     echo "camera clock set to $1-$2-$3 $4:$5:$6"
     ;;
+  ota_status) /bin/sh "$D/scripts/ota.sh" status ;;
   status)
     echo "7Hack $(cat "$D/VERSION" 2>/dev/null || echo 1.5.0)"
     echo "uptime $(cut -d' ' -f1 /proc/uptime 2>/dev/null || echo 0) s"

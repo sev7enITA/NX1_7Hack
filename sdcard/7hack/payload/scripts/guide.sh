@@ -1,25 +1,25 @@
 #!/bin/sh
 . "${SEVENH_D:-/opt/usr/7hack}/scripts/env.sh"
-
-# guide.sh <topic> - Concise on-camera quick guide popups (ASCII safe for nx7_font_aa).
-TOPIC=${1:-controls}
-
-case "$TOPIC" in
+case "$1" in
   controls)
-    TXT="CONTROLS: Open menu with [+/-]+OK, swipe from top bezel, or 2-finger tap. Navigate: D-Pad / Any Dial. Press DEL / FN or tap [? GUIDE] on ANY item to read how it works!" ;;
+    TXT="MENU: Swipe down or hold +/- and OK. During a registered job, reopen the menu and choose Stop Active Job."
+    ;;
   superres)
-    TXT="SUPER-RES (56/112/28MP): Hold camera naturally HANDHELD (do not shake intentionally, avoid rigid tripod). Fuses 4 bursts -> Playback folder DCIM/1017HACK/SR56*.JPG." ;;
+    TXT="JPEG STACK: Merge existing JPEGs first. Shoot & Stack requires JPEG or RAW+JPEG. 1.4x and 2x upscale the output."
+    ;;
   ghost)
-    TXT="GHOST OVERLAY (ONION-SKIN): Display & HUD > Ghost Align. Freezes live view at 38% (Full: double exp/macro) or copies 30% border (Pano Right/Left/Down: stitch 60-100MP panoramas)." ;;
+    TXT="GHOST: Capture a reference frame with a ghost tool, move the camera and align the next scene using the overlay."
+    ;;
   focus)
-    TXT="FOCUS PRO: Focus & AF. Precision CDAF/Eye-Zone locks sharpest plane. Focus-Trap auto-shoots when target enters plane. Save A & B first to run Cinema S-Curve Rack or Smart Stack!" ;;
+    TXT="CONTRAST AF: Center and Upper are fixed regions. Contrast AF is experimental. Check focus in the captured image."
+    ;;
   luts)
-    TXT="LUMIX & FUJI LUTs: Look & Color. Pick 'Live LUT' for real-time rear LCD preview, toggle 'Auto-LUT New Shots' to auto-bake every shot into DCIM/1017HACK/, or apply .7hr recipes." ;;
+    TXT="Select a look. Shoot a JPEG, then Preview Latest JPEG to compare with OK. Develop Latest JPEG Copy saves to DCIM/1017HACK."
+    ;;
   video)
-    TXT="VIDEO & SCOPES: Movie & Cine. Run SD Benchmark first, then pick 4K Master 200M or NX-KS2 160M. Enable Waveform/False Color/Dual Peaking on LCD; +/- + AEL toggles Stealth REC." ;;
+    TXT="LCD TOOLS: Show waveform, false color, zebras or framing guides. Use the rear LCD and select Scopes Off when done."
+    ;;
   *)
-    TXT="Press DEL, FN, AEL or tap [? GUIDE] inside the 7Hack menu on any function for step-by-step instructions. Full guide on SD: 7hack/GUIDA-UTENTE.txt" ;;
+    exit 2 ;;
 esac
-
-echo "guide_ok topic=$TOPIC"
-msg "$TXT" 12
+msg "$TXT" 10

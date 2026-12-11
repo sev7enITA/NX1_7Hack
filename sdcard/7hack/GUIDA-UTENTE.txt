@@ -1,50 +1,29 @@
-SAMSUNG NX1 - 7HACK v1.3.1 - GUIDA RAPIDA UTENTE
-=================================================
+Samsung NX1 | 7Hack | Guida rapida
 
-1. APRIRE IL MENU & USARE L'AIUTO IN-CAMERA (? GUIDE)
-- Apri menu: tieni [+/-] + OK | oppure [+/-] x2 | swipe dall'alto LCD | tap a 2 dita.
-- Navigazione: D-Pad (Su/Giu/Sx/Dx), qualsiasi ghiera (JOG1/2/3) o touch drag verticale.
-- Pulsante [? GUIDE]: premi DEL, FN, AEL o tocca "? GUIDE" in basso su QUALSIASI voce del menu
-  per aprire subito la spiegazione dettagliata di cosa fa, come si usa e dove salva i file.
-  (Premi OK, MENU o tocca qualsiasi punto per chiudere la finestra di aiuto).
+Prima di installare o aggiornare, leggi AVVERTENZE.txt nella radice
+della SD. L’uso di 7Hack è a tuo rischio e pericolo.
 
-2. SHOOTING - SUPER-RESOLUTION & JPEG QUALITY
-- Super-Res (56MP 1.4x / 112MP 2.0x / 28MP Clean): tieni la camera normalmente A MANO LIBERA
-  (non agitare apposta, evita treppiede rigido su 56/112MP). Fonde 4 raffiche (Bilineare+USM)
-  con Ghost Guard in DCIM/1017HACK/SR_*.jpg.
-- JPEG Quality (None/Low/Med/High):
-  * None = Q100 4:4:4 (croma piena) + RAW+SF in camera
-  * Low  = Q96  4:4:4 + SuperFine (default)
-  * Med  = Q88  4:2:2 + Fine
-  * High = Q75  4:2:0 + Normal
-  * Re-Enc Last: ricomprime l'ultimo scatto DCIM in DCIM/1017HACK/JPG_*.jpg.
-- ETTR Highlight Lock: stima il margine alle alte luci (95% IRE) e suggerisce i +EV.
-- Pre-Capture (10 LV) + Flush: mantiene 10 frame in RAM e salva in DCIM/1017HACK/.
-- Live Composite / ND / GND / Astro / Focus Merge: elaborano gli scatti DCIM in DCIM/1017HACK/.
-  (Astro Dark: usa "Set Last as Dark Frame" dopo uno scatto con tappo chiuso).
+PROVA-NX1.txt nella radice della SD descrive il collaudo sul corpo.
+RESTORE.txt spiega la disattivazione e il ripristino.
 
-3. DISPLAY & HUD - GHOST OVERLAY (ONION-SKIN) & SCOPES
-- Ghost Full (38%): congela l'anteprima attuale al 38% di opacita' con cornice e mirino per
-  riallineare il soggetto al millimetro (doppia esposizione, macro, stop-motion, before/after).
-- Ghost Pano Right / Left / Down (45%): copia il 30% del bordo appena inquadrato sul lato
-  opposto dello schermo. Ruota la camera finche' il Live View combacia col bordo fantasma e
-  scatta per ottenere mosaici panoramici da 60-100+ MP ottici reali. Usa "Ghost Overlay Off"
-  quando hai finito.
-- Scopes (Waveform, Parade, False Color, Zebra, Histogram) e Guide (2.39, 9:16): attivi su LCD.
+MENU
+Sul display posteriore, scorri dall'alto oppure tieni premuto +/- e
+premi OK. Usa tasti direzionali, ghiere o touch. Premi a meta' il
+pulsante di scatto per tornare all'inquadratura Samsung.
 
-4. FOCUS & AF - FOCUS PRO, CATCH-AF & SMART STACK
-- Precision CDAF / Eye-Zone AF: blocco motorizzato 2-stadi sul picco esatto di contrasto.
-- Focus Trap Catch-AF: scatta automaticamente appena un soggetto entra nel piano di fuoco.
-- Dual Peaking HUD: peaking bicolore (ciano/magenta) + barra di nitidezza dal vivo.
-- Memoria A/B -> Cinema Rack Ease (2.5s/5.0s) o Smart A->B Auto-Stack (7/11 piani fusi in JPEG).
+LOOK & COLOR
+1. Scegli un JPEG Preset e scatta in JPEG o RAW+JPEG.
+2. Quando la spia SD si spegne, apri Preview Latest JPEG. Premi OK o
+   tocca la foto per confrontare BEFORE e AFTER. MENU chiude la vista.
+3. Develop Latest JPEG Copy produce un nuovo JPEG in DCIM/1017HACK.
+   Aprilo con Browse LUT Copies. Scatti originali e RAW restano intatti.
 
-5. LOOK & COLOR - 14 LUT LUMIX REAL TIME & FUJIFILM
-- Develop: applica la LUT 3D sull'ultimo JPEG in DCIM -> DCIM/1017HACK/LUT_*.jpg.
-- Live LUT: anteprima LUT dal vivo sul display posteriore LCD (usa "Live LUT: OFF" per uscire).
+SAMSUNG PICTURE WIZARD
+Per vedere uno stile Samsung durante lo scatto, usa Picture Wizard
+nel menu Samsung. Lascia Smart Filter su Off. Log Samsung Look
+salva lo stato delle preferenze Samsung a fini diagnostici.
 
-6. VIDEO 200M, CONNESSIONE & SICUREZZA
-- Esegui sempre "SD Write Benchmark" prima di usare "4K Master 200M" o "FHD 120p 180M".
-- Stealth REC (+/- + AEL): schermo nero + REC discreto.
-- Web Remote v2 (:8080) + USB RNDIS (192.168.77.1): controllo remoto e GPS EXIF non distruttivo
-  (preserva tutti i tag EXIF originali, miniatura IFD1 e MakerNote Samsung).
-- Kill Switch (7hack-off su SD): mette in pausa 7Hack al prossimo avvio a freddo senza rischi.
+STOP ACTIVE JOB
+Durante un job registrato, riapri il menu e seleziona Stop Active Job.
+Controlla che scatto e menu rispondano dopo l'annullamento. Se appare
+Stop unconfirmed, annota la voce in uso e conserva 7hack/logs.

@@ -13,19 +13,21 @@ else
   N=${2:-4}
 fi
 
-TAG="28MP_CLEAN"; PFX="SR28"
+TAG="JPEG 1x"; PFX="SR28"
 case "$SCALE" in
-  1.4*) TAG="56MP"; PFX="SR56" ;;
-  2*)   TAG="112MP"; PFX="SR11" ;;
+  1.4*) TAG="JPEG 1.4x"; PFX="SR56" ;;
+  2*)   TAG="JPEG 2x"; PFX="SR11" ;;
 esac
 
 busy_guard "${TAG} Super-Res" || exit 1
-busy_watch_start "${TAG} Super-Res" "Preparing..."
+busy_watch_start "${TAG} stack" "Preparing..." || exit 1
 
 if [ "$MODE" = "shoot" ]; then
   menu_settle
   SR_PRE_JPG=/tmp/7h-sr-prejpg.$$
   SR_PRE_SRW=/tmp/7h-sr-presrw.$$
+  JOB_CAPTURE_JPG=$SR_PRE_JPG
+  JOB_CAPTURE_SRW=$SR_PRE_SRW
   busybox find "$SD_ROOT/DCIM" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) \
     ! -path "$SD_ROOT/DCIM/1017HACK/*" ! -path "$SD_ROOT/DCIM/7HACK/*" ! -path "$SD_ROOT/DCIM/7H_PRECAP/*" \
     2>/dev/null | sort > "$SR_PRE_JPG"
@@ -57,17 +59,23 @@ else
   FILES=$(latest_jpgs "$N")
 fi
 
-set -- $FILES
-[ $# -ge 2 ] || { busy_watch_stop; msg "Need >=2 JPEGs in DCIM" 4; exit 1; }
+FRAMES=$(jpeg_count "$FILES")
+[ "$FRAMES" -ge 2 ] || { busy_watch_stop; msg "Need >=2 JPEGs in DCIM" 4; exit 1; }
 
 OUT=$(dcf_next "$PFX")
-busy_stage "Fusing $# frames -> ${TAG}..."
-msg "Fusing $# frames -> ${TAG} (wait)..." 2
-if OUT_LOG=$(run_stack superres "$SCALE" "$OUT" $@ 2>&1); then
+busy_stage "Fusing $FRAMES frames -> ${TAG}..."
+msg "Fusing $FRAMES frames -> ${TAG} (wait)..." 2
+JOB_CAPTURE_LOG=/tmp/7h-stack-log.$$
+run_stack_frames "$FILES" superres "$SCALE" "$OUT" >"$JOB_CAPTURE_LOG" 2>&1
+STACK_RC=$?
+OUT_LOG=$(cat "$JOB_CAPTURE_LOG")
+rm -f "$JOB_CAPTURE_LOG"
+JOB_CAPTURE_LOG=""
+if [ "$STACK_RC" -eq 0 ]; then
   busy_watch_stop
   DIM=$(echo "$OUT_LOG" | sed -n 's/.*out=\([0-9]*x[0-9]*\).*/\1/p' | tail -n 1)
   MB=$(busybox wc -c < "$OUT" 2>/dev/null | awk '{printf "%.1f", $1/1048576}')
-  echo "superres_sh_ok scale=$SCALE frames=$# out=$OUT dim=${DIM:-?} mb=${MB:-?}"
+  echo "superres_sh_ok scale=$SCALE frames=$FRAMES out=$OUT dim=${DIM:-?} mb=${MB:-?}"
   msg "${TAG} OK: 1017HACK/$(basename "$OUT") (${DIM:-?}, ${MB:-?}MB) - Open 7Hack Browser!" 6
 else
   busy_watch_stop

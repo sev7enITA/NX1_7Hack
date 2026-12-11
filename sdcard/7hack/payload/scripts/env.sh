@@ -21,7 +21,7 @@ wc()      { busybox wc "$@"; }
 # Inside the menu EFL_LCD is set, so nested popups do not switch the display back and forth.
 # Note: Samsung /usr/bin/st emits a leading NUL byte that truncates $() in bash/ash unless stripped with tr -d '\0'.
 monitor_is_lcd()   { case "$(${SEVENH_ST:-/usr/bin/st} cap capdtm getusr MONITOROUT 2>/dev/null | tr -d '\0')" in *EVF*) return 1;; esac; return 0; }
-monitor_sure_lcd() { case "$(${SEVENH_ST:-/usr/bin/st} cap capdtm getusr MONITOROUT 2>/dev/null | tr -d '\0')" in *LCD*) return 0;; esac; return 1; }
+monitor_sure_lcd() { case "$(busybox timeout 1 "${SEVENH_ST:-/usr/bin/st}" cap capdtm getusr MONITOROUT 2>/dev/null | tr -d '\0')" in *LCD*) return 0;; esac; return 1; }
 menu_settle() { [ -n "$SEVENH_FAST_TEST" ] || busybox sleep 0.7 2>/dev/null || sleep 1; }
 is_auto() {
   [ -n "$NX7_BOOT" ] && return 0
@@ -49,89 +49,144 @@ menu_is_open() {
   fi
   return 1
 }
-busy_file_path() { echo "${SEVENH_BUSY_FILE:-/tmp/7h-busy}"; }
-busy_write() {
-  BF=$(busy_file_path)
-  BFT="${BF}.tmp.$$"
-  cat > "$BFT" <<EOF
-PID=${1:-$$}
-PGID=${2:-$$}
-START=${3:-$(date +%s 2>/dev/null || echo 0)}
-LABEL=${4:-7Hack Job}
-STAGE=${5:-Running...}
-EOF
-  mv -f "$BFT" "$BF"
-}
-busy_stage() {
-  BF=$(busy_file_path)
-  [ -r "$BF" ] || return 0
-  BPID=$(sed -n 's/^PID=//p' "$BF" 2>/dev/null | head -n 1)
-  BPGID=$(sed -n 's/^PGID=//p' "$BF" 2>/dev/null | head -n 1)
-  BSTART=$(sed -n 's/^START=//p' "$BF" 2>/dev/null | head -n 1)
-  BLBL=$(sed -n 's/^LABEL=//p' "$BF" 2>/dev/null | head -n 1)
-  if [ -z "$BPID" ] || ! kill -0 "$BPID" 2>/dev/null; then
-    rm -f "$BF"
-    return 0
-  fi
-  busy_write "$BPID" "${BPGID:-$BPID}" "${BSTART:-0}" "${BLBL:-7Hack Job}" "${1:-Running...}"
+busy_file_path() { printf '%s\n' "${SEVENH_BUSY_FILE:-/tmp/7h-busy}"; }
+# Linux /proc stat puts process group, session and start time after the last ') '.
+# Checking start time prevents sending a signal to a reused PID.
+job_identity() (
+  case "$1" in ''|*[!0-9]*) exit 1 ;; esac
+  IFS= read -r line < "/proc/$1/stat" || exit 1
+  set -- ${line##*) }
+  [ "$#" -ge 20 ] && [ "$1" != Z ] || exit 1
+  printf '%s %s %s\n' "$3" "$4" "${20}"
+)
+busy_read() {
+  BUSY_PID=""; BUSY_GROUP=""; BUSY_SESSION=""; BUSY_TOKEN=""; BUSY_LABEL=""
+  [ -r "$1" ] || return 1
+  while IFS= read -r row; do
+    case "$row" in
+      PID=*) BUSY_PID=${row#PID=} ;;
+      PGID=*) BUSY_GROUP=${row#PGID=} ;;
+      SESSION=*) BUSY_SESSION=${row#SESSION=} ;;
+      TOKEN=*) BUSY_TOKEN=${row#TOKEN=} ;;
+      LABEL=*) BUSY_LABEL=${row#LABEL=} ;;
+    esac
+  done < "$1"
+  [ -n "$BUSY_TOKEN" ] &&
+    [ "$(job_identity "$BUSY_PID" 2>/dev/null)" = "$BUSY_GROUP $BUSY_SESSION $BUSY_TOKEN" ]
 }
 busy_guard() {
-  BF=$(busy_file_path)
-  [ -r "$BF" ] || return 0
-  BPID=$(sed -n 's/^PID=//p' "$BF" 2>/dev/null | head -n 1)
-  BSTART=$(sed -n 's/^START=//p' "$BF" 2>/dev/null | head -n 1)
-  BLBL=$(sed -n 's/^LABEL=//p' "$BF" 2>/dev/null | head -n 1)
-  if [ -z "$BPID" ] || ! kill -0 "$BPID" 2>/dev/null; then
-    rm -f "$BF"
-    return 0
+  if busy_read "$(busy_file_path)" && [ "$BUSY_PID" != "$$" ]; then
+    msg "Busy: ${BUSY_LABEL:-$1}. Use Stop Active Job." 3
+    return 1
   fi
-  [ "$BPID" = "$$" ] && return 0
-  NOW=$(date +%s 2>/dev/null || echo 0)
-  EL=0
-  [ "${NOW:-0}" -ge "${BSTART:-0}" ] 2>/dev/null && EL=$((NOW - BSTART))
-  msg "Busy: ${BLBL:-$1} (${EL}s). Menu > Stop Active Job" 4
-  return 1
+}
+busy_stage() {
+  [ "${JOB_ACTIVE:-0}" = 1 ] || return 0
+  {
+    printf 'PID=%s\nPGID=%s\nSESSION=%s\nTOKEN=%s\n' "$$" "$JOB_GROUP" "$JOB_SESSION" "$JOB_TOKEN"
+    printf 'START=%s\nLABEL=%s\nSTAGE=%s\n' "$JOB_START" "$JOB_LABEL" "$1"
+  } > "$JOB_FILE.tmp.$$" && mv -f "$JOB_FILE.tmp.$$" "$JOB_FILE"
 }
 busy_watch_start() {
-  BW_LBL=${1:-7Hack Job}
-  BW_STG=${2:-Running...}
-  BF=$(busy_file_path)
-  NOW=$(date +%s 2>/dev/null || echo 0)
-  if [ -r "$BF" ]; then
-    CUR_PID=$(sed -n 's/^PID=//p' "$BF" 2>/dev/null | head -n 1)
-    CUR_PGID=$(sed -n 's/^PGID=//p' "$BF" 2>/dev/null | head -n 1)
-    CUR_START=$(sed -n 's/^START=//p' "$BF" 2>/dev/null | head -n 1)
-    if [ "$CUR_PID" = "$$" ] && kill -0 "$CUR_PID" 2>/dev/null; then
-      busy_write "$$" "${CUR_PGID:-$$}" "${CUR_START:-$NOW}" "$BW_LBL" "$BW_STG"
-    elif [ -z "$CUR_PID" ] || ! kill -0 "$CUR_PID" 2>/dev/null; then
-      busy_write "$$" "$$" "$NOW" "$BW_LBL" "$BW_STG"
-    fi
-  else
-    busy_write "$$" "$$" "$NOW" "$BW_LBL" "$BW_STG"
+  if [ "${JOB_ACTIVE:-0}" = 1 ]; then
+    JOB_LABEL=$1
+    busy_stage "${2:-Running...}"
+    return $?
   fi
-  if [ -z "$SEVENH_FAST_TEST" ] && [ -z "$NX7_TEST_MSG" ] && [ -x "$D/bin/7h-popup" ] && monitor_sure_lcd; then
-    PPID_F=/tmp/7h-busy-pill.pid
-    OLDP=$(cat "$PPID_F" 2>/dev/null || true)
-    if [ -z "$OLDP" ] || ! kill -0 "$OLDP" 2>/dev/null; then
-      busybox setsid "$D/bin/7h-popup" --busy "$BF" >/dev/null 2>>/tmp/7h-popup.log </dev/null &
-      echo "$!" > "$PPID_F"
-    fi
+  JOB_FILE=$(busy_file_path)
+  exec 9>"$JOB_FILE.lock" || return 1
+  if ! "$D/bin/7h-ctl" job-lock; then
+    exec 9>&-
+    msg "Another 7Hack job is still running" 3
+    return 1
+  fi
+  identity=$(job_identity "$$")
+  set -- "$1" "${2:-Running...}" $identity
+  if [ "$#" -ne 5 ]; then
+    exec 9>&-
+    return 1
+  fi
+  JOB_LABEL=$1
+  JOB_GROUP=$3
+  JOB_SESSION=$4
+  JOB_TOKEN=$5
+  JOB_START=$(date +%s)
+  JOB_CHILD=""
+  JOB_ACTIVE=1
+  JOB_CANCEL=0
+  trap 'busy_cancel' HUP INT TERM
+  trap 'busy_exit "$?"' 0
+  busy_stage "$2" || { busy_watch_stop; return 1; }
+  if [ -z "$JOB_NO_PILL$SEVENH_FAST_TEST$NX7_TEST_MSG" ] && [ -x "$D/bin/7h-popup" ] && monitor_sure_lcd; then
+    "$D/bin/7h-popup" --busy "$JOB_FILE" 9>&- >/dev/null 2>>/tmp/7h-popup.log </dev/null &
+    JOB_PILL=$!
   fi
 }
+# Wait on a background child so the job shell can run its traps during a long wait.
+job_run() {
+  "$@" 9>&- &
+  JOB_CHILD=$!
+  wait "$JOB_CHILD"
+  job_rc=$?
+  JOB_CHILD=""
+  return "$job_rc"
+}
+job_shutter_push() {
+  case "$1" in
+    s1) JOB_S1=1 ;;
+    s2) JOB_S2=1 ;;
+    *) return 1 ;;
+  esac
+  "${SEVENH_ST:-/usr/bin/st}" key push "$1"
+}
+job_shutter_release() {
+  shutter_rc=0
+  if [ "$JOB_S2" = 1 ]; then
+    if "${SEVENH_ST:-/usr/bin/st}" key release s2; then JOB_S2=0; else shutter_rc=1; fi
+  fi
+  if [ "$JOB_S1" = 1 ]; then
+    if "${SEVENH_ST:-/usr/bin/st}" key release s1; then JOB_S1=0; else shutter_rc=1; fi
+  fi
+  return "$shutter_rc"
+}
+busy_cancel() {
+  trap '' HUP INT TERM
+  JOB_CANCEL=1
+  busy_stage "Cancelling..."
+  if [ -n "$JOB_CHILD" ]; then
+    kill -TERM "$JOB_CHILD" 2>/dev/null || true
+    wait "$JOB_CHILD" 2>/dev/null || true
+  fi
+  exit 130
+}
+busy_exit() {
+  previous_rc=$1
+  busy_watch_stop || exit 1
+  exit "$previous_rc"
+}
 busy_watch_stop() {
-  PPID_F=/tmp/7h-busy-pill.pid
-  if [ -r "$PPID_F" ]; then
-    OLDP=$(cat "$PPID_F" 2>/dev/null || true)
-    [ -n "$OLDP" ] && kill "$OLDP" 2>/dev/null || true
-    rm -f "$PPID_F"
+  [ "${JOB_ACTIVE:-0}" = 1 ] || return 0
+  cleanup_rc=0
+  job_shutter_release || cleanup_rc=1
+  if [ -n "$JOB_OUTPUT_TMP" ]; then
+    rm -f "$JOB_OUTPUT_TMP" || cleanup_rc=1
   fi
-  BF=$(busy_file_path)
-  if [ -r "$BF" ]; then
-    BPID=$(sed -n 's/^PID=//p' "$BF" 2>/dev/null | head -n 1)
-    if [ "$BPID" = "$$" ] || [ -z "$BPID" ] || ! kill -0 "$BPID" 2>/dev/null; then
-      rm -f "$BF"
-    fi
+  if [ -n "$JOB_PREVIEW_DIR" ]; then
+    rm -f "$JOB_PREVIEW_DIR/After.JPG" && rmdir "$JOB_PREVIEW_DIR" || cleanup_rc=1
   fi
+  for path in "$JOB_CAPTURE_LOG" "$JOB_CAPTURE_JPG" "$JOB_CAPTURE_SRW" "$PRE_LIST" "$CUR_LIST" "$PRE_SRW" "$CUR_SRW"; do
+    [ -z "$path" ] || rm -f "$path" || cleanup_rc=1
+  done
+  if [ -n "$JOB_PILL" ]; then kill "$JOB_PILL" 2>/dev/null || true; JOB_PILL=""; fi
+  if [ "$JOB_CANCEL" = 1 ]; then
+    printf '%s %s %s\n' "$$" "$JOB_TOKEN" "$cleanup_rc" > "$JOB_FILE.result.tmp.$$" &&
+      mv -f "$JOB_FILE.result.tmp.$$" "$JOB_FILE.result"
+  fi
+  rm -f "$JOB_FILE" "$JOB_FILE.tmp.$$"
+  JOB_ACTIVE=0
+  trap - 0 HUP INT TERM
+  exec 9>&-
+  return "$cleanup_rc"
 }
 net_ip() {
   IP_CMD=${SEVENH_IP:-/usr/sbin/ip}
@@ -144,19 +199,22 @@ net_ip() {
   echo "$IP_FOUND"
 }
 msg() {
-  if [ -z "$SEVENH_FAST_TEST" ] && [ -z "$NX7_TEST_MSG" ] && ! monitor_is_lcd && [ -z "$EFL_ALLOW_SWITCH" ]; then
-    return 0
+  if [ -z "$SEVENH_FAST_TEST$NX7_TEST_MSG" ]; then
+    if [ -n "$EFL_NO_SWITCH" ]; then
+      monitor_sure_lcd || return 0
+    elif [ -z "$EFL_ALLOW_SWITCH" ]; then
+      monitor_is_lcd || return 0
+    fi
   fi
   efl_begin
   if [ -x "$D/bin/7h-popup" ]; then
-    7h-popup "$1" "${2:-4}" >/dev/null 2>>/tmp/7h-popup.log || popup_timeout "$1" "${2:-4}" >/dev/null 2>&1 || true
+    busybox timeout 10 7h-popup "$1" "${2:-4}" 9>&- >/dev/null 2>>/tmp/7h-popup.log || true
   else
-    popup_timeout "$1" "${2:-4}" >/dev/null 2>&1
+    popup_timeout "$1" "${2:-4}" 9>&- >/dev/null 2>&1
   fi
   efl_end
 }
-# mod_off_record <script>: the user switched a mod off in the menu. The mods that are on by default
-# (scripts/defaults) are switched on again by start.sh at every start unless their name is in state/mods.off.
+# Record an explicitly disabled mod for recovery and older payloads.
 mod_off_record() {
   mkdir -p $D/state; touch $D/state/mods.off
   grep -qx "$1" $D/state/mods.off || { echo "$1" >> $D/state/mods.off; sync; }
@@ -200,11 +258,11 @@ run_countdown5() {
     else
       if [ -x "$D/bin/7h-popup" ] && [ -z "$NX7_TEST_MSG" ]; then
         efl_begin
-        7h-popup "${CD_LBL}: ${CD_T}s (Focus & hold steady!)" 1 >/dev/null 2>>/tmp/7h-popup.log || true
+        job_run 7h-popup "${CD_LBL}: ${CD_T}s (Focus & hold steady!)" 1 >/dev/null 2>>/tmp/7h-popup.log || true
         efl_end
       else
         msg "${CD_LBL}: ${CD_T}s (Focus & hold steady!)" 1
-        sleep 1
+        job_run sleep 1
       fi
     fi
   done
@@ -237,7 +295,7 @@ arm_shutter_or_countdown() {
   else
     msg "${ARM_LBL} ARMED: Press SHUTTER (MENU=cancel)" 2
   fi
-  WS_OUT=$("$D/bin/7h-ctl" wait-shutter "$ARM_TOUT" 2>/dev/null)
+  job_run "$D/bin/7h-ctl" wait-shutter "$ARM_TOUT" >/dev/null 2>&1
   WS_RC=$?
   if [ -n "$ARM_POP_PID" ]; then
     kill "$ARM_POP_PID" 2>/dev/null || true

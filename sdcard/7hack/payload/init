@@ -19,7 +19,7 @@ if [ -z "$KP" ] || ! grep -q 7h-keys /proc/$KP/cmdline 2>/dev/null; then
   COLD=1
   # Any other keyscan (NX-KS2, an older 7Hack, a live SD session) would answer the same key combos: stop it.
   busybox killall keyscan 2>/dev/null; rm -f /tmp/keyscan.pid
-  KA=""; [ -f $D/state/keyscan.bbaf ] && KA=bbaf          # back-button AF (menu: Mods > Back-button AF)
+  KA=""; [ -f "$D/state/keyscan.bbaf" ] && [ -f "$D/scripts/auto/bbaf.sh" ] && KA=bbaf          # back-button AF (menu: Mods > Back-button AF)
   [ -f $D/state/keys.debug ] && KA="$KA debug"            # key codes and gestures to /tmp/7h-keys.log
   # 7h-keys (7Hack, static): keys + top-edge swipe on the touchscreen; writes /tmp/7h-keys.pid under flock
   busybox setsid $D/bin/7h-keys $D/scripts $KA >/dev/null 2>&1 < /dev/null &
