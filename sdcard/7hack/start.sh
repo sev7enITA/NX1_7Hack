@@ -188,7 +188,13 @@ log "start_result=$R"
 [ "$R" != OK ] || run_splash "$D"
 led_snapshot startup_complete
 save
-[ "$R" != OK ] || exit 0
+if [ "$R" = OK ]; then
+  if [ -f "$SD/7hack-ssh" ]; then
+    SEVENH_D="$D" SEVENH_SD="$SD" /bin/sh "$D/scripts/ssh_access.sh" boot \
+      >/tmp/7h-ssh-start.log 2>&1 </dev/null &
+  fi
+  exit 0
+fi
 popup "7Hack $V: input watcher did not start. See 7hack/logs." 8
 if [ "$updated" -eq 1 ] && [ "$previous" -eq 1 ]; then
   # The failed tree and its logs remain available. Never start the older version in this boot.

@@ -64,6 +64,10 @@ grp|Safety & Info
 act|Arm SD Kill Switch|killswitch_toggle.sh|Create 7hack-off to pause at boot
 act|Disable & Restore Help|uninstall_info.sh|SD kill switch and preference recovery
 act|About & Credits|about.sh|7Hack version, license & authors
+grp|SSH Access
+act|Start SSH|ssh_access.sh start|Start key-only SSH on camera Wi-Fi
+act|SSH Status|ssh_access.sh status|Read IP and status of the private SSH listener
+act|Stop SSH|ssh_access.sh stop|Stop accepting new SSH connections
 grp|Quick Guides
 act|Guide: Controls & Help|guide.sh controls|Shortcuts, dials, touch & ? GUIDE button
 act|Guide: JPEG Stack|guide.sh superres|Shoot or merge JPEG frames at 1x/1.4x/2x

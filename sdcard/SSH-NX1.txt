@@ -1,0 +1,25 @@
+7Hack 1.5.2-beta.4 | SSH privato sulla Samsung NX1
+Firmware Samsung 1.41
+
+1. Copia il contenuto della cartella nella radice di una SD di prova.
+   Per avviare SSH, servono il file 7hack-ssh nella radice e almeno
+   una chiave pubblica Ed25519 in 7hack/ssh/authorized_keys.
+   La cartella privata preparata per questo Mac contiene entrambi.
+
+2. Avvia la NX1 a freddo e collegala alla stessa rete Wi-Fi privata
+   del Mac. SSH attende il collegamento Wi-Fi per due minuti.
+   Dopo, usa System > SSH Access > Start SSH sul display della NX1.
+   System > SSH Access > SSH Status mostra indirizzo e porta.
+   Il file 7hack/logs/ssh-access.txt include l'impronta host SHA256.
+
+3. Sul Mac usa Terminale, sostituendo IP_NX1 con l'indirizzo mostrato:
+   ssh -o IdentitiesOnly=yes -i ~/.ssh/nx1_lab_ed25519 -p 2222 root@IP_NX1
+   Alla prima connessione confronta l'impronta host con il file sulla SD.
+   La chiave privata del client rimane sul Mac. SSH accetta solo chiavi
+   pubbliche configurate e ascolta sull'indirizzo Wi-Fi della camera.
+   La configurazione non prevede password, SFTP o inoltro delle porte.
+
+4. Per disattivare l'avvio SSH, elimina 7hack-ssh dalla SD a camera spenta
+   e fai un avvio a freddo. Stop SSH blocca subito nuove connessioni.
+   Le sessioni esistenti terminano a spegnimento o dopo inattivita'.
+   La chiave host viene generata sulla camera e conservata in 7Hack p14.

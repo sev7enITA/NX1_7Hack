@@ -39,6 +39,11 @@ case "$(cat $H/MODE 2>/dev/null)" in
       for f in 7h-ctl 7h-keys 7h-vision 7h-holygrail 7h-exif 7h-precapture 7h-hud 7h-stack 7h-lut3d 7h-menu 7h-popup 7h-button 7h-viewer busybox mod_gui keyscan popup_ok popup_entry popup_timeout focus_buttons focus_stack onscreen_key shutter_to_rec mod_lapse poker; do
         cp "$H/bin/$f" "$RUN/payload/bin/"
       done
+      if [ -x "$H/bin/dropbearmulti" ]; then
+        cp "$H/bin/dropbearmulti" "$RUN/payload/bin/"
+        ln -s dropbearmulti "$RUN/payload/bin/dropbear"
+        ln -s dropbearmulti "$RUN/payload/bin/dropbearkey"
+      fi
       cp "$H/VERSION" "$RUN/payload/VERSION"
       chmod +x "$RUN/bin/busybox" "$RUN/payload/bin/"*
       "$RUN/bin/busybox" find "$RUN" \( -name '._*' -o -name '.DS_Store' \) -type f -exec rm -f {} \;

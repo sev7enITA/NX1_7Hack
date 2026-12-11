@@ -1,4 +1,4 @@
-Samsung NX1 | 7Hack 1.5.2-beta.3 | Guida rapida
+Samsung NX1 | 7Hack 1.5.2-beta.4 | Guida rapida
 
 PROVA-NX1.txt nella radice della SD descrive il collaudo sul corpo.
 RESTORE.txt spiega la disattivazione e il ripristino.
