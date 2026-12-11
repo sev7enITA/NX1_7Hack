@@ -19,12 +19,14 @@ SUPERRES = re.compile(r"^superres_sh_ok scale=(\S+) frames=(\d+) out=(.+?) dim=\
 SUPERRES_INPUT = re.compile(r"^superres_sh_input=(.+)$", re.M)
 LUT = re.compile(r"^lut_develop_ok lut=(.+?) in=(.+?) out=(.+?)(?: kb=[\d?]*)?$", re.M)
 LUT_INPUT = re.compile(r"^lut_develop_input=(.+)$", re.M)
-STAGE = re.compile(r"^(?:superres_sh|lut_develop)_stage=(trigger|capture|select|merge|develop)$", re.M)
+STAGE = re.compile(r"^(?:superres_sh|lut_develop)_stage=([a-z_]+)$", re.M)
 STAGE_LABELS = {
     "trigger": "Attesa del trigger interrotta",
     "capture": "Acquisizione dei JPEG",
     "select": "Selezione dei JPEG sorgente",
     "merge": "Fusione dei JPEG",
+    "preset": "Scelta del preset LUT",
+    "source_write": "Salvataggio del JPEG sorgente in corso",
     "develop": "Sviluppo con LUT",
 }
 GENERATED = re.compile(r"(?:LUT_|SR28|SR56|SR11)\d+\.jpe?g", re.I)
@@ -83,7 +85,7 @@ def parse_trace(trace):
         body = trace[header.end():end]
         event = Operation(kind, int(seconds), int(duration), int(exit_code), line)
         if match := STAGE.search(body):
-            event.stage = STAGE_LABELS[match[1]]
+            event.stage = STAGE_LABELS.get(match[1])
         if kind == "superres.sh":
             if args and args[0] == "merge":
                 args = args[1:]

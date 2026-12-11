@@ -37,6 +37,7 @@ if [ "$MODE" = "shoot" ]; then
   arm_shutter_or_countdown "${TAG} Super-Res" 30 || {
     rm -f "$SR_PRE_JPG" "$SR_PRE_SRW"
     busy_watch_stop
+    echo "superres_sh_stage=trigger"
     exit 0
   }
   busy_stage "Shooting $N frames..."
@@ -48,6 +49,7 @@ if [ "$MODE" = "shoot" ]; then
     busy_watch_stop
     mkdir -p "$SD_ROOT/7hack/logs"
     echo "superres.sh $TAG: ${CW_ERR:-Capture failed/incomplete (${CW_GOT:-0}/$N JPGs)}" >> "$SD_ROOT/7hack/logs/actions.log"
+    echo "superres_sh_stage=capture"
     msg "${CW_ERR:-Capture failed/incomplete (${CW_GOT:-0}/$N JPGs). Check lens/SD!}" 5
     exit 1
   }
@@ -60,12 +62,22 @@ else
 fi
 
 FRAMES=$(jpeg_count "$FILES")
-[ "$FRAMES" -ge 2 ] || { busy_watch_stop; msg "Need >=2 JPEGs in DCIM" 4; exit 1; }
+[ "$FRAMES" -ge 2 ] || {
+  busy_watch_stop
+  echo "superres_sh_stage=select"
+  msg "Need >=2 JPEGs in DCIM" 4
+  exit 1
+}
 
 OUT=$(dcf_next "$PFX")
 busy_stage "Fusing $FRAMES frames -> ${TAG}..."
 msg "Fusing $FRAMES frames -> ${TAG} (wait)..." 2
 JOB_CAPTURE_LOG=/tmp/7h-stack-log.$$
+while IFS= read -r source; do
+  [ -z "$source" ] || printf 'superres_sh_input=%s\n' "$source"
+done <<EOF
+$FILES
+EOF
 run_stack_frames "$FILES" superres "$SCALE" "$OUT" >"$JOB_CAPTURE_LOG" 2>&1
 STACK_RC=$?
 OUT_LOG=$(cat "$JOB_CAPTURE_LOG")
@@ -79,6 +91,7 @@ if [ "$STACK_RC" -eq 0 ]; then
   msg "${TAG} OK: 1017HACK/$(basename "$OUT") (${DIM:-?}, ${MB:-?}MB) - Open 7Hack Browser!" 6
 else
   busy_watch_stop
+  echo "superres_sh_stage=merge"
   echo "$OUT_LOG"
   msg "Super-Res failed" 4; exit 1
 fi

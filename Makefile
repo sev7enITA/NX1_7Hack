@@ -102,6 +102,7 @@ build/dyn/%: src/dyn/%.c toolchain/crt0-dyn.S src/common/nx7.h VERSION build/dyn
 
 test:
 	python3 tests/test_slpfw.py
+	python3 tests/test_review_session.py
 	sh tests/installer/run.sh
 	sh tests/test_cutting_edge.sh
 
@@ -139,6 +140,8 @@ sdcard: all $(SSH_BUILD)/dropbearmulti
 	rm -rf build/sdcard build/NX1-7Hack-$(VERSION)-sdcard.zip
 	mkdir -p build/sdcard/7hack/bin
 	cp -R sdcard/. build/sdcard/
+	mkdir -p build/sdcard/tools
+	cp tools/review-session.py build/sdcard/tools/
 	cp $(MODS) build/sdcard/7hack/bin/
 	cp build/dyn/7h-hud build/dyn/7h-stack build/dyn/7h-lut3d build/dyn/7h-menu build/dyn/7h-popup build/dyn/7h-button build/dyn/7h-viewer build/dyn/7h-ota-verify build/sdcard/7hack/bin/
 	cp vendor/bin/busybox vendor/bin/mod_gui vendor/bin/keyscan vendor/bin/popup_ok vendor/bin/popup_entry \

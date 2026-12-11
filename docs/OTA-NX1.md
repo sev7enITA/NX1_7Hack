@@ -10,8 +10,8 @@ Conserva la chiave RSA 3072 di firma fuori dalla SD e separata dalla chiave SSH 
 
 ```sh
 python3 tools/nx1-ota.py publish \
-  --package build/NX1-7Hack-1.5.3-sdcard.zip \
-  --feed dist-ota --sequence 13 --expires YYYY-MM-DD --sign-key /percorso/chiave-firma.pem
+  --package build/NX1-7Hack-1.5.4-sdcard.zip \
+  --feed dist-ota --sequence 15 --expires YYYY-MM-DD --sign-key /percorso/chiave-firma.pem
 ```
 
 Per distribuire il catalogo copia `releases/` sul server HTTPS e pubblica `latest.json` per ultimo. Mantieni intatti i percorsi e i file delle release già pubblicate. Per collaudare un catalogo sul Mac usa `python3 tools/nx1-ota.py serve --feed dist-ota`. Il server locale ascolta solo in loopback.

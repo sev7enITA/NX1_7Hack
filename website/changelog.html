@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7Hack changelog · Samsung NX1</title>
+  <link rel="stylesheet" href="./assets/styles.css?v=1.5.1">
+  <style>
+    .history {max-width: 76ch; margin-inline: auto; padding: 2rem 1.25rem 4rem; overflow-wrap: anywhere;}
+    .history nav {display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:2rem}
+    .history :is(h1,h2,h3) {line-height:1.2;margin-block:1.6em .6em}
+    .history p,.history li {line-height:1.65}
+    .history li {margin-block:.45rem}
+  </style>
+</head>
+<body>
+  <main class="history" id="main-content">
+    <nav aria-label="7Hack links">
+      <a class="btn btn-outline" href="./">7Hack home</a>
+      <a class="btn btn-primary" href="https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.5.4">Download 1.5.4 GM</a>
+    </nav>
+<h1 id="changelog--samsung-nx1--7hack">Changelog — Samsung NX1 ·
+7Hack</h1>
+<p>All notable changes to Samsung NX1 · 7Hack are documented in this
+file.</p>
+<h2 id="154--2026-12-11--gm">[1.5.4] · 2026-12-11 · GM</h2>
+<h3 id="added">Added</h3>
+<ul>
+<li>The SD archive and OTA companion include the offline session review
+tool for Mac. The HTML report shows source and output thumbnails,
+partial Super-Res merges, missing outputs and unreadable JPEGs.</li>
+<li>Super-Res traces each source path and the requested and merged frame
+counts. Super-Res and LUT development log the phase at which a job
+stops. LUT traces cover preset selection, missing or still-writing
+sources and failed exports.</li>
+<li>The final RSA-3072 OTA for the 1.5.3 trust configuration uses
+sequence 15. The companion archive includes the updater, the public
+verification key and the upgrade instructions. The SD bootstrap also
+uses sequence 15.</li>
+</ul>
+<h3 id="included-from-the-153-development-line">Included from the 1.5.3
+development line</h3>
+<ul>
+<li>Web Studio checks for a new, stable JPEG or SRW after remote
+capture. JPEG stack scripts preserve paths containing spaces. Super-Res
+records these paths intact.</li>
+<li>Popup subprocesses close their copy of the job lock so consecutive
+jobs can acquire it after the current operation finishes.</li>
+</ul>
+<h2
+id="153--2026-12-11-signed-ota-hardening-display-stability-cooperative-job-lock--audit-fixes">[1.5.3]
+— 2026-12-11 (Signed OTA Hardening, Display Stability, Cooperative Job
+Lock &amp; Audit Fixes)</h2>
+<h3 id="added-1">Added</h3>
+<ul>
+<li><strong>Signed RSA-3072 OTA Architecture &amp; On-Camera Controls
+(<code>ota.sh</code>, <code>src/dyn/7h-ota-verify.c</code>,
+<code>tools/nx1-ota.py</code>, <code>menu.7hm</code>)</strong>:
+<ul>
+<li>Added <code>7h-ota-verify</code> (linked against NX1
+<code>libcrypto.so.1.0.0</code>) for on-camera RSA-3072 manifest
+signature verification and strict USTAR payload archive validation
+(<code>SEQUENCE=13</code>), monotonic <code>highwater</code>
+anti-rollback, recoverable <code>trial</code> boot staging, and native
+<code>/sbin/reboot</code> support.</li>
+<li>Exposed on-camera
+<strong><code>System &gt; OTA Update</code></strong> actions
+(<code>OTA Update Status</code>, <code>Confirm Trial OTA</code>,
+<code>Schedule OTA Rollback</code>) with EVF-safe rear-LCD toast
+feedback (<code>EFL_NO_SWITCH=1</code>) and updated <code>7h-menu</code>
+<code>? GUIDE</code> help descriptions.</li>
+</ul></li>
+<li><strong>Private Key-Only SSH &amp; Loopback Web Studio Tunnel
+(<code>ssh_access.sh</code>, <code>dropbearmulti</code>,
+<code>webremote.sh</code>, <code>www/cgi-bin/7h</code>)</strong>:
+<ul>
+<li>Static ARMv7 <code>dropbearmulti</code> (<code>:2222</code> on
+private RFC1918 <code>mlan0</code>, <code>ssh-ed25519</code> public keys
+only, <code>permitopen="127.0.0.1:8080"</code>) paired with
+loopback-only Web Studio (<code>127.0.0.1:8080</code>) using per-session
+CSRF nonces and <code>DCIM</code>-confined downloads.</li>
+<li>Opt-in Lab Telnet (<code>:2323</code>) requiring
+<code>7hack-lab-telnet</code> and a unique 16+ character password in
+<code>7hack/telnet_pass.txt</code>.</li>
+</ul></li>
+<li><strong>Post-Capture LUT Before/After Preview &amp; Desktop Session
+Review (<code>lut_develop.sh</code>,
+<code>7h-viewer --look-preview</code>,
+<code>tools/review-session.py</code>)</strong>:
+<ul>
+<li>Replaced continuous full-screen <code>7h-hud</code> Live LUT with
+idle preset selection, fast 960px <code>BEFORE</code>/<code>AFTER</code>
+LCD comparison (<code>lut_develop.sh preview</code>), and atomic
+full-resolution export to <code>DCIM/1017HACK/</code>
+(<code>lut_develop.sh develop</code>).</li>
+<li>Added <code>tools/review-session.py</code>
+(<code>tests/test_review_session.py</code>) to inspect SD session logs
+and outputs offline on desktop.</li>
+</ul></li>
+</ul>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li><strong>Web Studio remote shutter.</strong> Uses the Samsung
+half-press and full-press sequence and releases both keys. Reports a
+saved shot only after detecting a new JPEG or SRW with a stable size in
+<code>DCIM</code>. A request that produces no file returns an error. The
+physical NX1 SD write still awaits verification for this revision.</li>
+<li><strong>Job lock cleanup.</strong> Notification processes no longer
+inherit the job lock. A completed Super-Res request leaves the lock
+available for the next job.</li>
+<li><strong>JPEG paths containing spaces.</strong> JPEG Frame Average,
+Live Composite, Astro Stack, Focus Merge, Live GND and Super-Res keep
+each input path intact. Their minimum-frame checks and result counts use
+actual files. ARM emulation covers one- and two-JPEG cases with spaces
+in both folder and file names.</li>
+<li><strong>Display Blanking &amp; Boot Safety (<code>start.sh</code>,
+<code>boot.sh</code>, <code>EV_OK.sh</code>, <code>splash.sh</code>,
+<code>restore_prefs.sh</code>)</strong>:
+<ul>
+<li>Verified model <code>NX1</code> + firmware <code>1.41</code>
+<em>before</em> touching <code>/opt/usr/7hack</code>, retired risky
+persistent <code>auto/</code> scripts, added <code>7hack-restore</code>
+verified preference recovery across all 6 journaled <code>prefman</code>
+offsets, and eliminated <code>st app disp lcd</code> /
+<code>st app disp auto</code> switching in <code>EV_OK.sh</code>
+(<code>EFL_NO_SWITCH=1</code> + <code>monitor_sure_lcd</code>).</li>
+</ul></li>
+<li><strong>Cooperative <code>flock</code> Job Lock, Shutter Key Release
+&amp; Atomic Stack Writes (<code>env.sh</code>,
+<code>7h-ctl job-lock</code>, <code>stop_job.sh</code>,
+<code>stack_common.sh</code>, <code>superres.sh</code>,
+<code>focus_smart_stack.sh</code>)</strong>:
+<ul>
+<li>Replaced PID-only busy checks with FD-9 <code>7h-ctl job-lock</code>
++ <code>/proc/&lt;pid&gt;/stat</code>
+<code>(pgid, sid, starttime)</code> token verification, guaranteed
+<code>s2</code>/<code>s1</code> shutter release and
+<code>.7h-part.$$</code> cleanup on cancel/exit, and wrapped
+<code>focus_smart_stack.sh</code>'s <code>bracket-ab</code> in
+<code>job_run</code> for clean mid-sweep cancellation.</li>
+</ul></li>
+<li><strong>DCF Rollover-Safe <code>latest_jpgs</code> &amp; Multi-Frame
+Stack Guards (<code>stack_common.sh</code>, <code>live_nd.sh</code>,
+<code>astro_stack.sh</code>, <code>live_composite.sh</code>,
+<code>ettr.sh</code>)</strong>:
+<ul>
+<li>Upgraded <code>latest_jpgs</code> to sort chronologically by
+modification timestamp with DCF folder and same-second
+<code>SAM_9999 -&gt; SAM_0001</code> wrap tie-breaking.</li>
+<li>Added <code>&gt;= 2</code> input JPEG checks and exact frame-count
+reporting in <code>live_nd.sh</code>, <code>astro_stack.sh</code>, and
+<code>live_composite.sh</code>, and fixed <code>ettr.sh</code> 1/3-EV
+click reporting.</li>
+</ul></li>
+</ul>
+<h2
+id="151--2026-12-05-menu-availability-live-busy-pill--display-blanking-fix">[1.5.1]
+— 2026-12-05 (Menu Availability, Live Busy Pill &amp; Display Blanking
+Fix)</h2>
+<h3 id="fixed-1">Fixed</h3>
+<ul>
+<li><strong>Menu Unavailable After Capture/Action
+(<code>src/dyn/7h-menu.c</code>, <code>env.sh</code>,
+<code>EV_OK.sh</code>, <code>EV_EV.sh</code>,
+<code>TOUCH_SWIPE.sh</code>, <code>TOUCH_TAP2.sh</code>)</strong>:
+<ul>
+<li><code>spawn_detached_sh()</code> now renames the background watcher
+child (<code>prctl(PR_SET_NAME, "7h-run")</code>) and closes inherited
+FDs <code>3..64</code> (including evdev/lock/X11 sockets), while
+<code>7h-menu</code> writes its real UI PID into
+<code>/tmp/7h-menu.pid</code> and unlinks it cleanly on launch/exit. All
+four menu launchers now check <code>menu_is_open()</code>
+(<code>/tmp/7h-menu.pid</code> +
+<code>/proc/$MPID/comm == 7h-menu*</code> or <code>mod_gui</code>)
+instead of <code>pidof 7h-menu</code>, so the menu re-opens immediately
+even while a long job runs.</li>
+<li>Added race-free <code>pipe</code>-synchronized
+<code>/tmp/7h-busy</code> state tracking (<code>PID</code>,
+<code>PGID</code>, <code>START</code>, <code>LABEL</code>,
+<code>STAGE</code>), a live bottom busy banner inside
+<code>7h-menu</code>, a slim top-edge live status pill
+(<code>7h-popup --busy</code>, <code>680×42</code>),
+<code>busy_guard</code>/<code>busy_watch_start</code>/<code>busy_stage</code>/<code>busy_watch_stop</code>
+across shooting &amp; stacking scripts (<code>superres.sh</code>,
+<code>stack_common.sh</code>, <code>lut_develop.sh</code>,
+<code>focus_smart_stack.sh</code>, <code>focus_merge.sh</code>,
+<code>live_nd.sh</code>, <code>live_gnd.sh</code>,
+<code>live_composite.sh</code>, <code>astro_stack.sh</code>,
+<code>hdr.sh</code>, <code>bulb.sh</code>,
+<code>intervalometer.sh</code>, <code>focus_bracket.sh</code>), and
+<code>stop_job.sh</code> (<strong><code>Stop Active Job</code></strong>
+in <code>Shooting &gt; Super-Res</code> and
+<code>System &gt; Status &amp; Log</code>).</li>
+</ul></li>
+<li><strong>Sudden Unprovoked Display Blanking
+(<code>src/dyn/7h-menu.c</code>, <code>src/dyn/7h-viewer.c</code>,
+<code>src/mods/7h-keys.c</code>, <code>EV_AEL.sh</code>,
+<code>env.sh</code>)</strong>:
+<ul>
+<li>Removed global X11 <code>ecore_x_dpms_enabled_set</code>
+(<code>DPMSDisable</code>/<code>DPMSEnable</code>) calls from
+<code>7h-menu.c</code> and <code>7h-viewer.c</code> so closing a 7Hack
+UI no longer re-enables Xorg DPMS against stale X11 idle counters while
+using evdev hardware controls.</li>
+<li>Added <code>EV_CHORD_MS=2000</code> chord expiration and
+wake/disconnect <code>ev_down=0</code> resets in
+<code>7h-keys.c</code>.</li>
+<li>Hardened <code>EV_AEL.sh</code> so stealth screen-off
+(<code>st app bb lcd off</code> / <code>evf off</code>) requires
+explicit opt-in (<code>state/stealth_key.on</code>) and never runs while
+<code>menu_is_open</code>, while always restoring displays if
+<code>/tmp/7hack-stealth</code> is active.</li>
+<li>Scoped <code>efl_begin()</code> display switching to
+<code>EFL_ALLOW_SWITCH=1</code> so background <code>msg()</code> toasts
+never force <code>st app disp lcd</code> / <code>st app disp auto</code>
+transitions mid-shoot, and restored <code>efl_end</code> cleanly on menu
+exit (<strong>221/221</strong> Docker/QEMU tests pass).</li>
+</ul></li>
+</ul>
+<h2 id="150--2026-12-04-7hack-web-studio-v3">[1.5.0] — 2026-12-04 (7Hack
+Web Studio v3)</h2>
+<h3 id="added-2">Added</h3>
+<ul>
+<li><strong>Offline Local Web Studio PWA
+(<code>payload/www/index.html</code>,
+<code>manifest.json</code>)</strong>: complete responsive Italian UI
+served from the camera's built-in <code>busybox httpd</code> on port
+<code>8080</code> over Wi-Fi (<code>mlan0</code>) or USB RNDIS
+(<code>192.168.77.1:8080</code>), with zero external CDN dependencies
+and default service credentials (<code>7hack</code> /
+<code>sev7en@lab</code>).</li>
+<li><strong>Live View Studio &amp; Client-Side Canvas Overlays</strong>:
+live frame/MJPEG stream, Tap-to-AF, Fullscreen mode, and real-time
+client-side Canvas overlays for Frame Guides, RGB/Luma Histogram,
+Zebras, and Edge Peaking without saturating the camera's
+<code>496 MB</code> RAM.</li>
+<li><strong>Full Remote Controls &amp; Virtual NX1 Keypad
+(<code>payload/www/cgi-bin/7h</code>)</strong>:
+<ul>
+<li><strong>Capture &amp; Computational Modes</strong>: Shutter trigger
+(<code>SEVENH_TRIGGER_DIRECT=1</code> for instant remote capture),
+Drive/Quality/Trigger mode controls, Super-Resolution (<code>56MP</code>
+/ <code>112MP</code> / <code>28MP Clean</code>), ND/GND/Astro/Focus
+Merge/Composite stacks, Bulb Timer, Intervalometer, HDR, Virtual NX1
+Keypad (<code>key</code> whitelist), and background job status bar with
+<strong>STOP</strong> (<code>job_stop</code>).</li>
+<li><strong>Focus Pro</strong>: AF mode switching,
+CDAF/Starry/Precision/Trap Pro (<code>af_pro</code>), A/B/INF memory
+(<code>focus_mem</code>), and Cinema Rack pull (<code>rack</code>).</li>
+<li><strong>Look &amp; Video</strong>: 17 built-in &amp;
+<code>.cube</code> LUTs (live LCD HUD &amp; JPEG bake),
+<code>.7hr</code> Recipe export/slot apply, bitrate presets, and LCD-HUD
+overlays.</li>
+<li><strong>SD Gallery &amp; File Browser
+(<code>7h-viewer --list-json</code>)</strong>: browse <code>7HACK</code>
+outputs, <code>DCIM</code>, and <code>ALL SD</code> including
+<strong>hidden dotfiles/folders</strong> sorted newest-first by default,
+with filter tabs, inline Lightbox preview (image/text/video), direct
+download, and confirmation-guarded deletion (<code>del</code>).</li>
+<li><strong>System &amp; Telemetry</strong>: live battery/SD/Wi-Fi
+telemetry, Browser-to-Camera RTC Clock Sync, GPS EXIF tagger, mod &amp;
+boot-auto (<code>auto/</code>) toggles (<code>off_webremote.sh</code>),
+Hardware Self-Test runner, and live log inspector.</li>
+</ul></li>
+<li><strong>Menu &amp; Staging Updates (<code>menu.7hm</code>,
+<code>webremote.sh</code>, <code>start.sh</code>)</strong>: updated
+<code>CONN &gt; Web Remote</code> (<code>Start Web Studio v3</code> /
+<code>Web Studio at Boot</code>) and ensured executable
+<code>www/cgi-bin/7h</code> permissions during payload staging
+(<strong>220/220</strong> Docker/QEMU tests pass).</li>
+</ul>
+<h2 id="141--2026-12-04-live-nx1-assessment--hotfix">[1.4.1] —
+2026-12-04 (Live NX1 Assessment &amp; Hotfix)</h2>
+<h3 id="fixed-verified-live-on-physical-nx1-19216818852-fw-141">Fixed
+(Verified Live on Physical NX1 <code>192.168.188.52</code>, fw
+1.41)</h3>
+<ul>
+<li><strong>Missing <code>7h-viewer</code> Staging on Boot/Install
+(<code>boot.sh</code>,
+<code>installer/install-7hack.sh</code>)</strong>: added
+<code>7h-viewer</code> to both hardcoded binary copy lists so cold-boot
+RAM staging (<code>MODE=start</code>) and <code>MODE=install</code>
+always copy <code>7h-viewer</code> into
+<code>/opt/usr/7hack/bin/</code>.</li>
+<li><strong>High-Capacity SD Indexing
+(<code>src/dyn/7h-viewer.c</code>)</strong>: raised
+<code>MAX_ENTRIES</code> from <code>1024</code> to <code>6144</code>
+with dynamic heap allocation (<code>calloc</code>) and oldest-eviction
+under <code>SORT_NEWEST</code> so large cards (<code>3,372</code> DCIM
+files / <code>1,168</code> images tested live) never truncate before
+sorting, while keeping <code>.bss</code> <code>&lt;1.5 MB</code> for
+<code>ld-2.13.so</code> compatibility.</li>
+<li><strong>Zero-Frame-Buffer Streaming JPEG Viewer
+(<code>src/dyn/7h-viewer.c</code>)</strong>: replaced full-frame
+<code>malloc(ow * oh * 3)</code> in <code>2x</code> zoom with
+single-scanline (<code>&lt;10 KB</code>) streaming into
+<code>view_fb</code> for <code>56MP</code>/<code>112MP</code> viewing
+under NX1's <code>496 MB</code> RAM budget.</li>
+<li><strong>Busybox <code>timeout</code> Compatibility
+(<code>start.sh</code>) &amp; Hardware Self-Test
+(<code>selftest.sh</code>, <code>save_logs.sh</code>,
+<code>env.sh</code>)</strong>: replaced bare <code>timeout 30</code>
+with <code>$BB timeout 30</code>, added <code>7h-viewer --probe</code>
+to <code>selftest.sh</code> (<strong>6/6 PASS</strong> live), archived
+<code>viewer.log</code> in <code>save_logs.sh</code>, and made countdown
+popups synchronous in <code>run_countdown5()</code>. Added packaging
+completeness test (<code>219/219</code> QEMU tests PASS).</li>
+</ul>
+<h2
+id="140--2026-12-04-shutter-armed-trigger--native-file-browserviewer">[1.4.0]
+— 2026-12-04 (Shutter-Armed Trigger &amp; Native File
+Browser/Viewer)</h2>
+<h3 id="added-3">Added</h3>
+<ul>
+<li><strong>User-Triggered Shooting (<code>7h-ctl wait-shutter</code>,
+<code>env.sh</code>, <code>trigger_mode.sh</code>,
+<code>stack_common.sh</code>)</strong>: Selecting Super-Resolution
+(<code>56MP</code> / <code>112MP</code> / <code>28MP Clean</code>),
+<code>Smart Stack A-&gt;B</code>, <code>Focus Bracket</code>,
+<code>HDR</code>, <code>Bulb Timer</code>, or
+<code>Intervalometer</code> no longer fires immediately. The camera arms
+cleanly without <code>EVIOCGRAB</code> so native half-press
+<code>S1</code> AF/metering works normally, waits for your physical
+Shutter <code>S2</code> press
+(<code>MENU</code>/<code>PB</code>/<code>DEL</code> cancels with 0 shots
+fired), captures Frame 1 from your own <code>S2</code> click, and shoots
+any remaining burst frames automatically.</li>
+<li><strong>Automatic 5-Second Countdown Fallback
+(<code>run_countdown5</code>, <code>trigger_mode.sh</code>)</strong>: If
+<code>S2</code> shutter-wait is unavailable or when switching to
+<code>Trigger: 5s Countdown</code> in
+<code>Shooting &gt; Super-Res</code>, runs an on-screen
+<code>5..4..3..2..1</code> timer so you can focus and steady the camera
+before exposure begins.</li>
+<li><strong>Native EFL File Browser &amp; Fullscreen Viewer
+(<code>src/dyn/7h-viewer.c</code>, <code>viewer.sh</code>)</strong>:
+Explore <code>7HACK</code> outputs (<code>DCIM/1017HACK</code>,
+<code>7HACK</code>, logs), full <code>DCIM</code>, and the entire SD
+card (<code>ALL SD</code>) including <strong>hidden dotfiles &amp;
+folders (<code>.*</code>)</strong> — sorted <strong>newest shot first
+(<code>mtime DESC</code>) by default</strong>. Supports filtering
+(<code>ALL</code>, <code>IMG</code>, <code>SR</code>, <code>LUT</code>,
+<code>VID</code>, <code>TXT</code>, <code>HID</code>), fast
+DCT-downscaled JPEG viewing via <code>libjpeg.so.8</code> +
+<code>2x</code> center zoom + <code>Prev</code>/<code>Next</code>,
+embedded JPEG preview for <code>.SRW</code> RAWs, scrollable log/text
+viewing, and delete confirmation (<code>OK</code> confirm /
+<code>MENU</code> cancel). Added entries in
+<code>Shooting &gt; Super-Res</code>,
+<code>Look &amp; Color &gt; Live LUT</code>, and
+<code>System &gt; Status &amp; Log</code>, plus <code>218/218</code>
+Docker/QEMU tests passing and all 7 dynamic binaries audited
+(<code>ET_EXEC</code>, <code>EABI5 softfp</code>,
+<code>&lt;= GLIBC_2.13</code>).</li>
+</ul>
+<h2 id="134--2026-12-04-live-nx1-hardware-verified">[1.3.4] — 2026-12-04
+(Live NX1 Hardware Verified)</h2>
+<h3 id="fixed-verified-live-on-physical-nx1-19216818852-fw-141-1">Fixed
+(Verified Live on Physical NX1 <code>192.168.188.52</code>, fw
+1.41)</h3>
+<ul>
+<li><strong>Live-View PPU <code>0xFB2E4AE0</code> Support
+(<code>nx7_lv.c</code>, <code>7h-vision.c</code>)</strong>: live
+hardware telemetry revealed the DRIMe V primary Live-View framebuffer
+sits at <code>0xFB2E4AE0</code> (<code>c=0xFB335B70</code>,
+<code>720×404</code> NV12) — above our previous <code>0xF8000000</code>
+ceiling. Widened DDR physical upper bound to <code>0xFFF00000U</code>,
+switched <code>copy_phys()</code> to unsigned
+<code>syscall(SYS_mmap2, ...)</code> page offsets (preventing 32-bit
+<code>off_t</code> sign-extension on <code>&gt;= 0x80000000</code>), and
+added Case 5 to <code>7h-vision ppu-test</code>.</li>
+<li><strong>Real Wi-Fi Interface <code>mlan0</code>
+(<code>env.sh</code>, <code>telnet_now.sh</code>,
+<code>webremote.sh</code>)</strong>: NX1 exposes Wi-Fi on
+<code>mlan0</code> rather than <code>wlan0</code>. Added
+<code>net_ip()</code> checking <code>mlan0</code>, <code>wlan0</code>,
+<code>uap0</code>, <code>usb0</code> with IPv4 fallback so Telnet and
+Web Remote accurately display the camera IP and persist
+<code>telnet_ip.txt</code> / <code>webremote_ip.txt</code> on SD.</li>
+<li><strong>Default Service Auth on Web Remote
+(<code>webremote.sh</code>, <code>usb_rndis.sh</code>)</strong>:
+auto-seeds <code>7hack</code> / <code>sev7en@lab</code> (or SD override
+<code>7hack/webremote_pass.txt</code>) in <code>httpd.conf</code> so Web
+Remote <code>:8080</code> works out-of-the-box without needing the
+virtual keyboard popup.</li>
+<li><strong>Missing <code>busybox nice</code> Applet
+(<code>stack_common.sh</code>)</strong>: real NX1 <code>busybox</code>
+lacks the <code>nice</code> applet
+(<code>nice: applet not found</code>), blocking <code>run_stack</code>
+for Super-Resolution, LUT Develop, Auto-LUT, Focus Merge, Astro, Live
+ND/GND/Composite, and JPEG Recompress. Replaced with
+<code>/usr/bin/nice -n 10</code> (fallback direct execution).</li>
+<li><strong>Live Hardware Test Results</strong>:
+<code>selftest.sh</code> <strong>5/5 PASS</strong>
+(<code>MONITOROUT=LCD</code>, <code>LV_TAP_0x20830000</code>,
+<code>AF_POS=1540</code>), <code>7h-vision hist</code>/<code>ettr</code>
+(<code>rc=0</code>), <code>7h-hud</code> Waveform &amp; Live LUT
+running, Web Remote <code>HTTP/1.1 200 OK</code>, real 28 MP→56 MP
+Super-Res (<code>DCIM/1017HACK/SR560001.JPG</code>,
+<code>9072×5108</code>, <code>11.6 MB</code>), real 3D LUT bake
+(<code>DCIM/1017HACK/LUT_0001.JPG</code>, <code>6480×3648</code>,
+<code>6.1 MB</code>), and <strong>215/215</strong> QEMU suite tests
+passing.</li>
+</ul>
+<h2 id="133--2026-12-04-engineering-telnet--persistent-sd-trace">[1.3.3]
+— 2026-12-04 (Engineering Telnet &amp; Persistent SD Trace)</h2>
+<h3 id="added-4">Added</h3>
+<ul>
+<li><strong>Default Engineering Telnet Password
+(<code>telnet_start.sh</code>)</strong>: auto-seeds salted SHA-256
+<code>sev7en@lab</code> when <code>$D/state/telnet.pw</code> is absent
+(overridable anytime via SD <code>7hack/telnet_pass.txt</code> or menu),
+keeping <code>tlogin.sh</code> password-authenticated.</li>
+<li><strong>Crash-Safe <code>popup_entry</code> Guards
+(<code>telnet_pw.sh</code>, <code>webremote_pw.sh</code>)</strong>:
+added <code>menu_settle</code>, <code>monitor_sure_lcd</code>, and
+<code>efl_begin</code>/<code>efl_end</code> to prevent virtual-keyboard
+crashes on EVF or mid-transition.</li>
+<li><strong>Persistent SD Action Tracing (<code>7h-menu.c</code>,
+<code>save_logs.sh</code>)</strong>: every menu action logs timestamp,
+duration (<code>ms</code>), exit code, and
+<code>stdout</code>/<code>stderr</code> with <code>fsync</code> to
+<code>SD/7hack/logs/trace.log</code> (and errors to
+<code>actions.log</code>); extended <code>save_logs.sh</code> to collect
+<code>7h-popup.log</code>, <code>trace.log</code>,
+<code>actions.log</code>, and <code>telnet_ip.txt</code>.</li>
+<li><strong>Mac/Linux Live Telnet Harness
+(<code>tools/cam-test.py</code>)</strong>: pure-Python stdlib
+<code>--scan</code>, <code>--diag</code>, <code>--cmd</code>, and fast
+<code>--push</code> helper (<code>214/214</code> tests).</li>
+</ul>
+<h2 id="132--2026-12-04-efl-overlay--capture-hardening">[1.3.2] —
+2026-12-04 (EFL Overlay &amp; Capture Hardening)</h2>
+<h3 id="fixed-2">Fixed</h3>
+<ul>
+<li><strong>EFL Notification Window Type &amp; Alpha
+(<code>7h-hud.c</code>, <code>7h-popup.c</code>,
+<code>7h-button.c</code>)</strong>: disassembly of real
+<code>vendor/bin/onscreen_key</code> (<code>0x9030</code>),
+<code>libelementary.so.1</code> (<code>0xf4de4</code>), and
+<code>libgui.so</code> (<code>0x4620..0x4694</code>) confirmed
+<code>ELM_WIN_NOTIFICATION = 11</code> (not <code>4</code>), zero
+<code>elm_win_layer_set</code>, and <code>elm_win_alpha_set(1)</code> +
+<code>elm_win_borderless_set(1)</code> for transparent Live-View
+overlays.</li>
+<li><strong>Fail-Fast HUD &amp; Menu Error Popups
+(<code>7h-hud.c</code>, <code>hud.sh</code>, <code>7h-menu.c</code>,
+<code>env.sh</code>)</strong>: <code>7h-hud</code> exits non-zero when
+initial Live-View grab fails instead of staying blank;
+<code>UI.touch_in_col3</code> reset in <code>on_hit_row_down()</code>;
+<code>7h-popup</code> fallback on exec
+<code>126</code>/<code>127</code>.</li>
+<li><strong>Empty-SD <code>awk</code> Bug &amp; Shutter Fallbacks
+(<code>stack_common.sh</code>, <code>superres.sh</code>,
+<code>bulb.sh</code>, <code>hdr.sh</code>,
+<code>www/cgi-bin/7h</code>)</strong>: fixed
+<code>awk 'NR==FNR...'</code> discarding all captured frames when
+<code>DCIM</code> had zero prior JPGs (<code>FILENAME==ARGV[1]</code>);
+added lowercase <code>s1</code>/<code>s2</code> physical shutter
+fallback and explicit <code>RAW-only (.SRW)</code> alert
+(<code>212/212</code> tests).</li>
+</ul>
+<h2 id="131--2026-12-02-audit-hardening--non-destructive-exif">[1.3.1] —
+2026-12-02 (Audit Hardening &amp; Non-Destructive EXIF)</h2>
+<h3 id="fixed--added">Fixed &amp; Added</h3>
+<ul>
+<li>Streaming <code>&lt;160 KB</code> non-destructive
+<code>7h-exif</code> preserving original <code>IFD0</code>,
+<code>IFD1</code> thumbnail, and Samsung MakerNote across
+<code>II</code>/<code>MM</code> JPEGs.</li>
+<li>Real NX1 kernel sysfs <code>/sys/class/usb_mode/usb0</code> for
+<code>usb_rndis.sh</code>, <code>%5.1f Mbps</code> /
+<code>MB/s * 8</code> parsing in <code>bitrate.sh bench</code>, clean
+<code>scopes none</code> HUD shutdown, Bilinear+USM
+<code>RING_H=4</code> Super-Res to <code>DCIM/1017HACK</code>,
+premultiplied Evas alpha, <code>syscall(SYS_clock_gettime)</code> wake
+guard, Starry AF 3-point fine pass, safe <code>7h-lut3d hw-probe</code>
+disarm, and <code>209/209</code> QEMU tests.</li>
+</ul>
+<h2 id="130--2026-12-02">[1.3.0] — 2026-12-02</h2>
+<ul>
+<li>Hardware overhaul: standardized DCF 2.0
+<code>DCIM/1017HACK/*.JPG</code> outputs, <code>auto_lut.sh</code>,
+<code>film_mode</code> &amp; <code>nopoweroff</code> <code>st</code>
+commands, and <code>selftest.sh</code>.</li>
+</ul>
+<h2 id="111--120--2026-12-01-jpeg-pro-ghost-hud---guide">[1.1.1] –
+[1.2.0] — 2026-12-01 (JPEG Pro, Ghost HUD &amp;
+<code>? GUIDE</code>)</h2>
+<ul>
+<li>4-tier JPEG compression (<code>Q100 4:4:4</code> to
+<code>Q75 4:2:0</code> + <code>recompress</code>), zero-CPU Ghost
+Onion-Skin (<code>38%</code> Full + <code>30%</code> Pano Edge
+R/L/Down), interactive <code>? GUIDE</code> modal
+(<code>DEL</code>/<code>FN</code>/<code>AEL</code>/touch), and
+<code>GUIDA-UTENTE-IT.md</code> (<code>200/200</code> tests).</li>
+</ul>
+<h2 id="110--2026-11-30-focus--super-resolution-pro">[1.1.0] —
+2026-11-30 (Focus &amp; Super-Resolution Pro)</h2>
+<ul>
+<li>Handheld <code>56 MP</code> (<code>1.4×</code>), <code>112 MP</code>
+(<code>2.0×</code>), and <code>28 MP Clean</code> Super-Res
+(<code>7h-stack superres</code>), Precision CDAF Lock &amp; Eye-Zone AF,
+Focus-Trap Catch-AF, Dual-Color Peaking + Sharpness Gauge, Cinema
+S-Curve Rack A→B (<code>rack-ease</code>), Smart
+<code>bracket-ab</code>, <code>3×3</code> Laplacian Focus-Merge, and
+Cinema 4K 200M / FHD120 (<code>195/195</code> tests).</li>
+</ul>
+<h2
+id="100--103--2026-11-29--2026-11-30-cutting-edge-2026--hd-sony-ui">[1.0.0]
+– [1.0.3] — 2026-11-29 – 2026-11-30 (Cutting Edge 2026 &amp; HD Sony
+UI)</h2>
+<ul>
+<li>Complete dynamic <code>softfp</code> glibc 2.13 EFL 3-column Sony
+Alpha UI (<code>7h-menu</code>, <code>7h-popup</code>,
+<code>7h-button</code>, <code>7h-hud</code>),
+<code>/dev/event0</code>+<code>1</code>+<code>2</code>
+D-Pad/3-dial/touch navigation, clean OSD default, 14 LUMIX/Fuji
+<code>.cube</code> LUTs with live LCD preview, Web Remote v2,
+<code>.7hr</code> recipes, Film Mode, and USB RNDIS.</li>
+</ul>
+<h2
+id="010--090--2026-11-28--2026-11-29-foundations--hardware-discovery">[0.1.0]
+– [0.9.0] — 2026-11-28 – 2026-11-29 (Foundations &amp; Hardware
+Discovery)</h2>
+<ul>
+<li>Verified <code>info.tg</code> cold-boot trigger, RAM-launched
+<code>MODE=backup</code> (<code>15/15</code> SHA-256 checksums), Safety
+Stop protecting <code>p10</code> from ext4 corruption,
+<code>MODE=start</code> on <code>p14</code>, <code>7h-keys</code> Method
+B touch gestures, Docker <code>crt0-dyn.S</code> <code>glibc 2.13</code>
+dynamic toolchain, and <code>libmmutil_movie</code> bitrate caps.</li>
+</ul>
+  </main>
+</body>
+</html>

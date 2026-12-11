@@ -2,6 +2,19 @@
 
 All notable changes to Samsung NX1 · 7Hack are documented in this file.
 
+## [1.5.4] · 2026-12-11 · GM
+
+### Added
+
+- The SD archive and OTA companion include the offline session review tool for Mac. The HTML report shows source and output thumbnails, partial Super-Res merges, missing outputs and unreadable JPEGs.
+- Super-Res traces each source path and the requested and merged frame counts. Super-Res and LUT development log the phase at which a job stops. LUT traces cover preset selection, missing or still-writing sources and failed exports.
+- The final RSA-3072 OTA for the 1.5.3 trust configuration uses sequence 15. The companion archive includes the updater, the public verification key and the upgrade instructions. The SD bootstrap also uses sequence 15.
+
+### Included from the 1.5.3 development line
+
+- Web Studio checks for a new, stable JPEG or SRW after remote capture. JPEG stack scripts preserve paths containing spaces. Super-Res records these paths intact.
+- Popup subprocesses close their copy of the job lock so consecutive jobs can acquire it after the current operation finishes.
+
 ## [1.5.3] — 2026-12-11 (Signed OTA Hardening, Display Stability, Cooperative Job Lock & Audit Fixes)
 ### Added
 - **Signed RSA-3072 OTA Architecture & On-Camera Controls (`ota.sh`, `src/dyn/7h-ota-verify.c`, `tools/nx1-ota.py`, `menu.7hm`)**:

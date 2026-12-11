@@ -44,7 +44,12 @@ segui il documento PROVA-OTA.md nella cartella che accompagna la SD.
    ritorno allo slot precedente al prossimo avvio a freddo (Schedule OTA
    Rollback).
 
-6. Se serve assistenza
+6. Rivedi sessione sul Mac
+   Dopo una fusione Super-Res o lo sviluppo di una copia JPEG, copia
+   DCIM e 7hack/logs sul Mac. Segui RIVEDI-SESSIONE.txt nella radice
+   del pacchetto per confrontare sorgenti e risultati nel report HTML.
+
+7. Se serve assistenza
    Conserva 7hack/logs/start-*.txt e samsung-look.log. Annota in quale
    avvio lampeggia ciascuna spia e se Picture Wizard modifica il live
    view Samsung. Per disattivare 7Hack segui RESTORE.txt.

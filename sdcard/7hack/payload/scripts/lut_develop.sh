@@ -23,7 +23,11 @@ if [ -z "$ARG" ]; then
   if [ -r "$LOOK" ]; then
     { IFS= read -r ARG; IFS= read -r LABEL; } < "$LOOK"
   fi
-  [ -n "$ARG" ] || { msg "Select a look first" 3; exit 1; }
+  [ -n "$ARG" ] || {
+    [ "$MODE" != develop ] || echo "lut_develop_stage=preset"
+    msg "Select a look first" 3
+    exit 1
+  }
 fi
 
 . "$D/scripts/stack_common.sh"
@@ -54,6 +58,7 @@ fi
 SRC=$(latest_jpgs 1)
 if [ -z "$SRC" ]; then
   busy_watch_stop
+  [ "$MODE" != develop ] || echo "lut_develop_stage=select"
   msg "No camera JPEG. Use JPEG or RAW+JPEG." 4
   exit 1
 fi
@@ -62,6 +67,10 @@ busybox sleep 0.35
 after=$(busybox stat -c '%s %Y' "$SRC" 2>/dev/null)
 if [ ! -s "$SRC" ] || [ "$before" != "$after" ]; then
   busy_watch_stop
+  if [ "$MODE" = develop ]; then
+    echo "lut_develop_stage=source_write"
+    printf 'lut_develop_input=%s\n' "$SRC"
+  fi
   msg "JPEG is still being written. Try again when the SD light clears." 4
   exit 1
 fi
@@ -88,6 +97,8 @@ else
     msg "Saved 1017HACK/${OUT##*/}. Open Browse LUT Copies." 4
     exit 0
   fi
+  echo "lut_develop_stage=develop"
+  printf 'lut_develop_input=%s\n' "$SRC"
 fi
 
 busy_watch_stop
