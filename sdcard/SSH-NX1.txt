@@ -8,8 +8,8 @@ Firmware Samsung 1.41
 
 2. Avvia la NX1 a freddo e collegala alla stessa rete Wi-Fi privata
    del Mac. SSH attende il collegamento Wi-Fi per due minuti.
-   Dopo, usa System > SSH Access > Start SSH sul display della NX1.
-   System > SSH Access > SSH Status mostra indirizzo e porta.
+   Dopo, usa System > Remote > Start SSH sul display della NX1.
+   System > Remote > SSH Status mostra indirizzo e porta.
    Il file 7hack/logs/ssh-access.txt include l'impronta host SHA256.
 
 3. Sul Mac usa Terminale, sostituendo IP_NX1 con l'indirizzo mostrato:

@@ -16,3 +16,10 @@ SD removal or the **7hack-off** marker disables the next cold boot. **7hack-rest
 Boot a clean SD without the 7Hack trigger as a control. On the beta SD, the optional empty root marker `7hack-splash-only` leaves factory mode and shows the graphic without launching the input watcher or installing the payload. Remove the marker and cold boot to return to the usual test. Each boot reads the exported Linux LED state if available. Compare the rear status lamp and the front AF-assist lamp separately. The camera may control one or both outside the Linux LED interface.
 
 Samsung **Picture Wizard** is a native recording style. With Smart Filter off, compare **Standard** and **Classic** in the shooting display and in a JPEG. Use **Log Samsung Look** once for each sample. It logs the current Picture Wizard selection, Smart Filter state and AF-assist preference, through read-only queries. The general-purpose box of project .cube presets operates on captured JPEGs. A file import path for custom .cube into the stock live processing pipeline remains unverified.
+
+
+## Remote management
+
+The standard SD package includes the key-only SSH service. A private installation opts in through the SD marker and its own public key file. The **System > Remote** group starts and stops SSH, the browser app and the legacy manual Telnet service. Web Studio listens on camera loopback through the authenticated SSH tunnel. The browser test covered status, gallery listing and download, and a requested shot with a simulated camera command. Physical WLAN, live sensor preview and camera actuation still require a body check.
+
+The [SD remote-access guide](../sdcard/SSH-NX1.txt) covers activation, the terminal and browser entry points, and the isolated-network Telnet fallback.
