@@ -1195,7 +1195,11 @@ static void process_evdev_key(const struct input_event *ev)
         break;
     case 125: /* NXKEY_S1 */
     case 126: /* NXKEY_S2 */
-        if (ev->value == 1) nav_action(ACT_EXIT, 1);
+        if (ev->value == 1) {
+            UI.show_help = 0;
+            UI.exited = 1;
+            if (!UI.headless) elm_exit();
+        }
         return;
     case 127: /* NXKEY_MENU */
     case 1:   /* KEY_ESC */
