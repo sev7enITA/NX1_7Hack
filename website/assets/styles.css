@@ -2384,3 +2384,13 @@ html[data-theme="light"] .graph-legend-bar {
     grid-template-columns: 1fr;
   }
 }
+
+.release-video {
+  display: block;
+  width: 100%;
+  max-width: 960px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #101417;
+  border-radius: 0.75rem;
+}

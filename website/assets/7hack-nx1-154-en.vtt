@@ -1,0 +1,197 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:05.200 line:82%
+A camera can still have something to say,
+years after it arrives.
+
+00:00:06.450 --> 00:00:09.020 line:82%
+This is the Samsung NX1.
+
+00:00:13.470 --> 00:00:17.500 line:82%
+In 2014, it could already shoot 4K video
+
+00:00:17.500 --> 00:00:20.600 line:82%
+and fire 15 frames a second.
+
+00:00:21.870 --> 00:00:23.480 line:82%
+That's where 7Hack begins.
+
+00:00:28.200 --> 00:00:33.213 line:82%
+Follow the timeline. When official updates
+came to an end,
+
+00:00:33.213 --> 00:00:37.370 line:82%
+NX owners kept using the camera and
+sharing what they learned.
+
+00:00:42.500 --> 00:00:45.463 line:82%
+The drawing takes us inside the camera.
+
+00:00:45.463 --> 00:00:50.219 line:82%
+The processor has to run the system and
+respond in real time.
+
+00:00:50.219 --> 00:00:53.710 line:82%
+There's a separate part for jobs such as
+autofocus.
+
+00:00:59.600 --> 00:01:02.722 line:82%
+Here we're looking at the firmware itself.
+
+00:01:02.722 --> 00:01:06.678 line:82%
+The files and logs help trace which parts
+control a shot,
+
+00:01:06.678 --> 00:01:08.936 line:82%
+and which settings need to be preserved.
+
+00:01:11.400 --> 00:01:14.946 line:82%
+These panels show why the camera could get
+stuck.
+
+00:01:14.946 --> 00:01:19.726 line:82%
+Watching when each failure happened helped
+narrow down where to look for the cause.
+
+00:01:26.100 --> 00:01:30.431 line:82%
+As the lines appear, separate findings
+become a map.
+
+00:01:30.431 --> 00:01:35.298 line:82%
+Each connection shows a dependency, and
+tells us where to look when a change has
+
+00:01:35.298 --> 00:01:37.080 line:82%
+an unexpected effect.
+
+00:01:41.600 --> 00:01:47.843 line:82%
+From that investigation came a set of
+tools. Some help us observe the camera.
+
+00:01:47.843 --> 00:01:50.300 line:82%
+Others are the controls you'll see in the
+menu.
+
+00:01:53.900 --> 00:01:59.340 line:82%
+Now the timescale changes. Each step on
+this timeline brings those individual
+
+00:01:59.340 --> 00:02:03.452 line:82%
+experiments closer to a release you can
+try on the camera.
+
+00:02:06.600 --> 00:02:10.678 line:82%
+Look to the right of the menu. As you move
+through the tools,
+
+00:02:10.678 --> 00:02:15.100 line:82%
+you can get help on the camera and decide
+what to use before you shoot.
+
+00:02:21.100 --> 00:02:26.552 line:82%
+Watch the edges of the plant. The colour
+moves as focus changes,
+
+00:02:26.552 --> 00:02:29.530 line:82%
+showing which parts of the picture are
+sharp.
+
+00:02:31.800 --> 00:02:37.016 line:82%
+In this landscape, the histogram shows how
+the light is distributed.
+
+00:02:37.016 --> 00:02:39.571 line:82%
+The faint strip is a guide from the
+previous frame,
+
+00:02:39.571 --> 00:02:42.310 line:82%
+to help line up a panorama.
+
+00:02:45.300 --> 00:02:51.267 line:82%
+The frames you see here are aligned and
+combined. If the scene stays still,
+
+00:02:51.267 --> 00:02:55.320 line:82%
+the stack can bring out detail that's
+harder to see in a single shot.
+
+00:03:00.800 --> 00:03:04.463 line:82%
+Here's the idea behind experimental pre-
+capture.
+
+00:03:04.463 --> 00:03:07.374 line:82%
+The circle holds recent frames in memory.
+
+00:03:07.374 --> 00:03:11.477 line:82%
+That means the moment just before you
+press the shutter can still be there.
+
+00:03:17.000 --> 00:03:19.986 line:82%
+It's the same scene throughout this grid.
+
+00:03:19.986 --> 00:03:24.719 line:82%
+Comparing different colour treatments side
+by side makes it easier to choose one that
+
+00:03:24.719 --> 00:03:26.600 line:82%
+suits the light in the picture.
+
+00:03:30.200 --> 00:03:33.410 line:82%
+As daylight fades, watch the curves.
+
+00:03:33.410 --> 00:03:38.565 line:82%
+A gradual change in exposure helps the
+time-lapse move smoothly into the night.
+
+00:03:41.100 --> 00:03:46.291 line:82%
+This is the experimental Web Studio. It
+brings the live preview,
+
+00:03:46.291 --> 00:03:50.260 line:82%
+the camera controls and the photos on the
+card together in a browser.
+
+00:03:55.000 --> 00:03:58.874 line:82%
+The camera checks the signature and starts
+in trial mode.
+
+00:03:58.874 --> 00:04:03.452 line:82%
+We confirmed the update on an NX1 after
+checking the menu,
+
+00:04:03.452 --> 00:04:06.080 line:82%
+taking a shot and reading the JPEG.
+
+00:04:12.200 --> 00:04:16.847 line:82%
+On this screen are ideas you'll recognise
+from newer cameras.
+
+00:04:16.847 --> 00:04:21.130 line:82%
+Each has a practical use, from finding the
+plane of focus to gathering more detail
+
+00:04:21.130 --> 00:04:22.800 line:82%
+in a still scene.
+
+00:04:26.100 --> 00:04:31.384 line:82%
+These numbers sum up different kinds of
+work. The files we examined,
+
+00:04:31.384 --> 00:04:35.050 line:82%
+the tools we put in the menu and the
+checks we could repeat.
+
+00:04:40.800 --> 00:04:44.679 line:82%
+These are the people who kept the NX
+community going.
+
+00:04:44.679 --> 00:04:47.340 line:82%
+Their work helped make the project
+possible.
+
+00:04:51.300 --> 00:04:54.352 line:82%
+The first code opens the project site.
+
+00:04:54.352 --> 00:04:57.310 line:82%
+The second takes you to the release and
+its source.
