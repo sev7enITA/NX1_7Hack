@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/styles.css?v=1.5.1">
-  <script defer src="./assets/i18n.js?v=1.5.4"></script>
+  <script defer src="./assets/i18n.js?v=1.5.4-20261211"></script>
   <script defer src="./assets/app.js?v=1.5.1"></script>
 </head>
 <body>
@@ -109,7 +109,7 @@
             <h1 data-i18n="hero_h1">7Hack for Samsung NX1</h1>
             <p class="hero-subhead" data-i18n-html="hero_subhead_html">7Hack <strong>v1.5.4 GM</strong> is the final release for Samsung NX1 on firmware <code>1.41</code>. It includes the SD package, a signed OTA bundle for 7Hack 1.5.3 and offline session review on the Mac.</p>
 
-            <p class="muted-sm" data-i18n="hero_dev_status">The signed upgrade and JPEG workflows were checked in ARM emulation. Validation of 1.5.4 on a physical NX1 is pending.</p>
+            <p class="muted-sm" data-i18n="hero_dev_status">On a Samsung NX1 running firmware 1.41, we installed the signed OTA from 7Hack 1.5.3, checked menu navigation, shutter, playback and the JPEG saved to SD, then confirmed 1.5.4 GM.</p>
 
             <p class="muted-sm"><strong data-i18n="hero_risk_title">Before installing</strong><br><span data-i18n="hero_risk_notice">Install, update and use 7Hack at your own risk. This experimental software may cause boot failure, camera damage or data loss. It is provided as is, without warranty to the extent permitted by law. To the extent permitted by law, Fabrizio Degni and the 7Hack contributors disclaim liability for resulting damage.</span></p>
 
@@ -133,7 +133,7 @@
               </div>
               <div class="meta-chip">
                 <span class="meta-label" data-i18n="meta_safety_lbl">Backup &amp; Test Verification</span>
-                <code id="metaSafety">v1.5.4 · ARM emulation verified · body check pending</code>
+                <code id="metaSafety">v1.5.4 · Signed OTA verified on NX1</code>
               </div>
             </div>
           </div>
@@ -688,7 +688,7 @@
           <div class="panel-header-row">
             <div>
               <h3 data-i18n-html="suite_h3_html">Experimental tools in <code>v1.5.1</code></h3>
-              <p class="muted-sm" data-i18n="suite_sub">Project-reported hardware trials cover selected workflows through v1.4.1. The v1.5.1 suite includes emulated checks and synthetic inputs. Full validation on the NX1 is pending for this build.</p>
+              <p class="muted-sm" data-i18n="suite_sub">Earlier hardware trials cover selected workflows through v1.4.1. The v1.5.1 suite uses emulation and synthetic inputs. The 1.5.4 GM hardware test covered the signed OTA, menu navigation, the physical shutter, playback and the JPEG written to SD.</p>
             </div>
             <span class="ev-badge ev-I" data-i18n="suite_badge">v1.5.1 · physical test pending</span>
           </div>
