@@ -2,7 +2,9 @@
 import importlib.util
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 import zipfile
 
 
@@ -32,6 +34,7 @@ class CatalogueTests(unittest.TestCase):
             archive = root / "sd.zip"
             with zipfile.ZipFile(archive, "w") as sd:
                 for filename in ("7hack/VERSION", "7hack/payload/init", "7hack/bin/7h-keys",
+                                 "7hack/bin/busybox", "7hack/bin/dropbearmulti",
                                  "7hack/payload/scripts/ota.sh", "7hack/bin/7h-ota-verify",
                                  "7hack/payload/ota/trusted.pem", "7hack/start.sh", "info.tg"):
                     sd.writestr(filename, "1.5.2-beta.8\n" if filename == "7hack/VERSION" else "data")
@@ -40,7 +43,22 @@ class CatalogueTests(unittest.TestCase):
             with ota.tarfile.open(payload) as tar:
                 self.assertEqual(set(tar.getnames()), {
                     "VERSION", "init", "bin/7h-keys", "bin/7h-ota-verify", "scripts/ota.sh",
+                    "bin/busybox", "bin/dropbearmulti",
                 })
+
+    def test_ssh_uses_keepalives_and_bounded_command_duration(self):
+        args = SimpleNamespace(host="camera.local", port=2222, known_hosts=None, identity="/tmp/key")
+        with patch.object(ota.subprocess, "run") as run:
+            ota.camera_command(args, "receive", b"frame")
+            command = run.call_args.args[0]
+            self.assertIn("StrictHostKeyChecking=yes", command)
+            self.assertIn("ServerAliveInterval=5", command)
+            self.assertIn("ServerAliveCountMax=3", command)
+            self.assertEqual(run.call_args.kwargs, {"input": b"frame", "check": True, "timeout": 180})
+            run.side_effect = ota.subprocess.TimeoutExpired(command, 30)
+            with self.assertRaisesRegex(ValueError, "check OTA status before retrying"):
+                ota.camera_command(args, "confirm")
+            self.assertEqual(run.call_args.kwargs["timeout"], 30)
 
 
 if __name__ == "__main__":

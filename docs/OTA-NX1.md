@@ -8,8 +8,8 @@ Conserva la chiave RSA 3072 di firma fuori dalla SD e separata dalla chiave SSH 
 
 ```sh
 python3 tools/nx1-ota.py publish \
-  --package build/NX1-7Hack-1.5.2-beta.8-sdcard.zip \
-  --feed dist-ota --sequence 8 --expires YYYY-MM-DD --sign-key /percorso/chiave-firma.pem
+  --package build/NX1-7Hack-1.5.2-beta.10-sdcard.zip \
+  --feed dist-ota --sequence 10 --expires YYYY-MM-DD --sign-key /percorso/chiave-firma.pem
 ```
 
 Per distribuire il catalogo copia `releases/` sul server HTTPS e pubblica `latest.json` per ultimo. Mantieni intatti i percorsi e i file delle release già pubblicate. Per collaudare un catalogo sul Mac usa `python3 tools/nx1-ota.py serve --feed dist-ota`. Il server locale ascolta solo in loopback.
@@ -30,4 +30,6 @@ Per distribuire il catalogo copia `releases/` sul server HTTPS e pubblica `lates
 
 Il client verifica scadenza, firma e integrità del manifesto e del payload. La NX1 verifica di nuovo firma, modello, firmware, numero progressivo, dimensione, checksum e struttura dell'archivio. La protezione dalla ripetizione usa un progressivo persistente, poiché l'orologio fisico può tornare al 2014 dopo un riavvio a freddo. Il primo catalogo è di collaudo privato. HTTPS è richiesto per un catalogo in rete, mentre HTTP in loopback è disponibile per collaudo.
 
-La beta richiede una NX1 raggiungibile via SSH e la scheda bootstrap con la chiave corretta. Se la porta 2222 rifiuta ancora la connessione, acquisisci `System → Remote → Save Remote Diagnostics` dalla NX1. Il trasporto SSH e un aggiornamento simulato non sostituiscono il collaudo di riavvio, ripristino e scatto su un corpo fisico.
+Per usare il recupero aggiornato copia prima la beta.9 sulla SD. La beta.10 è il pacchetto firmato da inviare dal Mac. Se l'avvio si interrompe prima che il candidato prenda il posto della versione corrente, il bootstrap può riprendere l'installazione dal pacchetto già in attesa. Se il candidato era già stato attivato e resta in prova, il successivo avvio a freddo ripristina la versione precedente e conserva il numero progressivo usato. Il comando `rollback` mette in coda il ripristino per l'avvio a freddo e il pacchetto eventualmente in attesa viene scartato in quel passaggio.
+
+Il client controlla periodicamente la risposta del canale SSH. I comandi di gestione hanno un limite di 30 secondi e il trasferimento SSH ha un limite di 180 secondi. Dopo una disconnessione o un timeout, ricollega la NX1 e usa `status` prima di ripetere il comando. Se la porta 2222 rifiuta la connessione, acquisisci `System → Remote → Save Remote Diagnostics`. Il collaudo fisico riguarda anche il riavvio, il menu, lo scatto e il ripristino.

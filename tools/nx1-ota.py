@@ -23,6 +23,8 @@ VERSION = r"[A-Za-z0-9][A-Za-z0-9.-]{0,31}"
 SEQUENCE = r"[1-9][0-9]{0,7}"
 CAMERA_SCRIPT = "/opt/usr/7hack/scripts/ota.sh"
 ROOTS = {"art", "bin", "luts", "recipes", "scripts", "www"}
+REQUIRED = {"init", "VERSION", "bin/7h-keys", "bin/7h-ota-verify",
+            "bin/busybox", "bin/dropbearmulti", "scripts/ota.sh"}
 
 
 def signature(key, message, sig=None, output=None):
@@ -86,7 +88,7 @@ def write_payload(package, payload):
             item.size = len(content)
             tar.addfile(item, io.BytesIO(content))
         release = sd.read("7hack/VERSION").decode("ascii").strip()
-    if not {"init", "VERSION", "bin/7h-keys", "bin/7h-ota-verify", "scripts/ota.sh"} <= found:
+    if not REQUIRED <= found:
         raise ValueError("Package lacks the necessary OTA payload files")
     if len(found) > 512 or payload.stat().st_size > LIMIT:
         raise ValueError("Payload exceeds the camera OTA limits")
@@ -155,11 +157,21 @@ def ssh_args(args, action):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]{0,252}", args.host):
         raise ValueError("Use a camera IPv4 address or SSH hostname")
     cmd = ["ssh", "-o", "BatchMode=yes", "-o", "IdentitiesOnly=yes", "-o",
-           "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=8", "-p", str(args.port)]
+           "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=8", "-o",
+           "ServerAliveInterval=5", "-o", "ServerAliveCountMax=3", "-p", str(args.port)]
     if args.known_hosts:
         cmd.extend(["-o", f"UserKnownHostsFile={args.known_hosts}"])
     cmd.extend(["-i", str(args.identity), "root@" + args.host, "/bin/sh", CAMERA_SCRIPT, action])
     return cmd
+
+
+def camera_command(args, action, payload=None):
+    timeout = 180 if action == "receive" else 30
+    try:
+        subprocess.run(ssh_args(args, action), input=payload, check=True, timeout=timeout)
+    except subprocess.TimeoutExpired as error:
+        raise ValueError(f"Camera did not finish {action} within {timeout}s. "
+                         "Reconnect and check OTA status before retrying.") from error
 
 
 def stage(args):
@@ -183,8 +195,7 @@ def stage(args):
     archive = download(args.feed, prefix + "payload.tar", size)
     if len(archive) != size or sha256(archive).hexdigest() != digest:
         raise ValueError("Catalogue payload failed its integrity check")
-    subprocess.run(ssh_args(args, "receive"),
-                   input=f"{len(manifest):04d}".encode() + signed + manifest + archive, check=True)
+    camera_command(args, "receive", f"{len(manifest):04d}".encode() + signed + manifest + archive)
 
 
 def main():
@@ -220,7 +231,7 @@ def main():
         elif args.action == "stage":
             stage(args)
         else:
-            subprocess.run(ssh_args(args, args.action), check=True)
+            camera_command(args, args.action)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"OTA failed: {error}\n")
 

@@ -7,8 +7,11 @@ BB=${SEVENH_OTA_BUSYBOX:-$B/bin/busybox}
 VERIFY="$B/bin/7h-ota-verify"
 TRUST="$B/ota/trusted.pem"
 STORE="$D-ota"
+PENDING="$STORE/pending"
 PREV="$D.ota-prev"
 NEW="$D.ota-new"
+RETIRED="$D.ota-retired"
+FAILED="$D.ota-failed"
 INFO=${SEVENH_VERSION_INFO:-/etc/version.info}
 LOCK=${SEVENH_OTA_LOCK:-/tmp/7h-ota.lock}
 action=${1:-status}
@@ -28,6 +31,13 @@ reserve() {
   mkdir "$LOCK" 2>/dev/null || die 'Another OTA operation is running.'
   trap '[ -z "${incoming:-}" ] || rm -rf "$incoming"; rmdir "$LOCK"' 0
   trap 'exit 1' HUP TERM INT
+}
+read_floor() {
+  floor=0
+  if [ -e "$STORE/highwater" ]; then
+    floor=$(cat "$STORE/highwater") || return 1
+    valid_number "$floor"
+  fi
 }
 metadata() {
   meta="$1/manifest"
@@ -54,12 +64,16 @@ metadata() {
   case "$expires" in expires=[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) die 'Invalid expiry.' ;; esac
   case "$digest" in *[!0-9a-f]*) die 'Invalid artifact checksum.' ;; esac
   [ "${#digest}" -eq 64 ] || die 'Invalid artifact checksum.'
-  floor=$(cat "$STORE/highwater" 2>/dev/null || echo 0)
-  [ "$floor" = 0 ] || valid_number "$floor" || die 'Invalid update history.'
+  read_floor || die 'Invalid update history.'
   base=$(cat "$B/ota/SEQUENCE" 2>/dev/null) || die 'Missing bootstrap sequence.'
   valid_number "$base" || die 'Invalid bootstrap sequence.'
-  [ "$seq" -gt "$floor" ] && [ "$seq" -gt "$base" ] ||
-    die 'Release sequence was already used or is older.' 
+  installed=$base
+  if [ -e "$D/ota/SEQUENCE" ]; then
+    installed=$(cat "$D/ota/SEQUENCE") || die 'Cannot read installed sequence.'
+    valid_number "$installed" || die 'Invalid installed sequence.'
+  fi
+  [ "$seq" -gt "$floor" ] && [ "$seq" -gt "$base" ] && [ "$seq" -gt "$installed" ] ||
+    die 'Release sequence was already used or is older.'
 }
 verify_archive() {
   [ "$("$BB" wc -c < "$1/payload.tar")" -eq "$bytes" ] || die 'Incomplete or oversized payload.'
@@ -68,20 +82,37 @@ verify_archive() {
   "$VERIFY" archive "$1/payload.tar" || die 'Update archive layout rejected.'
 }
 atomic_value() {
-  printf '%s\n' "$2" > "$1.tmp" && mv -f "$1.tmp" "$1"
+  printf '%s\n' "$2" > "$1.tmp" && sync && mv -f "$1.tmp" "$1" && sync
+}
+record_trial() {
+  trial=$(cat "$D/.ota-trial") && valid_number "$trial" && read_floor || return 1
+  [ "$trial" -le "$floor" ] || atomic_value "$STORE/highwater" "$trial"
+}
+complete() { [ -f "$1/.complete" ] && [ -s "$1/VERSION" ] && [ -x "$1/init" ]; }
+move_slot() { mv "$1" "$2" && sync; }
+discard_pending() {
+  rm -rf "$STORE/discarded" || return 1
+  [ ! -e "$PENDING" ] || move_slot "$PENDING" "$STORE/discarded" || return 1
+  rm -rf "$STORE/discarded"
 }
 rollback() {
-  [ -d "$PREV" ] || return 1
-  if [ -e "$D" ]; then
-    failed="$D.ota-failed.$$"
-    mv "$D" "$failed" || return 1
+  if [ -f "$D/.ota-trial" ]; then
+    complete "$PREV" && record_trial || return 1
   fi
-  if ! mv "$PREV" "$D"; then
-    [ -z "${failed:-}" ] || mv "$failed" "$D"
-    return 1
+  if complete "$PREV"; then
+    # Persist the intent before moving either slot so boot can finish the same rollback.
+    : > "$STORE/rollback" && sync && discard_pending || return 1
+    if [ -e "$D" ]; then
+      rm -rf "$FAILED" && move_slot "$D" "$FAILED" || return 1
+    fi
+    move_slot "$PREV" "$D" || return 1
+  else
+    # A previous boot may have restored D and lost power before clearing the intent.
+    [ -f "$STORE/rollback" ] && complete "$D" && [ ! -e "$D/.ota-trial" ] || return 1
+    discard_pending || return 1
   fi
-  rm -f "$STORE/rollback"
-  sync
+  rm -rf "$NEW" "$RETIRED" || return 1
+  rm -f "$STORE/rollback" && sync || return 1
   say "OTA_ROLLED_BACK version=$(cat "$D/VERSION")"
 }
 is_busy() {
@@ -92,21 +123,21 @@ case "$action" in
   receive)
     reserve
     [ -f "$D/.complete" ] && supported || die 'Install the OTA bootstrap before staging an update.'
-    [ ! -e "$STORE/pending" ] && [ ! -e "$D/.ota-trial" ] ||
+    [ ! -e "$PENDING" ] && [ ! -e "$D/.ota-trial" ] && [ ! -e "$STORE/rollback" ] ||
       die 'A pending or trial update must be resolved first.'
     mkdir -p "$STORE"
     incoming=$("$BB" mktemp -d "$STORE/upload.XXXXXX")
-    count=$("$BB" dd bs=1 count=4 2>/dev/null)
+    count=$("$BB" timeout 10 "$BB" dd bs=1 count=4 2>/dev/null) || die 'OTA transfer header timed out.'
     case "$count" in [0-9][0-9][0-9][0-9]) ;; *) die 'Invalid OTA transfer header.' ;; esac
     count=$(printf '%s' "$count" | "$BB" sed 's/^0*//')
     [ -n "$count" ] && [ "$count" -gt 0 ] && [ "$count" -le 1024 ] || die 'Invalid manifest length.'
-    "$BB" dd bs=1 count=384 of="$incoming/signature" 2>/dev/null
-    "$BB" dd bs=1 count="$count" of="$incoming/manifest" 2>/dev/null
+    "$BB" timeout 10 "$BB" dd bs=1 count=384 of="$incoming/signature" 2>/dev/null || die 'OTA signature transfer timed out.'
+    "$BB" timeout 10 "$BB" dd bs=1 count="$count" of="$incoming/manifest" 2>/dev/null || die 'OTA manifest transfer timed out.'
     metadata "$incoming"
-    "$BB" head -c "$((bytes + 1))" > "$incoming/payload.tar"
+    "$BB" timeout 150 "$BB" head -c "$((bytes + 1))" > "$incoming/payload.tar" || die 'OTA payload transfer timed out.'
     verify_archive "$incoming"
     sync
-    mv "$incoming" "$STORE/pending"
+    mv "$incoming" "$PENDING"
     incoming=''
     sync
     say "OTA_STAGED version=$ver sequence=$seq"
@@ -114,24 +145,41 @@ case "$action" in
   boot)
     [ -e "$STORE" ] || exit 0
     reserve
-    if [ ! -e "$D" ] && [ -d "$PREV" ]; then
-      rollback || die 'Could not restore the interrupted OTA.'
-    fi
     if [ -f "$D/.ota-trial" ] || [ -f "$STORE/rollback" ]; then
       rollback || die 'Previous OTA slot unavailable.'
       exit 0
     fi
-    [ -d "$STORE/pending" ] || exit 0
-    incoming="$STORE/pending"
-    [ -f "$D/.complete" ] || die 'Existing installation required.'
-    metadata "$incoming"
-    verify_archive "$incoming"
+    if [ ! -e "$D" ] && complete "$PREV"; then
+      move_slot "$PREV" "$D" || die 'Could not restore the interrupted activation.'
+    fi
+    if [ -e "$RETIRED" ]; then
+      if [ ! -e "$PREV" ] && complete "$RETIRED"; then
+        move_slot "$RETIRED" "$PREV"
+      else
+        rm -rf "$RETIRED"
+      fi
+    fi
+    [ -d "$PENDING" ] || exit 0
+    complete "$D" || die 'Existing installation required.'
+    if ! checked=$(metadata "$PENDING"; verify_archive "$PENDING"; say "$ver $seq"); then
+      discard_pending
+      die 'Rejected pending OTA package.'
+    fi
+    read -r ver seq <<EOF
+$checked
+EOF
     rm -rf "$NEW"
     mkdir "$NEW"
-    "$BB" tar -xf "$incoming/payload.tar" -C "$NEW"
-    [ "$(cat "$NEW/VERSION")" = "$ver" ] && [ -x "$NEW/init" ] &&
+    "$BB" tar -xf "$PENDING/payload.tar" -C "$NEW"
+    if ! { [ "$(cat "$NEW/VERSION")" = "$ver" ] && [ -x "$NEW/init" ] &&
       [ -x "$NEW/bin/7h-keys" ] && [ -x "$NEW/bin/7h-ota-verify" ] &&
-      [ -x "$NEW/scripts/ota.sh" ] || die 'Required OTA files are missing.'
+      [ -x "$NEW/scripts/ota.sh" ] && [ -x "$NEW/bin/busybox" ] &&
+      [ -x "$NEW/bin/dropbearmulti" ] && [ ! -e "$NEW/bin/dropbear" ] &&
+      [ ! -e "$NEW/bin/dropbearkey" ]; }; then
+      discard_pending
+      rm -rf "$NEW"
+      die 'Invalid OTA version or missing runtime files.'
+    fi
     mkdir -p "$NEW/ota" "$NEW/scripts/auto"
     cp "$TRUST" "$NEW/ota/trusted.pem"
     printf '%s\n' "$seq" > "$NEW/ota/SEQUENCE"
@@ -142,20 +190,26 @@ case "$action" in
     done
     : > "$NEW/.complete"
     atomic_value "$NEW/.ota-trial" "$seq"
-    atomic_value "$STORE/highwater" "$seq"
+    [ ! -e "$PREV" ] || move_slot "$PREV" "$RETIRED"
+    move_slot "$D" "$PREV"
+    if ! mv "$NEW" "$D"; then
+      move_slot "$PREV" "$D" || die 'Could not restore the previous payload after activation failed.'
+      die 'Could not activate candidate. The pending package can be retried.'
+    fi
     sync
-    rm -rf "$PREV"
-    mv "$D" "$PREV"
-    if ! mv "$NEW" "$D"; then rollback; die 'Could not activate candidate.'; fi
-    sync
+    record_trial || die 'Could not persist the activated sequence.'
+    discard_pending
+    rm -rf "$RETIRED"
     say "OTA_TRIAL version=$ver sequence=$seq"
     ;;
   confirm|menu-confirm)
     reserve
     [ -f "$D/.ota-trial" ] || die 'No trial boot awaiting confirmation.'
     [ -f /tmp/7h-ota-healthy ] || die 'The input watcher has not passed startup verification.'
-    mv "$D/.ota-trial" "$D/.ota-active"
-    sync
+    [ ! -e "$STORE/rollback" ] || die 'A rollback is already scheduled.'
+    record_trial || die 'Could not persist the activated sequence.'
+    discard_pending
+    move_slot "$D/.ota-trial" "$D/.ota-active"
     say "OTA_CONFIRMED version=$(cat "$D/VERSION")"
     ;;
   rollback-now)
@@ -164,15 +218,16 @@ case "$action" in
     ;;
   rollback|menu-rollback)
     reserve
-    [ -d "$PREV" ] || die 'Previous OTA slot unavailable.'
+    complete "$PREV" || die 'Previous OTA slot unavailable.'
     : > "$STORE/rollback"
     sync
     say 'Rollback scheduled for the next cold boot.'
     ;;
   status|menu-status)
     say "version=$(cat "$D/VERSION" 2>/dev/null || echo unknown)"
-    if [ -f "$D/.ota-trial" ]; then stage=trial
-    elif [ -d "$STORE/pending" ]; then stage=pending
+    if [ -f "$STORE/rollback" ]; then stage=rollback-pending
+    elif [ -f "$D/.ota-trial" ]; then stage=trial
+    elif [ -d "$PENDING" ]; then stage=pending
     elif [ -f "$D/.ota-active" ]; then stage=confirmed
     else stage=bootstrap
     fi
@@ -180,8 +235,9 @@ case "$action" in
     say "highest_sequence=$(cat "$STORE/highwater" 2>/dev/null || echo 0)"
     ;;
   reboot)
+    reserve
     ! is_busy || die 'A camera job is active.'
-    [ -d "$STORE/pending" ] || [ -f "$STORE/rollback" ] || die 'No update or rollback queued.'
+    [ -d "$PENDING" ] || [ -f "$STORE/rollback" ] || die 'No update or rollback queued.'
     sync
     say 'Reboot requested.'
     "$BB" reboot

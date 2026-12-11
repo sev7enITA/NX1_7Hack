@@ -116,9 +116,28 @@ ota() {
   SEVENH_D="$D" SEVENH_OTA_BOOTSTRAP="$RUN/payload" SEVENH_OTA_BUSYBOX="$BB" \
     SEVENH_VERSION_INFO="$VERSION_INFO" /bin/sh "$RUN/payload/scripts/ota.sh" "$@"
 }
-if [ -x "$RUN/payload/scripts/ota.sh" ] && [ -r "$RUN/payload/ota/trusted.pem" ]; then
-  ota boot >> "$L" 2>&1 || log "OTA candidate was rejected; continuing with installed payload"
-  if [ -f "$D/.ota-active" ] || [ -f "$D/.ota-trial" ]; then
+ota_ready=0
+if [ -r "$RUN/payload/scripts/ota.sh" ] && [ -r "$RUN/payload/ota/trusted.pem" ]; then
+  if ota boot >> "$L" 2>&1; then
+    ota_ready=1
+  else
+    log "OTA boot did not complete"
+  fi
+fi
+if [ "$ota_ready" -ne 1 ] &&
+   { [ -f "$D/.ota-trial" ] || { [ ! -e "$D" ] && [ -d "$D.ota-prev" ]; }; }; then
+  leave_factory
+  log "start_result=OTA_RECOVERY_FAILED"
+  save
+  exit 6
+fi
+if [ -f "$D/.ota-trial" ]; then
+  V=$(cat "$D/VERSION")
+elif [ -f "$D/.ota-active" ]; then
+  installed=$(cat "$D/ota/SEQUENCE" 2>/dev/null)
+  bootstrap=$(cat "$RUN/payload/ota/SEQUENCE" 2>/dev/null)
+  # A newer SD bootstrap upgrades older installations directly. Keep newer OTA releases.
+  if [ "$installed" -ge "$bootstrap" ] 2>/dev/null; then
     V=$(cat "$D/VERSION")
   fi
 fi
