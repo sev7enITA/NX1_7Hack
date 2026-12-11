@@ -1,39 +1,40 @@
-7Hack 1.5.2-beta.2 | Prova sul corpo
+7Hack 1.5.2-beta.3 | Prova sul corpo
 Candidato privato per Samsung NX1 con firmware 1.41.
 
 1. Preparazione
    A fotocamera spenta usa una SD di prova e scollega il cavo USB.
-   Estrai tutto lo ZIP nella radice di quella SD. Lascia 7hack/MODE su
-   start. Usa JPEG o RAW+JPEG con scatto singolo. Tieni a parte la SD
-   con cui puoi far partire la NX1 senza 7Hack.
+   Copia il contenuto della cartella nella radice di quella SD. Lascia
+   7hack/MODE su start. Per ogni avvio a freddo spegni il corpo, togli
+   la batteria per 5 secondi, reinseriscila e accendi con LCD attivo.
 
-2. Avvio e scatto di controllo
-   A corpo spento togli la batteria per 5 secondi, reinseriscila e
-   accendi con il display LCD posteriore attivo. Dopo il logo Samsung,
-   cerca "Powered by 7Hack v1.5.2-beta.2" per circa 3 secondi.
-   Controlla se la spia SD torna a riposo e se appare un solo banner.
-   Scatta due volte senza aprire 7Hack, attendi la fine della scrittura
-   e prova MENU e Playback Samsung. Apri 7Hack con uno swipe dall'alto
-   o tenendo premuto +/- e premendo OK. Premi a meta' il pulsante di
-   scatto e verifica che la fotocamera torni all'inquadratura.
+2. Splash e spie
+   Cerca il logo grafico 7Hack a pieno schermo dopo il logo Samsung.
+   Annota separatamente la spia di stato posteriore e la luce AF
+   anteriore a riposo e dopo uno scatto. Se una lampeggia ancora,
+   ripeti l'avvio con una SD normale priva del trigger 7Hack.
+   Poi crea un file vuoto 7hack-splash-only nella radice della SD
+   beta e fai un avvio a freddo. Parte solo lo splash. Annota se
+   le spie si comportano allo stesso modo. Togli il file e fai un
+   nuovo avvio a freddo per tornare alla beta completa.
 
-3. Confronto e sviluppo sul display LCD
-   In Look & Color > Select Look scegli Punchy B&W. Scatta un soggetto
-   con colori ben visibili e aspetta che la spia SD si spenga.
-   Riapri 7Hack > Look & Color > JPEG Look > Preview Latest JPEG.
-   Premi OK o tocca l'immagine per alternare BEFORE e AFTER.
-   Usa MENU o premi a meta' il pulsante di scatto per uscire.
-   Fai un altro scatto e controlla che MENU e Playback rispondano.
-   Scegli Develop Latest JPEG Copy e apri Browse LUT Copies.
-   Cerca LUT_0001.JPG (o il numero successivo) in DCIM/1017HACK.
-   L'anteprima elabora un JPEG gia' scattato. Nessuna elaborazione LUT
-   parte allo scatto. La copia viene generata soltanto su richiesta.
+3. Samsung Picture Wizard
+   Usa P, scatto singolo e JPEG o RAW+JPEG. Nel menu Samsung spegni
+   Smart Filter. Nel menu Samsung delle impostazioni di scatto apri
+   Picture Wizard e scegli Standard. Guarda un soggetto colorato sul
+   display. Ripeti con Classic e scatta. Verifica l'effetto sul display
+   prima dello scatto e nel JPEG in riproduzione.
+   Dopo ogni scelta puoi usare 7Hack > Look & Color > Samsung Look >
+   Log Samsung Look. Il log viene salvato in 7hack/logs/samsung-look.log.
 
-4. Interruzione e diagnosi
-   Quando il flusso principale funziona, prova Stop Active Job durante
-   lo sviluppo JPEG o durante un merge. Controlla che l'originale
-   si apra e che menu e scatto rispondano subito dopo l'interruzione.
-   Se il blocco si ripete, annota l'ultima voce usata, lo stato della
-   spia e se risponde MENU Samsung, il menu 7Hack oppure nessuno.
-   La procedura di disattivazione e' in RESTORE.txt. Conserva dalla SD
-   7hack/logs/start-*.txt, trace.log e actions.log, se presenti.
+4. Controllo del menu e della LUT su JPEG
+   Fai due scatti e controlla MENU e Playback Samsung. Apri 7Hack con
+   uno swipe dall'alto o con +/- e OK. In Look & Color > JPEG Preset
+   scegli JPEG: Punchy B&W. Dopo lo scatto apri Preview Latest JPEG.
+   Premi OK o tocca la foto per confrontare BEFORE e AFTER. Esci con
+   MENU o premendo a meta' il pulsante di scatto.
+   Develop Latest JPEG Copy salva una copia in DCIM/1017HACK.
+
+5. Se serve assistenza
+   Conserva 7hack/logs/start-*.txt e samsung-look.log. Annota in quale
+   avvio lampeggia ciascuna spia e se Picture Wizard modifica il live
+   view Samsung. Per disattivare la beta segui RESTORE.txt.

@@ -33,7 +33,6 @@ sec() { echo; echo "===== $*"; }
   sec "st raw: cap iq af pos"; /usr/bin/st cap iq af pos 2>&1 | head -3 | od -c | head -8
   sec "7h-ctl focus pos (fixed parser)"; $H/bin/7h-ctl focus pos 2>&1
   sec "st raw: capdtm AFMODE"; /usr/bin/st cap capdtm getusr AFMODE 2>&1 | head -3
-  sec "IPC test: LED blink via msg queue 0x8828"; $H/bin/7h-ctl st "app led blink 5" 2>&1; echo "exit=$?"
   # --- 0.3.0: boot model for the install hook (docs/08-install-mode.md section 7) ---
   sec "boot model: bootmode, uptime, printk clock"
                          cat /sys/power/bootmode 2>&1; cat /proc/uptime; dmesg 2>/dev/null | head -3; dmesg 2>/dev/null | grep -i -E "PM:|restor|resume|hibern|swsusp" | head -20

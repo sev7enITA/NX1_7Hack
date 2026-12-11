@@ -150,6 +150,42 @@ static void render_toast(const char *msg)
     ui_aa_text_wrap(g_fb, POP_W, POP_H, &nx7_font_md, 20, 44, msg ? msg : "", POP_W - 40, 22, 3, UI_COL_TEXT);
 }
 
+#define SPLASH_W 720
+#define SPLASH_H 480
+#define ART_W (SPLASH_W / 2)
+#define ART_H (SPLASH_H / 2)
+
+static uint32_t splash_fb[SPLASH_W * SPLASH_H];
+
+static int render_splash(const char *art)
+{
+    FILE *f = fopen(art, "rb");
+    if (!f) return -1;
+
+    for (int y = 0; y < ART_H; y++) {
+        unsigned char rgb[ART_W * 3];
+        if (fread(rgb, 1, sizeof rgb, f) != sizeof rgb) {
+            fclose(f);
+            return -1;
+        }
+        uint32_t *top = splash_fb + 2 * y * SPLASH_W;
+        uint32_t *bottom = top + SPLASH_W;
+        for (int x = 0; x < ART_W; x++) {
+            const unsigned char *pix = rgb + 3 * x;
+            uint32_t argb = 0xFF000000U | (uint32_t)pix[0] << 16 | (uint32_t)pix[1] << 8 | pix[2];
+            top[2 * x] = top[2 * x + 1] = bottom[2 * x] = bottom[2 * x + 1] = argb;
+        }
+    }
+
+    int extra = fgetc(f);
+    int read_error = ferror(f);
+    fclose(f);
+    if (extra != EOF || read_error) return -1;
+    ui_aa_text_center(splash_fb, SPLASH_W, SPLASH_H, &nx7_font_lg, SPLASH_W / 2, 374,
+                      "Powered by 7Hack v" NX7_VERSION, UI_COL_TEXT);
+    return 0;
+}
+
 static Eina_Bool on_timer(void *data)
 {
     (void)data;
@@ -175,12 +211,53 @@ static Eina_Bool on_key(void *data, int type, void *ev)
     return 1;
 }
 
+static int show_splash(int argc, char **argv)
+{
+    if (render_splash(argv[2]) != 0) {
+        fprintf(stderr, "7h-popup: could not read startup art\n");
+        return 1;
+    }
+    elm_init(argc, argv);
+    Evas_Object *win = elm_win_add(NULL, "7Hack Startup", ELM_WIN_NOTIFICATION);
+    if (!win) {
+        elm_shutdown();
+        return 1;
+    }
+    elm_win_title_set(win, "7Hack Startup");
+    elm_win_borderless_set(win, EINA_TRUE);
+    elm_win_prop_focus_skip_set(win, EINA_TRUE);
+    evas_object_move(win, 0, 0);
+    evas_object_resize(win, SPLASH_W, SPLASH_H);
+
+    Evas_Object *img = evas_object_image_add(evas_object_evas_get(win));
+    evas_object_image_colorspace_set(img, EVAS_COLORSPACE_ARGB8888);
+    evas_object_image_size_set(img, SPLASH_W, SPLASH_H);
+    evas_object_image_fill_set(img, 0, 0, SPLASH_W, SPLASH_H);
+    evas_object_image_data_set(img, splash_fb);
+    evas_object_resize(img, SPLASH_W, SPLASH_H);
+    evas_object_event_callback_add(img, EVAS_CALLBACK_MOUSE_DOWN, on_tap, NULL);
+    evas_object_show(img);
+    elm_win_resize_object_add(win, img);
+
+    evas_object_show(win);
+    ecore_timer_add(3.0, on_timer, NULL);
+    elm_run();
+    elm_shutdown();
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     const char *msg = "7Hack";
     int secs = 4;
     Evas_Object *win, *img, *hit;
     Evas *evas;
+
+    if (argc == 3 && !strcmp(argv[1], "--splash")) return show_splash(argc, argv);
+    if (argc == 4 && !strcmp(argv[1], "--test-render-splash")) {
+        if (render_splash(argv[2]) != 0) return 1;
+        return ui_write_ppm(argv[3], splash_fb, SPLASH_W, SPLASH_H) != 0;
+    }
 
     if (argc > 1 && !strcmp(argv[1], "--probe")) {
         int rc = elm_init(argc, argv);

@@ -464,6 +464,10 @@ static const help_entry_t HELP_TABLE[] = {
       "1. Select a look. Shoot a JPEG or RAW+JPEG with the Samsung shutter.\n"
       "2. After the SD light clears, Preview Latest JPEG compares the original and the look. Tap the image or press OK. Close with MENU or a half-press.\n"
       "3. Develop Latest JPEG Copy saves the look to a new JPEG in DCIM/1017HACK. Browse LUT Copies opens it." },
+    { "native_look.sh",
+      "SAMSUNG PICTURE WIZARD\n"
+      "In Samsung shooting mode use MENU > Shooting > Picture Wizard. Compare Standard and Classic with Smart Filter off.\n"
+      "Log Samsung Look records the native style and AF lamp preference for diagnosis." },
     { "lut3d_probe.sh",
       "HARDWARE 3D-LUT PROBE (libudd5.so)\n"
       "What it does: Runs a read-only probe of DRIMe V libudd5.so and verifies all installed 17^3 .cube LUT files on the SD card." },

@@ -1,4 +1,4 @@
-Samsung NX1 | 7Hack 1.5.2-beta.2 | Guida rapida
+Samsung NX1 | 7Hack 1.5.2-beta.3 | Guida rapida
 
 PROVA-NX1.txt nella radice della SD descrive il collaudo sul corpo.
 RESTORE.txt spiega la disattivazione e il ripristino.
@@ -9,11 +9,16 @@ premi OK. Usa tasti direzionali, ghiere o touch. Premi a meta' il
 pulsante di scatto per tornare all'inquadratura Samsung.
 
 LOOK & COLOR
-1. Seleziona un look e scatta in JPEG o RAW+JPEG.
+1. Scegli un JPEG Preset e scatta in JPEG o RAW+JPEG.
 2. Quando la spia SD si spegne, apri Preview Latest JPEG. Premi OK o
    tocca la foto per confrontare BEFORE e AFTER. MENU chiude la vista.
 3. Develop Latest JPEG Copy produce un nuovo JPEG in DCIM/1017HACK.
    Aprilo con Browse LUT Copies. Scatti originali e RAW restano intatti.
+
+SAMSUNG PICTURE WIZARD
+Per vedere uno stile Samsung durante lo scatto, usa Picture Wizard
+nel menu Samsung. Lascia Smart Filter su Off. Log Samsung Look
+salva lo stato delle preferenze Samsung a fini diagnostici.
 
 STOP ACTIVE JOB
 Durante un job registrato, riapri il menu e seleziona Stop Active Job.

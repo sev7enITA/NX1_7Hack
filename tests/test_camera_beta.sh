@@ -77,6 +77,19 @@ test "$(cat "$OPTU/7hack/VERSION")" = old
 rm "$SD/7hack-off"
 echo 'PASS kill switch prevents activation'
 
+mkdir -p "$TMP/leds/status"
+printf '1\n' > "$TMP/leds/status/brightness"
+printf 'none [timer]\n' > "$TMP/leds/status/trigger"
+touch "$SD/7hack-splash-only"
+SEVENH_LEDS_DIR="$TMP/leds" start
+test "$(cat "$OPTU/7hack/VERSION")" = old
+test ! -e "$KEYS_PID_FILE"
+grep -q 'start_result=SPLASH_ONLY' "$RUN/start.log"
+grep -Fq 'led=status brightness=1 trigger=none [timer]' "$RUN/start.log"
+test "$(cat "$TMP/leds/status/brightness")" = 1
+rm "$SD/7hack-splash-only"
+echo 'PASS splash-only isolates the watcher and records LED state without writing it'
+
 NO_WATCHER=1 start && { echo 'FAIL missing watcher returned success'; exit 1; }
 test "$(cat "$OPTU/7hack/VERSION")" = old
 test -f "$SD/7hack-off"
@@ -116,7 +129,7 @@ grep -q start_result=RESTORED "$RUN/start.log"
 echo 'PASS recovery verifies preference and disables next boot'
 
 mkdir -p "$TMP/runtime/scripts" "$TMP/runtime/bin" "$SD/DCIM/100PHOTO"
-for name in env stack_common stop_job bulb ettr jpeg_comp splash lut_develop EV_OK; do cp "$SCRIPTS/$name.sh" "$TMP/runtime/scripts/"; done
+for name in env pref native_look stack_common stop_job bulb ettr jpeg_comp splash lut_develop EV_OK; do cp "$SCRIPTS/$name.sh" "$TMP/runtime/scripts/"; done
 ln -sf "$TEST_BUSYBOX" "$TMP/runtime/bin/busybox"
 ln -sf "$TEST_JOB_CTL" "$TMP/runtime/bin/7h-ctl"
 cat > "$TMP/runtime/bin/popup_timeout" <<'MSG'
@@ -219,7 +232,7 @@ boot_splash EVF
 test ! -e "$TEST_POPUP_LOG"
 boot_splash LCD
 boot_splash LCD
-test "$(cat "$TEST_POPUP_LOG")" = "Powered by 7Hack v$(cat "$ROOT/VERSION") | 3"
+test "$(cat "$TEST_POPUP_LOG")" = "--splash | $SEVENH_D/art/startup.rgb"
 ! grep -q 'app led' "$CAMERA_LOG"
 echo 'PASS splash appears once on the ready LCD and never requests LED or display changes'
 
@@ -255,3 +268,9 @@ test "$(cat "$SD/DCIM/1017HACK/LUT_0001.JPG")" = 'graded JPEG'
 test ! -e "$SEVENH_BUSY_FILE"
 test -z "$(find /tmp -maxdepth 1 -name '7h-look.*')"
 echo 'PASS selecting a look is idle, preview is temporary, and full-size export preserves the original'
+
+printf '2\n' > "$TEST_PREF_VALUE"
+sh "$SEVENH_D/scripts/native_look.sh" sample
+grep -q 'pw_type=2 smart_filter=2 af_lamp=2' "$SD/7hack/logs/samsung-look.log"
+test "$(cat "$TEST_PREF_VALUE")" = 2
+echo 'PASS native look logger records the Samsung preference state without changing it'

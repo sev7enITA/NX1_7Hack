@@ -43,11 +43,15 @@ grp|JPEG Look
 act|Preview Latest JPEG|lut_develop.sh preview|Compare original and selected look on the rear LCD
 act|Develop Latest JPEG Copy|lut_develop.sh develop|Save a full-size copy to DCIM/1017HACK
 act|Browse LUT Copies|viewer.sh 7hack lut|Open developed copies in 7Hack Viewer
-grp|Select Look
-act|Select: Punchy B&W|lut_develop.sh select builtin:tri-x 'Punchy B&W'|Select a high-contrast monochrome look
-act|Select: Muted Chrome|lut_develop.sh select fuji_classic_chrome 'Muted Chrome'|Select a muted look with cool shadows
-act|Select: Warm Print|lut_develop.sh select builtin:portra 'Warm Print'|Select a warm, soft-contrast look
-act|Select: Teal & Amber|lut_develop.sh select lumix_blockbuster 'Teal & Amber'|Select a look with cool shadows and warm highlights
+grp|JPEG Preset
+act|JPEG: Punchy B&W|lut_develop.sh select builtin:tri-x 'Punchy B&W'|Select a high-contrast monochrome look
+act|JPEG: Muted Chrome|lut_develop.sh select fuji_classic_chrome 'Muted Chrome'|Select a muted look with cool shadows
+act|JPEG: Warm Print|lut_develop.sh select builtin:portra 'Warm Print'|Select a warm, soft-contrast look
+act|JPEG: Teal & Amber|lut_develop.sh select lumix_blockbuster 'Teal & Amber'|Select a look with cool shadows and warm highlights
+
+grp|Samsung Look
+act|Picture Wizard Help|native_look.sh help|Use the stock Samsung Picture Wizard in live view
+act|Log Samsung Look|native_look.sh sample|Record the active stock style and AF lamp preference
 
 cat|SYS|SYS|System
 grp|Status & Log

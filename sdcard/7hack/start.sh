@@ -38,6 +38,25 @@ popup() {
   fi
 }
 
+led_snapshot() {
+  log "led_sample=$1 dfmsd_pids=$("$BB" pidof dfmsd 2>/dev/null) watcher_pids=$("$BB" pidof 7h-keys 2>/dev/null)"
+  for led in "${SEVENH_LEDS_DIR:-/sys/class/leds}"/*; do
+    [ -r "$led/brightness" ] || continue
+    log "led=${led##*/} brightness=$(cat "$led/brightness") trigger=$(cat "$led/trigger" 2>/dev/null)"
+  done
+}
+leave_factory() {
+  "$BB" killall -KILL dfmsd 2>/dev/null
+  sleep "${FACTORY_EXIT_WAIT:-2}"
+  led_snapshot after_factory
+}
+run_splash() {
+  [ -z "${NO_OSD:-}" ] || return 0
+  NX7_BOOT=1 SEVENH_D="$1" /bin/sh "$1/scripts/splash.sh" >> "$L" 2>&1 ||
+    log "splash_result=FAILED"
+}
+
+
 log "7Hack start $V uptime=$(cut -d' ' -f1 /proc/uptime 2>/dev/null) usb=$(cat /sys/devices/platform/jack/usb_online 2>/dev/null)"
 
 # 0. kill switch (a file on the card) and the USB cable
@@ -78,6 +97,18 @@ if [ -f "$SD/7hack-restore" ]; then
   log "start_result=RESTORE_FAILED"
   save
   exit 5
+fi
+
+led_snapshot before_factory
+if [ -f "$SD/7hack-splash-only" ]; then
+  # Isolate the same post-logo drawing from installed payload and input watcher.
+  leave_factory
+  sleep "${START_SETTLE:-4}"
+  run_splash "$RUN/payload"
+  led_snapshot splash_only_complete
+  log "start_result=SPLASH_ONLY"
+  save
+  exit 0
 fi
 
 # Recover the old directory if an earlier power loss interrupted the rename.
@@ -139,7 +170,7 @@ rm -f "$D/scripts/auto/splash.sh" "$D/scripts/auto/boot_blink.sh" \
       "$D/scripts/auto/precapture.sh" || install_failed
 
 # Dismiss the factory OSD before starting the watcher and drawing the banner.
-$BB killall -KILL dfmsd 2>/dev/null; sleep ${FACTORY_EXIT_WAIT:-2}
+leave_factory
 
 cd /
 /bin/sh "$D/init" sdtrigger >> "$L" 2>&1
@@ -154,10 +185,8 @@ fi
 log "mods enabled: $(ls "$D/scripts/auto" 2>/dev/null | $BB tr '\n' ' ')"
 log "boot.log:"; tail -n 5 "$D/log/boot.log" >> "$L" 2>/dev/null
 log "start_result=$R"
-if [ "$R" = OK ] && [ -z "${NO_OSD:-}" ]; then
-  NX7_BOOT=1 SEVENH_D="$D" "$D/scripts/splash.sh" >> "$L" 2>&1 ||
-    log "splash_result=FAILED"
-fi
+[ "$R" != OK ] || run_splash "$D"
+led_snapshot startup_complete
 save
 [ "$R" != OK ] || exit 0
 popup "7Hack $V: input watcher did not start. See 7hack/logs." 8

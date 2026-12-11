@@ -1,4 +1,4 @@
-7Hack 1.5.2-beta.2 | Disattivazione e ripristino
+7Hack 1.5.2-beta.3 | Disattivazione e ripristino
 Samsung NX1, firmware Samsung 1.41
 
 DISATTIVAZIONE
