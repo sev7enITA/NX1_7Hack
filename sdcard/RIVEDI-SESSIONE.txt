@@ -1,4 +1,4 @@
-7Hack 1.5.4 | Rivedi sessione sul Mac
+7Hack | Rivedi sessione sul Mac
 
 1. Copia DCIM e 7hack/logs dalla scheda in una cartella sul Mac.
 2. Usa Python 3.10 o successivo e ffmpeg nel PATH. Nel Terminale
@@ -8,14 +8,14 @@
 
    Sostituisci CopiaSD con il nome della cartella che hai copiato.
    Scegli un nome di output nuovo e salvalo fuori dalla copia SD.
-3. Apri 7hack-session.html nel browser. Il report mostra gli esiti
-   registrati per Super-Res e sviluppo LUT e verifica se i JPEG presenti
-   nella copia si possono decodificare. Le anteprime permettono di
-   confrontare i file identificati dal log.
+3. Apri 7hack-session.html nel browser. Il report mostra i risultati
+   di scatti verificati, panorami, Super-Res, sviluppo LUT e diagnostica SD.
+   Verifica la decodifica dei JPEG e l'intestazione degli SRW registrati.
+   Le anteprime permettono di confrontare i JPEG identificati dai log.
 
-Il report legge il trace.log delle operazioni lanciate dal menu 7Hack.
-Per leggere i log esportati con Save Logs to SD, usa anche l'opzione
---logs seguita dal percorso della cartella con trace.log e actions.log.
+Il report legge trace.log, actions.log, capture.tsv, panorama.tsv
+e sd-benchmark.tsv quando disponibili. Per indicare una cartella di log
+alternativa usa --logs seguito dal suo percorso.
 I log Super-Res delle versioni precedenti riportano il numero di frame
 usati. I nomi dei file sorgente e le fasi di errore richiedono le tracce
 generate con gli script 1.5.4.

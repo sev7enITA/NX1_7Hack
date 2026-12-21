@@ -28,8 +28,19 @@ STAGE_LABELS = {
     "preset": "Scelta del preset LUT",
     "source_write": "Salvataggio del JPEG sorgente in corso",
     "develop": "Sviluppo con LUT",
+    "busy": "Un'altra operazione è in corso",
+    "card": "Controllo scheda SD o spazio disponibile",
+    "countdown": "Attesa del ritardo di scatto",
+    "inventory": "Lettura dei file sulla SD",
+    "write": "Attesa della scrittura",
+    "ambiguous": "Rilevati più scatti",
+    "incomplete": "Formato richiesto incompleto",
+    "timeout": "Tempo di attesa esaurito",
+    "cancelled": "Operazione annullata",
+    "numbering": "Numerazione delle copie panoramiche",
+    "encode": "Codifica o scrittura del JPEG panoramico",
 }
-GENERATED = re.compile(r"(?:LUT_|SR28|SR56|SR11)\d+\.jpe?g", re.I)
+GENERATED = re.compile(r"(?:LUT_|SR28|SR56|SR11|PAN_)\d+\.jpe?g", re.I)
 CAMERA_SD = "/opt/storage/sdcard/"
 
 
@@ -46,6 +57,8 @@ class Operation:
     sources: tuple[str, ...] = ()
     output: str | None = None
     stage: str | None = None
+    raw: str | None = None
+    log: str = "trace.log"
 
 
 def read_log(directory, name):
@@ -119,6 +132,34 @@ def sd_jpeg(raw):
     return None
 
 
+def parse_tsv(text, fields):
+    for line, row in enumerate(text.splitlines(), 1):
+        values = row.split("\t")
+        if len(values) == fields and re.fullmatch(r"[0-9]{1,14}", values[0]):
+            yield line, values
+
+
+def capture_events(text, panoramas=False):
+    log = "panorama.tsv" if panoramas else "capture.tsv"
+    for line, row in parse_tsv(text, 6 if panoramas else 8):
+        if panoramas:
+            stamp, preset, rc, phase, source, output = row
+            kind = "panorama"
+            setting = {"xpan": "65:24", "219": "21:9"}.get(preset, preset)
+            source = (source,) if source else ()
+            raw, ms = "", ""
+        else:
+            stamp, origin, fmt, rc, phase, ms, output, raw = row
+            kind = {"remote": "remote", "physical": "physical"}.get(origin, "capture")
+            setting = {"jpeg": "JPEG", "raw": "RAW", "pair": "JPEG+RAW", "auto": "JPEG o RAW"}.get(fmt)
+            source = ()
+        if not re.fullmatch(r"[0-9]{1,4}", rc):
+            continue
+        duration = int(ms) if re.fullmatch(r"[0-9]{1,8}", ms) else 0
+        yield Operation(kind, int(stamp), duration, int(rc), line, setting=setting, sources=source,
+                        output=output or None, stage=STAGE_LABELS.get(phase), raw=raw or None, log=log)
+
+
 @dataclass
 class JPEG:
     label: str
@@ -188,10 +229,10 @@ def render_operation(event, jpeg):
     result = jpeg(event.output) if event.output else None
     images = [jpeg(path) for path in event.sources]
     code, status = outcome(event, result)
-    name = "Super-Res" if event.kind == "superres.sh" else "Sviluppo LUT"
+    name = {"superres.sh": "Super-Res", "panorama": "Panorama JPEG"}.get(event.kind, "Sviluppo LUT")
     setting = f" · {escape(event.setting)}" if event.setting else ""
     rows = [f'<p class="meta">Ora camera {escape(camera_time(event.seconds))} · {event.duration_ms / 1000:g} s '
-            f'· trace.log, riga {event.line}</p>']
+            f'· {escape(event.log)}, riga {event.line}</p>']
     if event.requested is not None:
         used = "numero di frame usati non documentato" if event.used is None else f"{event.used} frame usati"
         rows.append(f"<p>{event.requested} frame richiesti · {used}</p>")
@@ -211,6 +252,52 @@ def render_operation(event, jpeg):
     return code, (f'<details open><summary><strong>{name}{setting}</strong>'
                   f'<span class="badge {code}">{escape(status)}</span></summary>'
                   f'<div class="body">{"".join(rows)}</div></details>')
+
+
+def render_capture(event, root, jpeg):
+    if event.kind == "panorama":
+        return render_operation(event, jpeg)
+    title = {"physical": "Scatto fisico singolo", "remote": "Scatto remoto singolo"}.get(event.kind, "Scatto singolo")
+    paths = []
+    failed = bool(event.exit_code)
+    if event.output:
+        image = jpeg(event.output)
+        paths.append(photo(image, "JPEG"))
+        failed |= not bool(image.thumbnail)
+    if event.raw:
+        path = PurePosixPath(event.raw)
+        readable = False
+        if path.parts[:1] == ("DCIM",) and ".." not in path.parts and path.suffix.lower() == ".srw":
+            raw = root / path
+            try:
+                if raw.resolve().is_relative_to(root) and raw.is_file():
+                    with raw.open("rb") as stream:
+                        readable = stream.read(4) in (b"II*\0", b"MM\0*") and raw.stat().st_size >= 1024
+            except OSError:
+                pass
+        paths.append(photo(JPEG(event.raw, "SRW presente, intestazione leggibile" if readable
+                                else "SRW assente o non leggibile"), "RAW"))
+        failed |= not readable
+    code = "issue" if failed else "ok" if paths else "unknown"
+    status = {"issue": "Scatto incompleto o file non disponibili", "ok": "File verificati",
+              "unknown": "File non documentati"}[code]
+    duration = f" · {event.duration_ms} ms da S2 a file stabile" if event.duration_ms else ""
+    phase = f"<p>Fase registrata · {escape(event.stage)}</p>" if event.stage else ""
+    setting = f" · {escape(event.setting)}" if event.setting else ""
+    return code, (f'<details open><summary><strong>{title}{setting}</strong><span class="badge {code}">'
+                  f'{status}</span></summary><div class="body"><p class="meta">{escape(camera_time(event.seconds))}'
+                  f'{duration} · {event.log}, riga {event.line}</p>{phase}'
+                  f'<div class="photos">{"".join(paths)}</div></div></details>')
+
+
+def render_benchmarks(text):
+    rows = []
+    for _, (stamp, mode, fmt, requested, phase, free, fs, ms, found, result) in parse_tsv(text, 10):
+        label = "Scrittura SD" if mode == "write" else "Salvataggio raffica dopo rilascio S2"
+        detail = result if mode == "write" else f"{found}/{requested} fotogrammi · {fmt}"
+        rows.append(f"<li>{label} · {escape(camera_time(int(stamp)))} · {escape(detail)} · "
+                    f"{escape(ms or '—')} ms · {escape(fs)} · SD libera {escape(free)} KiB · {escape(phase)}</li>")
+    return "<section><h2>Diagnostica SD</h2><ul>" + "".join(rows) + "</ul></section>" if rows else ""
 
 
 def action_notes(actions):
@@ -236,10 +323,16 @@ def render_report(root, log_dir, ffmpeg, title):
         return cache[key]
 
     events = list(parse_trace(read_log(log_dir, "trace.log")))
+    events.extend(capture_events(read_log(log_dir, "capture.tsv")))
+    events.extend(capture_events(read_log(log_dir, "panorama.tsv"), panoramas=True))
+    events.sort(key=lambda event: event.seconds)
     cards = []
     counts = Counter()
     for event in reversed(events):
-        code, card = render_operation(event, jpeg)
+        if event.log == "trace.log":
+            code, card = render_operation(event, jpeg)
+        else:
+            code, card = render_capture(event, root, jpeg)
         counts[code] += 1
         cards.append(card)
 
@@ -259,10 +352,11 @@ def render_report(root, log_dir, ffmpeg, title):
         )
     )
     total = "1 operazione nel log" if len(events) == 1 else f"{len(events)} operazioni nel log"
-    operations = "".join(cards) or '<p>Nessuna operazione Super-Res o LUT registrata in trace.log.</p>'
+    operations = "".join(cards) or '<p>Nessuna operazione registrata nella copia dei log.</p>'
     unlinked = (f'<section><h2>JPEG senza traccia associata</h2><div class="photos">{"".join(loose)}</div></section>'
                 if loose else "")
     notes = action_notes(read_log(log_dir, "actions.log"))
+    benchmarks = render_benchmarks(read_log(log_dir, "sd-benchmark.tsv"))
     return f"""<!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
@@ -291,7 +385,7 @@ def render_report(root, log_dir, ffmpeg, title):
 <p>Super-Res e sviluppo LUT · {total}</p>
 <p>Il report mostra gli esiti registrati e decodifica i JPEG presenti nella copia SD. Le anteprime permettono di confrontare i file sorgente e il risultato quando il log li identifica.</p>
 </header><dl>{statistics}</dl>
-<section><h2>Operazioni</h2>{operations}{notes}</section>{unlinked}
+<section><h2>Operazioni</h2>{operations}{notes}</section>{benchmarks}{unlinked}
 </main></body></html>"""
 
 

@@ -6,7 +6,7 @@
  * Usage:
  *   7h-hud [--menu-cmd "/opt/usr/7hack/scripts/TOUCH_SWIPE.sh"]
  *          [--scope none|waveform|parade|falsecolor|zebra|peaking|histogram|lut:<name|path>|ghost:<full|edge-r|edge-l|edge-b>]
- *          [--guide none|239|185|916|11|thirds]
+ *          [--guide none|239|185|916|11|thirds|xpan|219]
  *          [--no-pill]
  *   7h-hud --test-render <waveform|parade|falsecolor|zebra|peaking|lut:<name>|ghost:<mode>|guide:<g>> <out.ppm>
  *   7h-hud --probe   (checks EFL elm_init linkage & display state safely)
@@ -14,6 +14,7 @@
 #define _GNU_SOURCE
 #include "nx7.h"
 #include "nx7_lv.h"
+#include "nx7_pano.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -70,6 +71,7 @@ void         evas_object_move(Evas_Object *obj, int x, int y);
 void         evas_object_resize(Evas_Object *obj, int w, int h);
 void         evas_object_size_hint_min_set(Evas_Object *obj, int w, int h);
 void         evas_object_show(Evas_Object *obj);
+void         evas_object_hide(Evas_Object *obj);
 void         evas_object_pass_events_set(Evas_Object *obj, Eina_Bool pass);
 void         evas_object_smart_callback_add(Evas_Object *obj, const char *event,
                                             void (*func)(void *data, Evas_Object *obj, void *ev), const void *data);
@@ -93,6 +95,8 @@ static struct {
     Evas_Object *pill_win;
     Evas_Object *ovl_win;
     Evas_Object *scope_img;
+    Evas_Object *pano_lines[4];
+    int pano_w, pano_h, pano_portrait;
     long press_ms;
     long sleep_delta_ms;
 } HUD;
@@ -298,13 +302,36 @@ static void draw_line_rgba(uint32_t *buf, int bw, int bh, int x1, int y1, int x2
     }
 }
 
-/* Render framing guide lines into 720x480 ARGB buffer (used both for tests and fallback overlays) */
+static void pano_segments(int w, int h, int photo_w, int photo_h, int rw, int rh, int portrait, int xy[4][4])
+{
+    nx7_rect image = nx7_center_rect(w, h, photo_w, photo_h);
+    if (portrait) { int side = rw; rw = rh; rh = side; }
+    nx7_rect crop = nx7_center_rect(image.w, image.h, rw, rh);
+    const int left = image.x + crop.x, top = image.y + crop.y;
+    const int right = left + crop.w - 1, bottom = top + crop.h - 1;
+    const int lines[4][4] = {
+        {left, top, right, top}, {right, top, right, bottom},
+        {right, bottom, left, bottom}, {left, bottom, left, top}
+    };
+    memcpy(xy, lines, sizeof lines);
+}
+
+/* Preserve the legacy guide coordinates and use the live image surface for panorama guides. */
 static void render_guide_argb(const char *g, uint32_t *buf, int w, int h)
 {
     uint32_t cyan = 0xE622D3EEU;
     uint32_t soft = 0x99EEF2F7U;
     memset(buf, 0, (size_t)w * (size_t)h * sizeof(uint32_t));
-    if (!strcmp(g, "239")) {
+    int rw, rh;
+    if (nx7_pano_ratio(g, &rw, &rh)) {
+        nx7_lv_frame_t f;
+        if (nx7_lv_grab(&f, 0, 0) < 0) return;
+        int xy[4][4];
+        pano_segments(w, h, f.width, f.height, rw, rh, HUD.pano_portrait, xy);
+        nx7_lv_free(&f);
+        for (int i = 0; i < 4; i++)
+            draw_line_rgba(buf, w, h, xy[i][0], xy[i][1], xy[i][2], xy[i][3], cyan);
+    } else if (!strcmp(g, "239")) {
         int bh = (int)((double)w / 2.39);
         int y0 = (h - bh) / 2, y1 = y0 + bh;
         draw_line_rgba(buf, w, h, 0, y0, w - 1, y0, cyan);
@@ -346,7 +373,15 @@ static void build_efl_guides(Evas *e, const char *g)
 {
     const int w = 720, h = 480;
     if (!g || !*g || !strcmp(g, "none")) return;
-    if (!strcmp(g, "239") || !strcmp(g, "185")) {
+    int rw, rh;
+    if (nx7_pano_ratio(g, &rw, &rh)) {
+        for (int i = 0; i < 4; i++) {
+            Evas_Object *line = evas_object_line_add(e);
+            HUD.pano_lines[i] = line;
+            evas_object_color_set(line, 29, 182, 205, 220);
+            evas_object_pass_events_set(line, EINA_TRUE);
+        }
+    } else if (!strcmp(g, "239") || !strcmp(g, "185")) {
         double asp = !strcmp(g, "239") ? 2.39 : 1.85;
         int bh = (int)((double)w / asp);
         int y0 = (h - bh) / 2, y1 = y0 + bh;
@@ -362,6 +397,23 @@ static void build_efl_guides(Evas *e, const char *g)
         add_efl_guide_line(e, (2 * w) / 3, 0, (2 * w) / 3, h, 230, 235, 240, 150);
         add_efl_guide_line(e, 0, h / 3, w, h / 3, 230, 235, 240, 150);
         add_efl_guide_line(e, 0, (2 * h) / 3, w, (2 * h) / 3, 230, 235, 240, 150);
+    }
+}
+
+static void update_pano_guides(int w, int h)
+{
+    if (!HUD.pano_lines[0] || (w == HUD.pano_w && h == HUD.pano_h)) return;
+    HUD.pano_w = w;
+    HUD.pano_h = h;
+    int rw, rh, xy[4][4];
+    if (w > 0 && h > 0 && nx7_pano_ratio(HUD.guide_str, &rw, &rh)) {
+        pano_segments(720, 480, w, h, rw, rh, HUD.pano_portrait, xy);
+        for (int i = 0; i < 4; i++) {
+            evas_object_line_xy_set(HUD.pano_lines[i], xy[i][0], xy[i][1], xy[i][2], xy[i][3]);
+            evas_object_show(HUD.pano_lines[i]);
+        }
+    } else {
+        for (int i = 0; i < 4; i++) evas_object_hide(HUD.pano_lines[i]);
     }
 }
 
@@ -385,19 +437,23 @@ static Eina_Bool on_tick(void *data)
         }
     }
 
-    if (HUD.has_scope && HUD.scope_img && HUD.scope_buf) {
+    if (HUD.pano_lines[0] || (HUD.has_scope && HUD.scope_img && HUD.scope_buf)) {
         nx7_lv_frame_t f;
         if (nx7_lv_grab(&f, 0, 0) == 0) {
             lv_fail_streak = 0;
             lv_logged = 0;
-            nx7_render_scope(&f, HUD.scope_mode, HUD.scope_param,
-                             HUD.lut.data ? &HUD.lut : NULL,
-                             HUD.scope_buf, HUD.scope_w, HUD.scope_h);
-            nx7_argb_premultiply(HUD.scope_buf, (size_t)HUD.scope_w * (size_t)HUD.scope_h);
+            update_pano_guides(f.width, f.height);
+            if (HUD.has_scope && HUD.scope_img && HUD.scope_buf) {
+                nx7_render_scope(&f, HUD.scope_mode, HUD.scope_param,
+                                 HUD.lut.data ? &HUD.lut : NULL,
+                                 HUD.scope_buf, HUD.scope_w, HUD.scope_h);
+                nx7_argb_premultiply(HUD.scope_buf, (size_t)HUD.scope_w * (size_t)HUD.scope_h);
+                evas_object_image_data_set(HUD.scope_img, HUD.scope_buf);
+                evas_object_image_data_update_add(HUD.scope_img, 0, 0, HUD.scope_w, HUD.scope_h);
+            }
             nx7_lv_free(&f);
-            evas_object_image_data_set(HUD.scope_img, HUD.scope_buf);
-            evas_object_image_data_update_add(HUD.scope_img, 0, 0, HUD.scope_w, HUD.scope_h);
         } else {
+            update_pano_guides(0, 0);
             lv_fail_streak++;
             if (lv_fail_streak == 5 && !lv_logged) {
                 fprintf(stderr, "7h-hud: live-view tap failed 5 ticks in a row (scope=%s)\n", HUD.scope_str);
@@ -599,6 +655,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--menu-cmd") && i + 1 < argc) snprintf(HUD.menu_cmd, sizeof HUD.menu_cmd, "%s", argv[++i]);
         else if (!strcmp(argv[i], "--scope") && i + 1 < argc) snprintf(HUD.scope_str, sizeof HUD.scope_str, "%s", argv[++i]);
         else if (!strcmp(argv[i], "--guide") && i + 1 < argc) snprintf(HUD.guide_str, sizeof HUD.guide_str, "%s", argv[++i]);
+        else if (!strcmp(argv[i], "--portrait")) HUD.pano_portrait = 1;
         else if (!strcmp(argv[i], "--test-render") && i + 2 < argc) return run_test_render(argv[i + 1], argv[i + 2]);
     }
 

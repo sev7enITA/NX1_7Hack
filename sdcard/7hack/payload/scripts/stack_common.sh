@@ -1,7 +1,7 @@
 # Sourced helper for 7h-stack modes: picks latest N camera JPEGs and writes DCF 2.0 outputs to DCIM/1017HACK/.
 SD_ROOT=${SEVENH_SD:-$SD}
 OUT_BASE="$SD_ROOT/DCIM/1017HACK"
-mkdir -p "$OUT_BASE"
+[ "${STACK_NO_OUTPUT_DIR:-0}" = 1 ] || mkdir -p "$OUT_BASE"
 command -v busy_guard >/dev/null 2>&1 || busy_guard() { return 0; }
 command -v busy_watch_start >/dev/null 2>&1 || busy_watch_start() { :; }
 command -v busy_stage >/dev/null 2>&1 || busy_stage() { :; }
@@ -13,7 +13,7 @@ run_stack() {
   shift
   case "$operation" in
     composite|nd|focus-merge) out=$1 ;;
-    astro|superres|lut|lut-preview|recompress) out=$2 ;;
+    astro|superres|lut|lut-preview|recompress|pano) out=$2 ;;
     gnd) out=$3 ;;
     *) return 2 ;;
   esac
@@ -21,7 +21,7 @@ run_stack() {
   JOB_OUTPUT_TMP="$out.7h-part.$$"
   case "$operation" in
     composite|nd|focus-merge) shift; set -- "$operation" "$JOB_OUTPUT_TMP" "$@" ;;
-    astro|superres|lut|lut-preview|recompress)
+    astro|superres|lut|lut-preview|recompress|pano)
       first=$1; shift 2; set -- "$operation" "$first" "$JOB_OUTPUT_TMP" "$@" ;;
     gnd)
       first=$1; second=$2; shift 3; set -- "$operation" "$first" "$second" "$JOB_OUTPUT_TMP" "$@" ;;
@@ -42,6 +42,31 @@ run_stack() {
   rm -f "$JOB_OUTPUT_TMP"
   JOB_OUTPUT_TMP=""
   return "$result"
+}
+
+stable_source() {
+  stable_before=$(busybox stat -c '%s %Y' "$1" 2>/dev/null) || return 1
+  job_run busybox sleep 0.35 || return 1
+  [ -s "$1" ] && [ "$stable_before" = "$(busybox stat -c '%s %Y' "$1" 2>/dev/null)" ]
+}
+
+capture_clock_ms() {
+  awk '{ printf "%.0f\n", $1 * 1000 }' /proc/uptime
+}
+
+sd_free_kb() {
+  df -Pk "$SD_ROOT" 2>/dev/null | awk 'NR==2 && $4 ~ /^[0-9]+$/ {print $4}'
+}
+
+capture_media_signature() {
+  media_sig=$(busybox head -c 4 "$1" | busybox od -An -tx1 | tr -d ' \n')
+  case "$1" in
+    *.[sS][rR][wW]) [ "$media_sig" = 49492a00 ] || [ "$media_sig" = 4d4d002a ] ;;
+    *)
+      case "$media_sig" in ffd8ff*) ;; *) return 1 ;; esac
+      [ "$(busybox tail -c 2 "$1" | busybox od -An -tx1 | tr -d ' \n')" = ffd9 ]
+      ;;
+  esac
 }
 
 # Keep the newline-delimited inventory intact when forming arguments.

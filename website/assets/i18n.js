@@ -1,8 +1,8 @@
 /* Samsung NX1 · 7Hack 2026 — Bilingual Dictionary (English default + Korean 한국어) */
 window.NX1_I18N = {
   en: {
-    page_title: 'Samsung NX1 · 7Hack 2026 — Reverse Engineering, Firmware & Roadmap',
-    meta_desc: 'Technical monograph on Samsung NX1 (fw 1.41, DRIMe V / Tizen Linux) reverse engineering: 21,759 debugged firmware files, weighted entity-relationship graph, 651 prefman keys, out-of-the-shelf migration, and Nov 2026 comparison.',
+    page_title: 'Samsung NX1 · 7Hack 1.6.0 Beta 1, downloads and documentation',
+    meta_desc: '7Hack for Samsung NX1 firmware 1.41. Download 1.6.0 Beta 1 for panorama guides and JPEG export, Web Studio capture confirmation, and SD diagnostics.',
     skip_link: 'Skip to main content',
     cors_banner_html: '<strong>Local file mode detected (<code>file://</code>):</strong> browsers block loading JSON via <code>fetch(\'./data/...\')</code>. Start a local HTTP server from <code>website/</code>: <code class="cmd-inline">cd website &amp;&amp; python3 -m http.server 8080</code> and open <code>http://localhost:8080</code> (or upload to Hostinger <code>public_html</code>).',
     close: 'Close',
@@ -37,12 +37,14 @@ window.NX1_I18N = {
 
     hero_eyebrow: 'SAMSUNG DRIME V · TIZEN LINUX · RE MONOGRAPH 2026',
     hero_h1: '7Hack for Samsung NX1',
-    hero_subhead_html: '7Hack <strong>v1.5.4 GM</strong> is the final release for Samsung NX1 on firmware <code>1.41</code>. It includes the SD package, a signed OTA bundle for 7Hack 1.5.3 and offline session review on the Mac.',
-    hero_dev_status: 'On a Samsung NX1 running firmware 1.41, we installed the signed OTA from 7Hack 1.5.3, checked menu navigation, shutter, playback and the JPEG saved to SD, then confirmed 1.5.4 GM.',
+    hero_subhead_html: '7Hack <strong>1.6.0 Beta 1</strong> is available for Samsung NX1 on firmware <code>1.41</code>. It adds XPan and 21:9 panorama guides and JPEG export, single-shot confirmation in Web Studio, and SD diagnostics.',
+    hero_dev_status: 'Beta 1 is distributed as an SD archive. ARM emulation and browser tests with a simulated camera passed. Physical validation of the beta is pending. Version 1.5.4 GM remains the stable release.',
     hero_risk_title: 'Before installing',
     hero_risk_notice: 'Install, update and use 7Hack at your own risk. This experimental software may cause boot failure, camera damage or data loss. It is provided as is, without warranty to the extent permitted by law. To the extent permitted by law, Fabrizio Degni and the 7Hack contributors disclaim liability for resulting damage.',
     cta_files: 'Explore 21,759 Files',
     cta_release_154: 'Download 1.5.4 GM',
+    cta_release_beta: 'Download Beta 1 SD package',
+    cta_beta_notes: 'Beta 1 notes and checksums',
     cta_watch_film: 'Watch the film',
     film_title: '7Hack on the Samsung NX1',
     film_desc: 'A five-minute film on the camera, the community’s work and the signed update confirmed on a physical NX1. English narration with optional English captions.',
@@ -252,7 +254,7 @@ window.NX1_I18N = {
     rm_inspired: 'Inspired by:',
     rm_out_of_5: '{v} out of 5',
 
-    rel_h3_html: 'Release history through <code>v1.5.4 GM</code>',
+    rel_h3_html: 'Release history through <code>1.6.0 Beta 1</code>',
     rel_sub: 'Development milestones. A milestone can record implementation, emulation or a selected hardware trial. Check the evidence for the individual feature and version.',
     suite_h3_html: 'Experimental tools in <code>v1.5.1</code>',
     suite_sub: 'Earlier hardware trials cover selected workflows through v1.4.1. The v1.5.1 suite uses emulation and synthetic inputs. The 1.5.4 GM hardware test covered the signed OTA, menu navigation, the physical shutter, playback and the JPEG written to SD.',
@@ -503,12 +505,14 @@ window.NX1_I18N = {
 
     hero_eyebrow: 'SAMSUNG DRIME V · TIZEN LINUX · 2026 리버스 엔지니어링 리포트',
     hero_h1: '삼성 NX1용 7Hack',
-    hero_subhead_html: '7Hack <strong>v1.5.4 GM</strong>은 펌웨어 <code>1.41</code>을 사용하는 삼성 NX1의 최종 릴리스입니다. SD 패키지, 7Hack 1.5.3용 서명된 OTA 패키지, Mac용 오프라인 세션 검토 도구가 포함됩니다.',
-    hero_dev_status: '펌웨어 1.41을 사용하는 삼성 NX1에서 7Hack 1.5.3부터 서명된 OTA 업데이트를 설치했습니다. 메뉴 탐색, 셔터, 사진 재생, SD 카드에 저장된 JPEG를 확인한 뒤 1.5.4 GM을 확정했습니다.',
+    hero_subhead_html: '펌웨어 <code>1.41</code>을 사용하는 삼성 NX1용 7Hack <strong>1.6.0 Beta 1</strong>을 공개했습니다. XPan과 21:9 파노라마 가이드 및 JPEG 내보내기, Web Studio의 단일 촬영 확인, SD 카드 진단 기능이 추가되었습니다.',
+    hero_dev_status: 'Beta 1은 SD 카드용 압축 파일로 배포됩니다. ARM 에뮬레이션과 모의 카메라를 사용한 브라우저 테스트를 통과했습니다. 베타의 실기 검증은 아직 진행되지 않았으며, 안정 버전은 1.5.4 GM입니다.',
     hero_risk_title: '설치 전 안내',
     hero_risk_notice: '7Hack의 설치, 업데이트 및 사용에 따른 위험은 사용자가 부담합니다. 실험용 소프트웨어로, 부팅 실패, 카메라 손상 또는 데이터 손실이 발생할 수 있습니다. 소프트웨어는 법률이 허용하는 범위에서 보증 없이 있는 그대로 제공됩니다. 관련 법률이 허용하는 범위에서 Fabrizio Degni와 7Hack 기여자는 이로 인한 손해에 대해 책임을 지지 않습니다.',
     cta_files: '21,759개 파일 탐색',
     cta_release_154: '1.5.4 GM 다운로드',
+    cta_release_beta: 'Beta 1 SD 패키지 다운로드',
+    cta_beta_notes: 'Beta 1 릴리스 정보 및 체크섬',
     cta_watch_film: '영상 보기',
     film_title: '삼성 NX1에서 실행한 7Hack',
     film_desc: '카메라와 커뮤니티의 작업, 그리고 실제 NX1에서 확인한 서명 업데이트를 소개하는 5분 영상입니다. 영어 내레이션과 선택 가능한 영어 자막을 제공합니다.',
@@ -718,7 +722,7 @@ window.NX1_I18N = {
     rm_inspired: '영감 기종:',
     rm_out_of_5: '5점 만점에 {v}점',
 
-    rel_h3_html: '<code>v1.5.4 GM</code>까지의 릴리스 기록',
+    rel_h3_html: '<code>1.6.0 Beta 1</code>까지의 릴리스 기록',
     rel_sub: '개발 이력입니다. 각 항목에는 구현, 에뮬레이션 또는 일부 실기 시험 결과가 기록됩니다. 기능과 버전별 근거를 확인하세요.',
     suite_h3_html: '<code>v1.5.1</code> 실험용 도구',
     suite_sub: '이전 실기 시험은 v1.4.1까지의 일부 기능을 다룹니다. v1.5.1 테스트는 에뮬레이션과 합성 입력을 사용합니다. 1.5.4 GM 실기 시험에서는 서명된 OTA, 메뉴 탐색, 물리 셔터, 사진 재생, SD 카드에 저장된 JPEG를 확인했습니다.',

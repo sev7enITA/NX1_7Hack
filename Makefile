@@ -60,12 +60,12 @@ build/dyn/inc/gnu/stubs-hard.h:
 	@mkdir -p $(dir $@)
 	@cp /usr/arm-linux-gnueabi/include/gnu/stubs-soft.h $@ 2>/dev/null || : > $@
 
-build/dyn/7h-hud: src/dyn/7h-hud.c toolchain/crt0-dyn.S $(COMMON) $(LV_SRCS) src/common/nx7.h src/common/nx7_lv.h VERSION build/dyn/inc/gnu/stubs-hard.h
+build/dyn/7h-hud: src/dyn/7h-hud.c toolchain/crt0-dyn.S $(COMMON) $(LV_SRCS) src/common/nx7.h src/common/nx7_lv.h src/common/nx7_pano.h VERSION build/dyn/inc/gnu/stubs-hard.h
 	@mkdir -p $(dir $@)
 	$(CC) $(DYNFLAGS) -o $@ toolchain/crt0-dyn.S $< $(COMMON) $(LV_SRCS) $(DYN_EFL) $(LIBGCC)
 	$(CROSS)strip --strip-unneeded $@
 
-build/dyn/7h-stack: src/dyn/7h-stack.c toolchain/crt0-dyn.S $(COMMON) $(LV_SRCS) src/common/nx7.h src/common/nx7_lv.h VERSION build/dyn/inc/gnu/stubs-hard.h
+build/dyn/7h-stack: src/dyn/7h-stack.c toolchain/crt0-dyn.S $(COMMON) $(LV_SRCS) src/common/nx7.h src/common/nx7_lv.h src/common/nx7_pano.h VERSION build/dyn/inc/gnu/stubs-hard.h
 	@mkdir -p $(dir $@)
 	$(CC) $(DYNFLAGS) -o $@ toolchain/crt0-dyn.S $< $(COMMON) $(LV_SRCS) $(DYN_JPEG) $(LIBGCC)
 	$(CROSS)strip --strip-unneeded $@

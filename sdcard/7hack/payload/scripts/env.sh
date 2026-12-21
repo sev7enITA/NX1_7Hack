@@ -131,21 +131,28 @@ job_run() {
   JOB_CHILD=""
   return "$job_rc"
 }
+job_st() {
+  if [ -n "$JOB_ST_TIMEOUT" ]; then
+    busybox timeout -s KILL "$JOB_ST_TIMEOUT" "${SEVENH_ST:-/usr/bin/st}" "$@" 9>&-
+  else
+    "${SEVENH_ST:-/usr/bin/st}" "$@"
+  fi
+}
 job_shutter_push() {
   case "$1" in
     s1) JOB_S1=1 ;;
     s2) JOB_S2=1 ;;
     *) return 1 ;;
   esac
-  "${SEVENH_ST:-/usr/bin/st}" key push "$1"
+  job_st key push "$1"
 }
 job_shutter_release() {
   shutter_rc=0
   if [ "$JOB_S2" = 1 ]; then
-    if "${SEVENH_ST:-/usr/bin/st}" key release s2; then JOB_S2=0; else shutter_rc=1; fi
+    if job_st key release s2; then JOB_S2=0; else shutter_rc=1; fi
   fi
   if [ "$JOB_S1" = 1 ]; then
-    if "${SEVENH_ST:-/usr/bin/st}" key release s1; then JOB_S1=0; else shutter_rc=1; fi
+    if job_st key release s1; then JOB_S1=0; else shutter_rc=1; fi
   fi
   return "$shutter_rc"
 }

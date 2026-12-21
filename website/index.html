@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Samsung NX1 · 7Hack 2026 — Reverse Engineering, Firmware &amp; Roadmap</title>
-  <meta name="description" content="Experimental SD extensions and technical research for Samsung NX1 (fw 1.41, DRIMe V / Tizen Linux) reverse engineering: 21,759 debugged firmware files, weighted entity-relationship graph, 651 prefman keys, out-of-the-shelf migration, and Nov 2026 comparison.">
+  <title>Samsung NX1 · 7Hack 1.6.0 Beta 1, downloads and documentation</title>
+  <meta name="description" content="7Hack for Samsung NX1 firmware 1.41. Download 1.6.0 Beta 1 for panorama guides and JPEG export, Web Studio capture confirmation, and SD diagnostics.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/styles.css?v=1.5.4-film">
-  <script defer src="./assets/i18n.js?v=1.5.4-film"></script>
-  <script defer src="./assets/app.js?v=1.5.1"></script>
+  <script defer src="./assets/i18n.js?v=1.6.0-beta.1"></script>
+  <script defer src="./assets/app.js?v=1.6.0-beta.1"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skip_link">Skip to main content</a>
@@ -107,14 +107,16 @@
               <span data-i18n="hero_eyebrow">SAMSUNG DRIME V · TIZEN LINUX · RE MONOGRAPH 2026</span>
             </div>
             <h1 data-i18n="hero_h1">7Hack for Samsung NX1</h1>
-            <p class="hero-subhead" data-i18n-html="hero_subhead_html">7Hack <strong>v1.5.4 GM</strong> is the final release for Samsung NX1 on firmware <code>1.41</code>. It includes the SD package, a signed OTA bundle for 7Hack 1.5.3 and offline session review on the Mac.</p>
+            <p class="hero-subhead" data-i18n-html="hero_subhead_html">7Hack <strong>1.6.0 Beta 1</strong> is available for Samsung NX1 on firmware <code>1.41</code>. It adds XPan and 21:9 panorama guides and JPEG export, single-shot confirmation in Web Studio, and SD diagnostics.</p>
 
-            <p class="muted-sm" data-i18n="hero_dev_status">On a Samsung NX1 running firmware 1.41, we installed the signed OTA from 7Hack 1.5.3, checked menu navigation, shutter, playback and the JPEG saved to SD, then confirmed 1.5.4 GM.</p>
+            <p class="muted-sm" data-i18n="hero_dev_status">Beta 1 is distributed as an SD archive. ARM emulation and browser tests with a simulated camera passed. Physical validation of the beta is pending. Version 1.5.4 GM remains the stable release.</p>
 
             <p class="muted-sm"><strong data-i18n="hero_risk_title">Before installing</strong><br><span data-i18n="hero_risk_notice">Install, update and use 7Hack at your own risk. This experimental software may cause boot failure, camera damage or data loss. It is provided as is, without warranty to the extent permitted by law. To the extent permitted by law, Fabrizio Degni and the 7Hack contributors disclaim liability for resulting damage.</span></p>
 
             <div class="hero-cta-row">
-              <a href="https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.5.4" class="btn btn-primary" data-i18n="cta_release_154">Download 1.5.4 GM</a>
+              <a href="https://github.com/sev7enITA/NX1_7Hack/releases/download/v1.6.0-beta.1/NX1-7Hack-1.6.0-beta.1-sdcard.zip" class="btn btn-primary" data-i18n="cta_release_beta">Download Beta 1 SD package</a>
+              <a href="https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.6.0-beta.1" class="btn btn-secondary" data-i18n="cta_beta_notes">Beta 1 notes and checksums</a>
+              <a href="https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.5.4" class="btn btn-outline" data-i18n="cta_release_154">Download 1.5.4 GM</a>
               <a href="./changelog.html" class="btn btn-secondary" data-i18n="cta_full_changelog">Full changelog</a>
               <a href="#film" class="btn btn-secondary" data-i18n="cta_watch_film">Watch the film</a>
               <a href="#firmware" class="btn btn-outline" data-i18n="cta_files">Explore 21,759 Files</a>
@@ -795,7 +797,7 @@
         <!-- Releases Timeline -->
         <div class="subblock-header">
           <div>
-            <h3 data-i18n-html="rel_h3_html">Release history through <code>v1.5.4 GM</code></h3>
+            <h3 data-i18n-html="rel_h3_html">Release history through <code>1.6.0 Beta 1</code></h3>
             <p class="muted-sm" data-i18n="rel_sub">Development milestones. A milestone can record implementation, emulation or a selected hardware trial. Check the evidence for the individual feature and version.</p>
           </div>
         </div>

@@ -6,7 +6,7 @@
  *   7h-ctl bracket-focus <shots> <step> [settle_ms]
  *   7h-ctl rack-ease <target_pos> [duration_ms] [steps]
  *   7h-ctl bracket-ab <posA> <posB> <shots> [settle_ms]
- *   7h-ctl wait-shutter [timeout_s]       wait for physical S2 press (MENU/PB cancels)
+ *   7h-ctl wait-shutter [timeout_s] [cycle]   wait for physical S2 (MENU/PB cancels)
  */
 #include "nx7.h"
 #include <sys/file.h>
@@ -77,13 +77,14 @@ static long mono_ms_now(void)
     return (long)(t.tv_sec * 1000L + t.tv_nsec / 1000000L);
 }
 
-static int cmd_wait_shutter(int timeout_s, int fast)
+static int cmd_wait_shutter(int timeout_s, int fast, int cycle)
 {
     const char *env_devs = getenv("SEVENH_KEYS_DEVS");
     const char *devs = (env_devs && *env_devs) ? env_devs : "/dev/event0 /dev/event1";
     char buf[256], *tok, *save = NULL;
     int fds[4], nfds = 0, i;
     long start_ms, guard_ms;
+    int pressed = 0;
 
     if (timeout_s < 1) timeout_s = 1;
     if (timeout_s > 300) timeout_s = 300;
@@ -117,8 +118,14 @@ static int cmd_wait_shutter(int timeout_s, int fast)
             struct input_event ev;
             while (read(fds[i], &ev, sizeof ev) == (ssize_t)sizeof ev) {
                 if (elapsed < guard_ms) continue;
+                if (ev.type == EV_KEY && ev.code == 126 && pressed && ev.value == 0) {
+                    for (i = 0; i < nfds; i++) close(fds[i]);
+                    printf("shutter_released\n");
+                    return 0;
+                }
                 if (ev.type == EV_KEY && ev.value == 1) {
                     if (ev.code == 126) { /* NXKEY_S2 full shutter press */
+                        if (cycle) { pressed = 1; continue; }
                         for (i = 0; i < nfds; i++) close(fds[i]);
                         printf("shutter_pressed\n");
                         return 0;
@@ -276,7 +283,7 @@ int main(int argc, char **argv)
     if (!strcmp(argv[1], "wait-shutter")) {
         int tout = (argc > 2) ? atoi(argv[2]) : 30;
         if (tout <= 0) tout = 30;
-        return cmd_wait_shutter(tout, fast);
+        return cmd_wait_shutter(tout, fast, argc > 3 && !strcmp(argv[3], "cycle"));
     }
     return usage();
 }

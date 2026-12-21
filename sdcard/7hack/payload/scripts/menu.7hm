@@ -11,7 +11,7 @@ act|Shoot & Stack JPEG 1.4x|superres.sh 1.4 4|Request 4 frames, then align and u
 act|Shoot & Stack JPEG 2x|superres.sh 2.0 4|Experimental JPEG upscale
 act|Shoot & Stack JPEG 1x|superres.sh 1.0 4|Align and blend at input dimensions
 act|Merge 4 Recent JPEGs (1.4x)|superres.sh merge 1.4 4|Align and upscale existing JPEGs
-act|Browse 7Hack Photos|viewer.sh 7hack img|View Super-Res & LUT shots (newest first)
+act|Browse 7Hack Photos|viewer.sh 7hack img|View 7Hack panorama, Super-Res and LUT JPEGs
 act|Trigger: Shutter S2|trigger_mode.sh shutter|Arm capture: press Shutter S2 (5s fallback)
 act|Trigger: 5s Countdown|trigger_mode.sh countdown5|Use 5..4..3..2..1 timer before shooting
 act|Stop Active Job|stop_job.sh|Cancel running capture/stack & clear busy status
@@ -31,6 +31,14 @@ act|Re-Enc Last: None Q100|jpeg_comp.sh recompress none|Export latest DCIM photo
 act|Re-Enc Last: Low Q96|jpeg_comp.sh recompress low|Export latest DCIM photo Q96 4:4:4
 act|Re-Enc Last: Med Q88|jpeg_comp.sh recompress med|Export latest DCIM photo Q88 4:2:2
 act|Re-Enc Last: High Q75|jpeg_comp.sh recompress high|Compress latest photo Q75 4:2:0
+grp|Panorama
+act|LCD: XPan 65:24|hud.sh guide xpan|Show centered crop on the live image
+act|LCD: Panorama 21:9|hud.sh guide 219|Show centered crop on the live image
+act|LCD: Camera Vertical|hud.sh orientation portrait|Turn the panorama guide for a vertical camera
+act|LCD: Camera Horizontal|hud.sh orientation landscape|Set panorama guide for a horizontal camera
+act|LCD: Guide Off|hud.sh guide none|Close guide and keep any enabled scope
+act|Export Latest XPan|panorama.sh xpan|Save a centered copy from the latest camera JPEG
+act|Export Latest 21:9|panorama.sh 219|Save a centered copy from the latest camera JPEG
 
 cat|FOCUS|FOCUS|Focus Tools
 grp|Position
@@ -64,6 +72,14 @@ grp|Safety & Info
 act|Arm SD Kill Switch|killswitch_toggle.sh|Create 7hack-off to pause at boot
 act|Disable & Restore Help|uninstall_info.sh|SD kill switch and preference recovery
 act|About & Credits|about.sh|7Hack version, license & authors
+grp|SD Test
+act|Verify Physical JPEG|remote_shoot.sh 0 jpeg physical|Press S2 once and time the finished JPEG
+act|Verify Physical RAW|remote_shoot.sh 0 raw physical|Press S2 once and time the finished SRW
+act|Verify Physical Pair|remote_shoot.sh 0 pair physical|Press S2 once to verify the JPEG and matching SRW
+act|SD Write Benchmark|sd_benchmark.sh write|Measure stock SD write throughput
+act|Time Burst: 8 JPEG|sd_benchmark.sh burst jpeg 8|Shoot 8 JPEG frames and time buffer drain
+act|Time Burst: 8 RAW|sd_benchmark.sh burst raw 8|Shoot 8 RAW frames and time buffer drain
+act|Time Burst: 8 Pairs|sd_benchmark.sh burst pair 8|Shoot 8 JPEG+RAW frames and time buffer drain
 grp|Remote
 act|Start SSH|ssh_access.sh start|Start key-only SSH on camera Wi-Fi
 act|SSH Status|ssh_access.sh status|Read IP and status of the private SSH listener

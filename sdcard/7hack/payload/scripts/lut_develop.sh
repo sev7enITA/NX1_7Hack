@@ -62,10 +62,7 @@ if [ -z "$SRC" ]; then
   msg "No camera JPEG. Use JPEG or RAW+JPEG." 4
   exit 1
 fi
-before=$(busybox stat -c '%s %Y' "$SRC" 2>/dev/null)
-busybox sleep 0.35
-after=$(busybox stat -c '%s %Y' "$SRC" 2>/dev/null)
-if [ ! -s "$SRC" ] || [ "$before" != "$after" ]; then
+if ! stable_source "$SRC"; then
   busy_watch_stop
   if [ "$MODE" = develop ]; then
     echo "lut_develop_stage=source_write"

@@ -14,7 +14,7 @@
 # Caps: pro1 = Pro quality, 4K and Full HD · pro2 = Pro, smaller sizes · hq1 = HQ, 4K and Full HD ·
 #       hq2 = HQ, HD · hq3 = HQ, smaller sizes   (the names and the mapping are NX-KS2's)
 # A cap is a ceiling the encoder may use: heat, card speed and "card too slow" errors are yours.
-. /opt/usr/7hack/scripts/env.sh
+. "${SEVENH_D:-/opt/usr/7hack}/scripts/env.sh"
 
 LIB=libmmutil_movie.so.0.0.0
 # cap:offset of the instruction in the library file (its runtime address = load address + offset)
@@ -110,7 +110,7 @@ case "$1" in
     is_auto || msg "Bitrate caps now (Mbps):$out" 6 ;;
   bench)
     ST=${SEVENH_ST:-/usr/bin/st}
-    B_OUT=$($ST util wperf 2>/dev/null | tr -d '\000')
+    B_OUT=$(busybox timeout -s KILL 30 "$ST" util wperf 2>/dev/null | tr -d '\000')
     MBPS=$(printf '%s\n' "$B_OUT" | awk '
       {
         s = tolower($0)
@@ -132,14 +132,15 @@ case "$1" in
       [ "$SAFE" -gt 240 ] && SAFE=240
       [ "$SAFE" -lt 35 ] && SAFE=35
       echo "bitrate: SD benchmark ${MBPS} Mbps -> safe ceiling <= ${SAFE} Mbps"
-      msg "SD speed: ${MBPS} Mbps -> safe Pro1/Pro2 cap <= ${SAFE} Mbps" 7
+      [ -n "$SEVENH_BENCH_QUIET" ] || msg "SD speed: ${MBPS} Mbps -> safe Pro1/Pro2 cap <= ${SAFE} Mbps" 7
     elif [ -n "$B_OUT" ]; then
       LINE=$(printf '%s\n' "$B_OUT" | tr '\n' ' ' | cut -c1-110)
       echo "bitrate: wperf: $LINE"
-      msg "SD wperf: $LINE" 7
+      [ -n "$SEVENH_BENCH_QUIET" ] || msg "SD wperf: $LINE" 7
     else
       echo "bitrate: st util wperf returned no output"
-      msg "SD benchmark unavailable (st util wperf failed)" 5; exit 1
+      [ -n "$SEVENH_BENCH_QUIET" ] || msg "SD benchmark unavailable (st util wperf failed)" 5
+      exit 1
     fi ;;
   nxks2|stock|cinema4k|fhd120)
     P=$STOCK

@@ -331,13 +331,17 @@ cat > "$TMP/bin/capture-stub" <<'CAMERA'
 #!/bin/sh
 printf '%s\n' "$*" >> "$CAMERA_LOG"
 if [ "$*" = 'key release s2' ] && [ -n "$SHOT_EXT" ]; then
-  busybox dd if=/dev/zero of="$SEVENH_SD/DCIM/101 PHOTO/SAM 0003.$SHOT_EXT" bs=2048 count=1 2>/dev/null
+  {
+    case "$SHOT_EXT" in JPG) printf '\377\330\377\340' ;; SRW) printf 'II\052\000' ;; esac
+    busybox dd if=/dev/zero bs=2048 count=1 2>/dev/null
+    [ "$SHOT_EXT" != JPG ] || printf '\377\331'
+  } > "$SEVENH_SD/DCIM/101 PHOTO/SAM 0003.$SHOT_EXT"
 fi
 CAMERA
 chmod +x "$TMP/bin/capture-stub"
 remote_shot() {
   REQUEST_METHOD=POST REMOTE_ADDR=127.0.0.1 HTTP_HOST=127.0.0.1:8080 SHOT_EXT="$1" \
-    SEVENH_STUDIO_RUN="$TMP/studio" SEVENH_ST="$TMP/bin/capture-stub" QUERY_STRING='a=shoot&nonce=testNonce' sh "$CGI"
+    SEVENH_CAPTURE_TIMEOUT_MS=3500 SEVENH_STUDIO_RUN="$TMP/studio" SEVENH_ST="$TMP/bin/capture-stub" QUERY_STRING='a=shoot&nonce=testNonce' sh "$CGI"
 }
 resp=$(remote_shot '')
 printf '%s\n' "$resp" | grep -q '^Status: 503'

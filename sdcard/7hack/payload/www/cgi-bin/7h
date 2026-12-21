@@ -87,8 +87,8 @@ if [ -n "$REQUEST_METHOD" ]; then
     *) printf 'Status: 403 Forbidden\nContent-Type: text/plain\n\nUse the 7Hack SSH tunnel.\n'; exit 0 ;;
   esac
   case "$A" in
-    status_json|status|ls|file|logs|frame|ota_status) ;;
-    shoot|rec|af|key)
+    status_json|status|ls|file|logs|frame|ota_status|shot_status) ;;
+    shoot|pano|rec|af|key)
       nonce=$(cat "${SEVENH_STUDIO_RUN:-/tmp/7h-studio}/nonce" 2>/dev/null)
       if [ "$REQUEST_METHOD" != POST ] || [ -z "$nonce" ] || [ "$(qparam nonce)" != "$nonce" ]; then
         printf 'Status: 403 Forbidden\nContent-Type: text/plain\n\nRefresh Web Studio and use its controls.\n'
@@ -102,7 +102,28 @@ if [ -n "$REQUEST_METHOD" ]; then
   esac
 fi
 
+shot_directory() {
+  SHOT_ID=$(qparam id)
+  case "$SHOT_ID" in ''|*[!0-9a-f]*) return 1 ;; esac
+  [ "${#SHOT_ID}" = 24 ] || return 1
+  SHOTS="${SEVENH_STUDIO_RUN:-/tmp/7h-studio}/shots"
+  SHOT_DIR="$SHOTS/$SHOT_ID"
+}
+
 case "$A" in
+  shot_status)
+    printf 'Content-Type: application/json; charset=utf-8\nCache-Control: no-store\n\n'
+    if ! shot_directory || [ ! -d "$SHOT_DIR" ]; then
+      echo '{"state":"unknown"}'
+    elif [ -f "$SHOT_DIR/exit" ]; then
+      RC=$(cat "$SHOT_DIR/exit")
+      printf '{"state":"done","rc":%d,"message":"%s"}\n' "$RC" \
+        "$(json_esc "$(cat "$SHOT_DIR/message" 2>/dev/null)")"
+    else
+      echo '{"state":"pending"}'
+    fi
+    exit 0
+    ;;
   shoot)
     DEL=$(qparam delay)
     case "$DEL" in
@@ -110,7 +131,31 @@ case "$A" in
       ???*) DEL=15 ;;
     esac
     [ "$DEL" -le 15 ] || DEL=15
-    if SHOT=$(NX7_TEST_MSG=1 /bin/sh "$D/scripts/remote_shoot.sh" "$DEL" 2>&1); then
+    FORMAT=$(qparam format)
+    case "$FORMAT" in jpeg|raw|pair) ;; *) FORMAT=auto ;; esac
+    if [ -n "$(qparam id)" ]; then
+      if ! shot_directory || ! (umask 077; mkdir -p "$SHOTS"); then
+        printf 'Status: 400 Bad Request\nContent-Type: text/plain\n\nRichiesta di scatto non valida.\n'
+        exit 0
+      fi
+      # Completed requests remain available across reconnects for at least an hour.
+      "$BB" find "$SHOTS" -mindepth 2 -maxdepth 2 -name exit -mmin +60 -print 2>/dev/null |
+        while IFS= read -r done_file; do
+          old_dir=${done_file%/*}
+          rm -f "$old_dir/message" "$done_file"
+          rmdir "$old_dir" 2>/dev/null
+        done
+      if (umask 077; mkdir "$SHOT_DIR") 2>/dev/null; then
+        NX7_TEST_MSG=1 "$BB" setsid /bin/sh "$D/scripts/remote_shoot.sh" --web "$DEL" "$FORMAT" "$SHOT_DIR" \
+          </dev/null >/dev/null 2>&1 &
+      elif [ ! -d "$SHOT_DIR" ]; then
+        printf 'Status: 503 Service Unavailable\nContent-Type: text/plain\n\nScatto non avviato.\n'
+        exit 0
+      fi
+      printf 'Status: 202 Accepted\nContent-Type: application/json\nCache-Control: no-store\n\n{"id":"%s"}\n' "$SHOT_ID"
+      exit 0
+    fi
+    if SHOT=$(NX7_TEST_MSG=1 /bin/sh "$D/scripts/remote_shoot.sh" "$DEL" "$FORMAT" 2>&1); then
       RC=0
     else
       RC=$?
@@ -120,6 +165,25 @@ case "$A" in
       "${SHOT:-Scatto remoto non riuscito.}"
     [ -n "$REQUEST_METHOD" ] && exit 0
     exit "$RC"
+    ;;
+  pano)
+    PRESET=$(qparam preset)
+    case "$PRESET" in
+      xpan|219) ;;
+      *) printf 'Status: 400 Bad Request\nContent-Type: text/plain\n\nScegli una guida panoramica.\n'; exit 0 ;;
+    esac
+    if EXPORT=$(NX7_TEST_MSG=1 /bin/sh "$D/scripts/panorama.sh" "$PRESET" 2>&1); then
+      COPY=$(printf '%s\n' "$EXPORT" | "$BB" sed -n 's/^pano_output=.*\/DCIM\//DCIM\//p')
+      printf 'Content-Type: text/plain; charset=utf-8\nCache-Control: no-store\n\nCopia panoramica salvata: %s\n' "$COPY"
+    else
+      case "$EXPORT" in
+        *pano_stage=select*) MESSAGE='Nessun JPEG originale trovato. Scatta in JPEG o JPEG+RAW.' ;;
+        *pano_stage=source_write*) MESSAGE='JPEG ancora in scrittura. Attendi che il LED della scheda si spenga.' ;;
+        *) MESSAGE='Copia non salvata. Controlla che la fotocamera sia libera, il JPEG leggibile e la SD abbia spazio.' ;;
+      esac
+      printf 'Status: 503 Service Unavailable\nContent-Type: text/plain; charset=utf-8\n\n%s\n' "$MESSAGE"
+    fi
+    exit 0
     ;;
   frame)
     Q=$(qparam q)

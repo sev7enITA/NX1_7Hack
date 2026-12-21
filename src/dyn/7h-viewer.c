@@ -377,6 +377,43 @@ static int classify_kind(const char *name, int is_dir)
     return KIND_OTHER;
 }
 
+static int gallery_media_ready(const char *path, int kind, off_t size, time_t mtime, time_t now)
+{
+    if (kind != KIND_JPG && kind != KIND_SRW) return 1;
+    if (size < (kind == KIND_JPG ? 4 : 1024) || (mtime <= now && now - mtime < 2)) return 0;
+    FILE *fp = fopen(path, "rb");
+    if (!fp) return 0;
+    unsigned char head[4];
+    int ready = 0;
+    if (fread(head, 1, sizeof head, fp) == sizeof head) {
+        if (kind == KIND_SRW)
+            ready = !memcmp(head, "II\052\000", 4) || !memcmp(head, "MM\000\052", 4);
+        else if (head[0] == 0xff && head[1] == 0xd8 && head[2] == 0xff && !fseek(fp, -2, SEEK_END))
+            ready = fgetc(fp) == 0xff && fgetc(fp) == 0xd9;
+    }
+    fclose(fp);
+    return ready;
+}
+
+static int gallery_pair_ready(const v_entry_t *entry, time_t now)
+{
+    static const char *const jpeg_ext[] = {".JPG", ".jpg", ".JPEG", ".jpeg"};
+    static const char *const raw_ext[] = {".SRW", ".srw"};
+    const char *dot = strrchr(entry->path, '.');
+    char other[sizeof entry->path + 5];
+    if (!dot || (entry->kind != KIND_JPG && entry->kind != KIND_SRW)) return 0;
+    const char *const *extensions = entry->kind == KIND_JPG ? raw_ext : jpeg_ext;
+    int count = entry->kind == KIND_JPG ? 2 : 4;
+    int kind = entry->kind == KIND_JPG ? KIND_SRW : KIND_JPG;
+    for (int i = 0; i < count; i++) {
+        struct stat st;
+        snprintf(other, sizeof other, "%.*s%s", (int)(dot - entry->path), entry->path, extensions[i]);
+        if (!viewer_lstat(other, &st) && S_ISREG(st.st_mode) &&
+            gallery_media_ready(other, kind, st.st_size, st.st_mtime, now)) return 1;
+    }
+    return 0;
+}
+
 static void rel_folder(const char *full_dir, char *out, size_t outsz)
 {
     size_t rl = strlen(V.sd_root);
@@ -449,7 +486,7 @@ static void add_entry(const char *full_path, const char *parent_dir, const char 
 {
     v_entry_t e;
     int is_dir;
-    if (!V.entries) return;
+    if (!V.entries || strstr(name, ".JPG.7h-part.") || strstr(name, ".jpg.7h-part.")) return;
     if (V.nentries >= V.cap_entries && V.sort_mode != SORT_NEWEST) return;
     memset(&e, 0, sizeof e);
     is_dir = S_ISDIR(st->st_mode);
@@ -1802,6 +1839,7 @@ int main(int argc, char **argv)
         int offset = 0, limit = 100, end, idx;
         const char *rel_dir = "";
         size_t rlen;
+        time_t now = time(NULL);
         V.headless = 1;
         snprintf(V.sd_root, sizeof V.sd_root, "%s", argv[2]);
         rlen = strlen(V.sd_root);
@@ -1842,8 +1880,10 @@ int main(int argc, char **argv)
             printf(",\"folder\":"); json_print_str(e->folder);
             printf(",\"size\":%lld,\"mtime\":%lld,\"kind\":", (long long)e->size, (long long)e->mtime);
             json_print_str(kind_label(e->kind));
-            printf(",\"is_dir\":%d,\"hidden\":%d,\"sr\":%d,\"lut\":%d}",
-                   e->is_dir, e->is_hidden, e->is_sr, e->is_lut);
+            int ready = gallery_media_ready(e->path, e->kind, e->size, e->mtime, now);
+            printf(",\"is_dir\":%d,\"hidden\":%d,\"sr\":%d,\"lut\":%d,\"ready\":%d,\"pair\":%d}",
+                   e->is_dir, e->is_hidden, e->is_sr, e->is_lut, ready,
+                   ready && gallery_pair_ready(e, now));
         }
         printf("]}\n");
         return 0;

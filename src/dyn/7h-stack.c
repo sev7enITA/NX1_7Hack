@@ -11,17 +11,20 @@
  *   7h-stack focus-merge <out.jpg> <in1.jpg> <in2.jpg> [...]     (3x3 Laplacian focus-stack merge)
  *   7h-stack superres <scale> <out.jpg> <in1.jpg> <in2.jpg> [...]  (Sub-pixel burst Super-Resolution 1.0x/1.4x/2.0x)
  *   7h-stack lut <file.cube|builtin:name> <out.jpg> <in.jpg>     (3D LUT film simulation develop)
+ *   7h-stack pano <xpan|219> <out.jpg> <in.jpg>                 (Centered panorama copy)
  *   7h-stack recompress <none|low|med|high> <out.jpg> <in.jpg>   (Configurable JPEG quality & 4:4:4/4:2:2/4:2:0)
  */
 #define _GNU_SOURCE
 #include "nx7.h"
 #include "nx7_lv.h"
+#include "nx7_pano.h"
 #include <math.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <unistd.h>
 
 /* Exact ABI layout verified by objdump on NX1 build/sysroot/usr/lib/libjpeg.so.8.0.2:
  *   JPEG_LIB_VERSION = 80
@@ -31,7 +34,11 @@
 #define J_ENC_SIZE 432
 #define JCS_RGB 2
 
-typedef struct { uint8_t raw[256]; } j_err_t;
+typedef struct j_error {
+    void (*error_exit)(void *);
+    void (*emit_message)(void *, int);
+    uint8_t private_data[248];
+} j_err_t;
 
 typedef struct {
     union {
@@ -114,6 +121,7 @@ void         jpeg_stdio_dest(j_enc_t *cinfo, FILE *outfile);
 void         jpeg_set_defaults(j_enc_t *cinfo);
 void         jpeg_set_quality(j_enc_t *cinfo, int quality, int force_baseline);
 void         jpeg_start_compress(j_enc_t *cinfo, int write_all_tables);
+void         jpeg_write_marker(j_enc_t *cinfo, int marker, const uint8_t *data, unsigned int length);
 unsigned int jpeg_write_scanlines(j_enc_t *cinfo, uint8_t **scanlines, unsigned int num_lines);
 void         jpeg_finish_compress(j_enc_t *cinfo);
 void         jpeg_destroy_compress(j_enc_t *cinfo);
@@ -132,17 +140,24 @@ typedef struct {
     int w, h;
 } jwriter_t;
 
+static void jpeg_strict(void *info, int level)
+{
+    j_err_t *error = *(void **)info;
+    if (level < 0) error->error_exit(info);
+}
+
 static int jr_open_scaled(jreader_t *jr, const char *path, int preview)
 {
     memset(jr, 0, sizeof *jr);
     jr->fp = fopen(path, "rb");
     if (!jr->fp) { perror(path); return -1; }
     jr->dec.u.f.err = jpeg_std_error(&jr->jerr);
+    if (preview < 0) jr->jerr.emit_message = jpeg_strict;
     jpeg_CreateDecompress(&jr->dec, J_LIB_VER, J_DEC_SIZE);
     jpeg_stdio_src(&jr->dec, jr->fp);
     jpeg_read_header(&jr->dec, 1);
     jr->dec.u.f.out_color_space = JCS_RGB;
-    if (preview) {
+    if (preview > 0) {
         unsigned int w = jr->dec.u.f.image_width;
         unsigned int h = jr->dec.u.f.image_height;
         unsigned int denom = 1;
@@ -274,6 +289,144 @@ static void jw_close(jwriter_t *jw)
         fclose(jw->fp);
         jw->fp = NULL;
     }
+}
+
+static unsigned int exif_number(const uint8_t *p, int bytes, int little)
+{
+    unsigned int n = 0;
+    for (int i = 0; i < bytes; i++)
+        n = (n << 8) | p[little ? bytes - 1 - i : i];
+    return n;
+}
+
+static int exif_orientation(const uint8_t *p, size_t size)
+{
+    if (size < 14 || memcmp(p, "Exif\0\0", 6)) return 0;
+    p += 6;
+    size -= 6;
+    int little = !memcmp(p, "II", 2);
+    if ((!little && memcmp(p, "MM", 2)) || exif_number(p + 2, 2, little) != 42) return 0;
+    size_t off = exif_number(p + 4, 4, little);
+    if (off > size - 2) return 0;
+    unsigned int count = exif_number(p + off, 2, little);
+    off += 2;
+    for (unsigned int i = 0; i < count && size - off >= 12; i++, off += 12) {
+        const uint8_t *entry = p + off;
+        if (exif_number(entry, 2, little) == 0x112 &&
+            exif_number(entry + 2, 2, little) == 3 && exif_number(entry + 4, 4, little) == 1) {
+            unsigned int value = exif_number(entry + 8, 2, little);
+            return value >= 1 && value <= 8 ? (int)value : 0;
+        }
+    }
+    return 0;
+}
+
+static int jpeg_orientation(FILE *fp)
+{
+    if (fgetc(fp) != 0xff || fgetc(fp) != 0xd8) return 1;
+    while (fgetc(fp) == 0xff) {
+        int marker;
+        do { marker = fgetc(fp); } while (marker == 0xff);
+        if (marker == 0x00 || marker == 0xda || marker == 0xd9 || marker == EOF) break;
+        if (marker == 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+        int hi = fgetc(fp), lo = fgetc(fp);
+        if (hi < 0 || lo < 0 || hi * 256 + lo < 2) break;
+        size_t len = hi * 256 + lo - 2;
+        if (marker == 0xe1 && len >= 14) {
+            uint8_t *payload = malloc(len);
+            if (!payload) return 0;
+            int o = fread(payload, 1, len, fp) == len ? exif_orientation(payload, len) : 0;
+            free(payload);
+            if (o) return o;
+        } else if (fseek(fp, (long)len, SEEK_CUR)) {
+            break;
+        }
+    }
+    return 1;
+}
+
+static void pano_exif(jwriter_t *jw)
+{
+    /* IFD0: width, height, orientation=1, and ExifIFD with actual pixel dimensions. */
+    uint8_t exif[] = {
+        'E','x','i','f',0,0,'I','I',42,0,8,0,0,0,4,0,
+        0,1,4,0,1,0,0,0,0,0,0,0,
+        1,1,4,0,1,0,0,0,0,0,0,0,
+        0x12,1,3,0,1,0,0,0,1,0,0,0,
+        0x69,0x87,4,0,1,0,0,0,62,0,0,0,
+        0,0,0,0,2,0,
+        2,0xa0,4,0,1,0,0,0,0,0,0,0,
+        3,0xa0,4,0,1,0,0,0,0,0,0,0,0,0,0,0
+    };
+    exif[24] = exif[78] = jw->w & 255;
+    exif[25] = exif[79] = jw->w >> 8;
+    exif[36] = exif[90] = jw->h & 255;
+    exif[37] = exif[91] = jw->h >> 8;
+    jpeg_write_marker(&jw->enc, 0xe1, exif, sizeof exif);
+}
+
+static int cmd_pano(const char *preset, const char *out, const char *in)
+{
+    int rw, rh;
+    if (!nx7_pano_ratio(preset, &rw, &rh)) return 2;
+    FILE *source = fopen(in, "rb");
+    if (!source) return 1;
+    int orientation = jpeg_orientation(source);
+    fclose(source);
+    jreader_t jr;
+    if (!orientation || jr_open_scaled(&jr, in, -1) < 0) return 1;
+    const int transpose = orientation >= 5;
+    nx7_rect crop = nx7_center_rect(transpose ? jr.h : jr.w, transpose ? jr.w : jr.h, rw, rh);
+    int x0, y0, x1, y1;
+    nx7_encoded_pixel(orientation, jr.w, jr.h, crop.x, crop.y, &x0, &y0);
+    nx7_encoded_pixel(orientation, jr.w, jr.h, crop.x + crop.w - 1, crop.y + crop.h - 1, &x1, &y1);
+    const int left = x0 < x1 ? x0 : x1, top = y0 < y1 ? y0 : y1;
+    const int stored_w = transpose ? crop.h : crop.w, stored_h = transpose ? crop.w : crop.h;
+    const size_t stride = (size_t)stored_w * 3;
+    /* Upright files stream. Rotated/mirrored files retain only the crop, bounded to 64 MiB. */
+    if (!crop.w || !crop.h || (orientation != 1 && stride > (64U * 1024 * 1024) / stored_h)) {
+        jr_abort_close(&jr);
+        return 1;
+    }
+    uint8_t *row = malloc((size_t)jr.w * 3);
+    uint8_t *pixels = orientation == 1 ? NULL : malloc(stride * stored_h);
+    uint8_t *outrow = orientation == 1 ? NULL : malloc((size_t)crop.w * 3);
+    jwriter_t jw;
+    if (!row || (orientation != 1 && (!pixels || !outrow)) ||
+        jw_open(&jw, out, crop.w, crop.h, NULL) < 0) {
+        free(row); free(pixels); free(outrow);
+        jr_abort_close(&jr);
+        return 1;
+    }
+    pano_exif(&jw);
+    for (int y = 0; y < jr.h; y++) {
+        jpeg_read_scanlines(&jr.dec, &row, 1);
+        if (y < top || y >= top + stored_h) continue;
+        uint8_t *part = row + (size_t)left * 3;
+        if (pixels)
+            memcpy(pixels + (size_t)(y - top) * stride, part, stride);
+        else
+            jpeg_write_scanlines(&jw.enc, &part, 1);
+    }
+    jr_close(&jr);
+    if (pixels) {
+        for (int y = 0; y < crop.h; y++) {
+            for (int x = 0; x < crop.w; x++) {
+                int u, v;
+                nx7_encoded_pixel(orientation, jr.w, jr.h, crop.x + x, crop.y + y, &u, &v);
+                memcpy(outrow + x * 3, pixels + (size_t)(v - top) * stride + (u - left) * 3, 3);
+            }
+            jpeg_write_scanlines(&jw.enc, &outrow, 1);
+        }
+    }
+    free(row); free(pixels); free(outrow);
+    jpeg_finish_compress(&jw.enc);
+    jpeg_destroy_compress(&jw.enc);
+    int failed = fflush(jw.fp) || fsync(fileno(jw.fp));
+    if (fclose(jw.fp)) failed = 1;
+    if (failed) { perror(out); return 1; }
+    printf("pano_ok width=%d height=%d orientation=1\n", crop.w, crop.h);
+    return 0;
 }
 
 static inline uint8_t clamp8(int v) { return (uint8_t)(v < 0 ? 0 : (v > 255 ? 255 : v)); }
@@ -980,7 +1133,7 @@ static int cmd_recompress(const char *mode, const char *outp, const char *inp)
 int main(int argc, char **argv)
 {
     if (argc < 2) {
-        fprintf(stderr, "7h-stack %s\nusage: 7h-stack composite|nd|gnd|astro|focus-merge|superres|lut|lut-preview|recompress ...\n", NX7_VERSION);
+        fprintf(stderr, "7h-stack %s\nusage: 7h-stack composite|nd|gnd|astro|focus-merge|superres|lut|lut-preview|pano|recompress ...\n", NX7_VERSION);
         return 2;
     }
     if (!strcmp(argv[1], "composite") && argc >= 4)   return cmd_composite_or_nd(0, argv[2], argc - 3, argv + 3);
@@ -991,6 +1144,7 @@ int main(int argc, char **argv)
     if (!strcmp(argv[1], "superres") && argc >= 6)    return cmd_superres(atof(argv[2]), argv[3], argc - 4, argv + 4);
     if (!strcmp(argv[1], "lut") && argc == 5)         return cmd_lut(argv[2], argv[3], argv[4], 0);
     if (!strcmp(argv[1], "lut-preview") && argc == 5) return cmd_lut(argv[2], argv[3], argv[4], 1);
+    if (!strcmp(argv[1], "pano") && argc == 5)         return cmd_pano(argv[2], argv[3], argv[4]);
     if (!strcmp(argv[1], "recompress") && argc == 5)  return cmd_recompress(argv[2], argv[3], argv[4]);
     fprintf(stderr, "7h-stack: invalid command or arguments\n");
     return 2;

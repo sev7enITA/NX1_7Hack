@@ -2,6 +2,13 @@
 
 All notable changes to Samsung NX1 · 7Hack are documented in this file.
 
+## [1.6.0-beta.1] · Public Beta 1
+
+- Rear LCD and Web Studio have centered XPan 65:24 and 21:9 guides. Panorama export makes a separate JPEG in `DCIM/1017HACK` and writes the actual pixel dimensions and normalized orientation.
+- Web Studio waits for the selected JPEG, SRW or matching JPEG+SRW before confirming a single shot. The status survives browser reload or a temporary connection loss. The DCIM gallery refreshes visible entries and marks completed pairs.
+- The camera menu verifies individual physical shots and records SD write throughput and burst drain as separate measurements. The offline report includes capture, panorama and SD diagnostic logs.
+- The public SD package targets the Samsung NX1 on Samsung firmware 1.41. ARM emulation covered panorama export, JPEG playback, capture logging and OTA validation with a test key. Physical NX1 validation of this beta is pending. See the [release notes](RELEASE-NOTES-v1.6.0-beta.1.md) and [test and recovery guide](docs/BETA-1.6.0-IT.md).
+
 ## [1.5.4] · 2026-12-11 · GM
 
 ### Added
