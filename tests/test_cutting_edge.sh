@@ -241,27 +241,30 @@ $LD "$DYN/7h-popup" --test-render "7Hack $VER toast check on NX1" "$W/pop.ppm" >
 $LD "$DYN/7h-button" --test-render "$W/btn.ppm" >/dev/null 2>&1
 [ -s "$W/menu.ppm" ] && [ -s "$W/pop.ppm" ] && [ -s "$W/btn.ppm" ] && \
   head -n 2 "$W/menu.ppm" | grep -q '720 480' && head -n 2 "$W/pop.ppm" | grep -q '680 124' && head -n 2 "$W/btn.ppm" | grep -q '152 48' && \
-  ok "7h-menu/popup/button --test-render: valid 720x480 Sony menu, 680x124 toast & 152x48 pill PPM" || \
+  ok "7h-menu/popup/button --test-render: 720x480 menu, 680x124 toast & 152x48 pill PPM" || \
   ko "7h-menu/popup/button --test-render"
+
+$LD "$DYN/7h-menu" --test-render-status "$W/status.ppm" 1 "$VER" 1.41 45% LCD >/dev/null 2>&1
+head -n 2 "$W/status.ppm" | grep -q '720 480' && \
+  ok '7h-menu Camera Status: hardware page renders with unavailable readings' || \
+  ko '7h-menu Camera Status render'
 
 python3 - "$W/nav.ev" <<'PY'
 import struct, sys
 def ev(c, v=1): return struct.pack('<IIHHi', 0, 0, 1, c, v)
 seq = []
-for _ in range(5): seq.append(ev(80, 1))    # NXKEY_DOWN x5: cross Boot & Core -> Camera Mods
-for _ in range(2): seq.append(ev(75, 1))    # NXKEY_LEFT x2: col 2 -> col 0 (cats)
-for _ in range(4): seq.append(ev(80, 1))    # NXKEY_DOWN x4: cat 0 -> cat 4 (LOOK)
-seq.append(ev(77, 1))                       # NXKEY_RIGHT: col 0 -> col 1 (grps)
-seq.append(ev(80, 1))                       # NXKEY_DOWN x1: grp 0 (LUMIX LUTs) -> grp 1 (Fuji Sim, 10 items)
-seq.append(ev(77, 1))                       # NXKEY_RIGHT: col 1 -> col 2 (items)
-for _ in range(7): seq.append(ev(163, 1))   # JOG2_CW x7: item 0 -> item 7, scroll_top -> 2
+for _ in range(2): seq.append(ev(75, 1))     # LEFT from commands to categories
+seq.append(ev(80, 1))                        # DOWN from Shooting to Focus Tools
+seq.append(ev(72, 1))                        # UP back to Shooting
+for _ in range(2): seq.append(ev(77, 1))      # RIGHT through groups and into JPEG Stack
+for _ in range(7): seq.append(ev(163, 1))     # JOG2_CW to item 7 and scroll position 4
 seq.append(ev(127, 1))                      # NXKEY_MENU: exit
 with open(sys.argv[1], 'wb') as f:
     f.write(b''.join(seq))
 PY
 NAV_OUT=$($LD "$DYN/7h-menu" --test-nav "$ROOT/sdcard/7hack/payload/scripts/menu.7hm" "$W/nav.ev" 2>&1)
-$LD "$DYN/7h-menu" --test-render "$ROOT/sdcard/7hack/payload/scripts/menu.7hm" "$W/menu_scroll.ppm" 4 1 7 >/dev/null 2>&1
-has "$NAV_OUT" "cat=4 grp=1 item=7 scroll=2 col=2 exited=1" && [ -s "$W/menu_scroll.ppm" ] && \
+$LD "$DYN/7h-menu" --test-render "$ROOT/sdcard/7hack/payload/scripts/menu.7hm" "$W/menu_scroll.ppm" 0 0 7 >/dev/null 2>&1
+has "$NAV_OUT" "cat=0 grp=0 item=7 scroll=4 col=2 exited=1" && [ -s "$W/menu_scroll.ppm" ] && \
   head -n 2 "$W/menu_scroll.ppm" | grep -q '720 480' && \
   ok "7h-menu --test-nav: NX1 D-Pad + Jog wheel cross groups/cats, scroll & exit ($NAV_OUT)" || \
   ko "7h-menu --test-nav ($NAV_OUT)"

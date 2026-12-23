@@ -1,7 +1,7 @@
 # 7Hack camera-test beta menu. Lab tools are marked in their labels.
 # Syntax:
 #   cat|<KEY>|<SHORT_6CH>|<FULL_TITLE>
-#   grp|<SUBGROUP_NAME>      (<= 12 chars so Col 2 renders without truncation)
+#   grp|<SUBGROUP_NAME>
 #   chk|<LABEL>|<SCRIPT>|<HINT>
 #   act|<LABEL>|<SCRIPT [ARGS]>|<HINT>
 
@@ -65,7 +65,7 @@ cat|SYS|SYS|System
 grp|Status & Log
 act|SD File Browser (+Hid)|viewer.sh all all|Explore all SD files, hidden & logs
 act|Browse All DCIM Shots|viewer.sh dcim img|View camera & 7Hack photos newest first
-act|Camera Status|status.sh|FW, battery, RAM & free SD MB
+act|Camera Status|status.sh|Firmware, battery, display, storage and hardware
 act|Save Logs to SD|save_logs.sh|Dump dmesg & 7h logs to card
 act|Stop Active Job|stop_job.sh|Cancel running capture/stack & clear busy status
 grp|Safety & Info

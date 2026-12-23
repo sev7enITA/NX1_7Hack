@@ -1,20 +1,7 @@
 /*
- * 7h-menu - Sony Alpha style 3-column hierarchical EFL menu for Samsung NX1 (7Hack v1.0.2).
- * Dynamically linked against NX1 libc 2.13 + EFL 1.7.99 (softfp ABI, zero pthreads).
- *
- * Navigation & Scrolling:
- *   - Hardware evdev reader (/dev/event0, /dev/event1): D-Pad UP/DOWN/LEFT/RIGHT,
- *     Command Dials JOG1/JOG2/JOG3 CW/CCW, OK, MENU/S1/PB/DEL (non-blocking, zero EVIOCGRAB)
- *   - Touch drag-scroll (/dev/event2): vertical slide on Col 3 scrolls without false tap
- *   - X11 Ecore_Event_Key fallback: ELM_WIN_DIALOG_BASIC + focused window + NX1 KP/arrow keysyms
- *   - Bottom bar: UP / DN step buttons (always active) + CLOSE
- *
- * Layout (720 x 480):
- *   Top bar    (y=0..44)    : Category > Sub-group breadcrumb + item counter + version
- *   Col 1 rail (x=0..84)    : 8 color-coded Sony categories (24x24 icon + crisp label)
- *   Col 2 sub  (x=84..228)  : Up to 6 numbered sub-groups per category ([1]..[6])
- *   Col 3 rows (x=228..720) : 6 spacious rows with title, hint, live ON/OFF or >, + scrollbar
- *   Bottom bar (y=424..480) : UP / DN navigation, live toggle status, CLOSE
+ * 7Hack full-screen EFL menu and read-only status panel for Samsung NX1.
+ * Touch opens a category or group, taps a command and scrolls the command list.
+ * The directional pad and command dials use the same selection state.
  */
 #define _GNU_SOURCE
 #include "nx7_ui.h"
@@ -80,19 +67,22 @@ extern int ECORE_EVENT_KEY_DOWN;
 
 #define SCR_W       720
 #define SCR_H       480
-#define TOP_H       44
-#define BOT_Y       424
-#define RAIL_W      84
-#define SUB_X       84
-#define SUB_W       144
-#define ITEM_X      228
-#define ITEM_W      (SCR_W - ITEM_X)
-#define CAT_H       47
-#define ROW_H       63
+#define TOP_H       54
+#define BOT_Y       420
+#define GRID_X      16
+#define GRID_Y      65
+#define GRID_W      338
+#define GRID_H      78
+#define GRID_DX     350
+#define GRID_DY     88
+#define ITEM_X      16
+#define ITEM_W      680
+#define ROW_H       88
+#define STATUS_FIELDS 16
 #define MAX_CATS    8
 #define MAX_GRPS    6
 #define MAX_ITEMS   16
-#define VIS_ROWS    6
+#define VIS_ROWS    4
 
 enum {
     ACT_NONE = 0,
@@ -107,9 +97,11 @@ enum {
     ACT_EXIT
 };
 
+enum { NAV_TOUCH = 2, NAV_TOUCH_SCROLL };
+
 typedef struct {
     char label[40];
-    char hint[48];
+    char hint[96];
     char script[96];
     int  is_chk;
     int  enabled;
@@ -167,6 +159,12 @@ static struct {
     int exited;
     int nav_steps;
     int show_help;
+    Evas_Object *cat_hits[MAX_CATS];
+    Evas_Object *group_hits[MAX_GRPS];
+    Evas_Object *row_hits[VIS_ROWS];
+    int status_mode;
+    int status_page;
+    const char *status_values[STATUS_FIELDS];
 } UI;
 
 static const char *busy_file_path(void)
@@ -677,163 +675,150 @@ static void build_item_help(const menu_item_t *it, char *out, size_t outsz)
              it->script);
 }
 
+static void show_hits(Evas_Object *const *hits, int capacity, int count)
+{
+    for (int i = 0; i < capacity; i++) {
+        if (!hits[i]) continue;
+        if (i < count) evas_object_show(hits[i]);
+        else evas_object_hide(hits[i]);
+    }
+}
+
+static void grid_area(int index, int *x, int *y)
+{
+    *x = GRID_X + (index % 2) * GRID_DX;
+    *y = GRID_Y + (index / 2) * GRID_DY;
+}
+
+static void draw_card(int index, const char *label, const char *detail, uint32_t accent,
+                      int selected)
+{
+    int x, y;
+    grid_area(index, &x, &y);
+    ui_pill_aa(UI.fb, SCR_W, SCR_H, x, y, GRID_W, GRID_H, 10,
+               selected ? 0xFF382A22U : UI_COL_PANEL, selected ? accent : UI_COL_BORDER);
+    ui_rect_fill(UI.fb, SCR_W, SCR_H, x + 1, y + 15, 4, GRID_H - 30, accent);
+    ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_lg, x + 18, y + 13, label,
+                    GRID_W - 36, UI_COL_TEXT);
+    ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_md, x + 18, y + 48, detail,
+                    GRID_W - 36, UI_COL_MUTED);
+}
+
+static void draw_footer_button(int x, int w, const char *label, uint32_t color)
+{
+    ui_pill_aa(UI.fb, SCR_W, SCR_H, x, BOT_Y + 5, w, SCR_H - BOT_Y - 10, 8,
+               UI_COL_PANEL, color);
+    ui_aa_text_center(UI.fb, SCR_W, SCR_H, &nx7_font_md, x + w / 2, BOT_Y + 21,
+                      label, UI_COL_TEXT);
+}
+
+static void draw_frame(const char *title, const char *detail, uint32_t accent)
+{
+    ui_fill(UI.fb, SCR_W, SCR_H, 0xFF101216U);
+    ui_rect_fill(UI.fb, SCR_W, SCR_H, 0, 0, SCR_W, TOP_H, UI_COL_TOPBAR);
+    ui_rect_fill(UI.fb, SCR_W, SCR_H, 0, TOP_H - 2, SCR_W, 2, accent);
+    ui_rect_fill(UI.fb, SCR_W, SCR_H, 0, BOT_Y, SCR_W, SCR_H - BOT_Y, UI_COL_TOPBAR);
+    ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_lg, 17, 15, title, 465, UI_COL_TEXT);
+    ui_aa_text_right(UI.fb, SCR_W, SCR_H, &nx7_font_md, SCR_W - 16, 19, detail, UI_COL_AMBER);
+}
+
+static void draw_status(void)
+{
+    static const char *const labels[STATUS_FIELDS] = {
+        "7Hack", "Samsung firmware", "Battery", "Display output",
+        "SD free", "Internal space free", "Memory free", "Uptime",
+        "CPU frequency", "CPU governor", "CPU temperature", "Load average (1 min)",
+        "SD capacity", "Enabled startup actions", "7Hack job", "Camera model"
+    };
+    int offset = UI.status_page * (STATUS_FIELDS / 2);
+    draw_frame("Camera Status", UI.status_page ? "Hardware  2/2" : "Overview  1/2", UI_COL_CYAN);
+    for (int i = 0; i < STATUS_FIELDS / 2; i++) {
+        const char *value = UI.status_values[offset + i];
+        draw_card(i, labels[offset + i], value && *value ? value : "Unavailable", UI_COL_CYAN, 0);
+    }
+    draw_footer_button(8, 152, "Overview", UI.status_page ? UI_COL_BORDER : UI_COL_CYAN);
+    draw_footer_button(168, 152, "Hardware", UI.status_page ? UI_COL_CYAN : UI_COL_BORDER);
+    draw_footer_button(590, 122, "Close", UI_COL_AMBER);
+}
+
 static void render_ui(void)
 {
-    int i;
     menu_cat_t *cat;
     menu_grp_t *grp;
-    char crumb[80], cnt_buf[40];
-    int has_sb, row_w, pill_x;
+    char title[80], detail[56];
+    int visible;
+
+    if (UI.status_mode) {
+        draw_status();
+        goto present;
+    }
 
     clamp_nav();
     cat = &UI.cats[UI.cur_cat];
     grp = &cat->grps[UI.cur_grp];
-    has_sb = (grp->nitems > VIS_ROWS);
-    row_w  = has_sb ? (ITEM_W - 10) : (ITEM_W - 4);
-    pill_x = has_sb ? (SCR_W - 82) : (SCR_W - 78);
+    visible = grp->nitems - UI.scroll_top;
+    if (visible > VIS_ROWS) visible = VIS_ROWS;
 
-    /* 1. Backgrounds & layout dividers */
-    ui_fill(UI.fb, SCR_W, SCR_H, UI_COL_BG);
-    ui_rect_fill(UI.fb, SCR_W, SCR_H, 0, 0, SCR_W, TOP_H, UI_COL_TOPBAR);
-    ui_rect_fill(UI.fb, SCR_W, SCR_H, 0, TOP_H, RAIL_W, BOT_Y - TOP_H, UI_COL_RAIL);
-    ui_rect_fill(UI.fb, SCR_W, SCR_H, SUB_X, TOP_H, SUB_W, BOT_Y - TOP_H, UI_COL_SUBCOL);
-    ui_rect_fill(UI.fb, SCR_W, SCR_H, ITEM_X, TOP_H, ITEM_W, BOT_Y - TOP_H, UI_COL_PANEL);
-    ui_rect_fill(UI.fb, SCR_W, SCR_H, 0, BOT_Y, SCR_W, SCR_H - BOT_Y, UI_COL_TOPBAR);
+    show_hits(UI.cat_hits, MAX_CATS, UI.active_col == 0 ? UI.ncats : 0);
+    show_hits(UI.group_hits, MAX_GRPS, UI.active_col == 1 ? cat->ngrps : 0);
+    show_hits(UI.row_hits, VIS_ROWS, UI.active_col == 2 ? visible : 0);
 
-    ui_rect_fill(UI.fb, SCR_W, SCR_H, 0, TOP_H - 2, SCR_W, 2, cat->color);
-    ui_vline(UI.fb, SCR_W, SCR_H, RAIL_W - 1, TOP_H, BOT_Y - TOP_H, UI_COL_BORDER);
-    ui_vline(UI.fb, SCR_W, SCR_H, ITEM_X - 1, TOP_H, BOT_Y - TOP_H, UI_COL_BORDER);
-    ui_hline(UI.fb, SCR_W, SCR_H, 0, BOT_Y, SCR_W, UI_COL_BORDER);
-
-    /* 2. Top breadcrumb & counter */
-    snprintf(crumb, sizeof crumb, "%s > %s", cat->full_title, grp->nitems > 0 ? grp->name : "");
-    ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_lg, 14, 13, crumb, 470, UI_COL_TEXT);
-    snprintf(cnt_buf, sizeof cnt_buf, "%d/%d   7H v%s",
-             grp->nitems > 0 ? UI.cur_item + 1 : 0, grp->nitems, NX7_VERSION);
-    ui_aa_text_right(UI.fb, SCR_W, SCR_H, &nx7_font_md, SCR_W - 14, 14, cnt_buf, UI_COL_AMBER);
-
-    /* 3. Column 1: 8 Sony Category Tabs */
-    for (i = 0; i < UI.ncats; i++) {
-        int cy = TOP_H + i * CAT_H;
-        int sel = (i == UI.cur_cat);
-        uint32_t tab_bg = sel ? ((UI.active_col == 0) ? 0xFF3A2A20U : 0xFF282E38U) : UI_COL_RAIL;
-        uint32_t ico_col = sel ? UI_COL_TEXT : UI.cats[i].color;
-        if (sel) {
-            ui_rrect_fill(UI.fb, SCR_W, SCR_H, 2, cy + 1, RAIL_W - 5, CAT_H - 3, 5, tab_bg);
-            ui_rrect_fill(UI.fb, SCR_W, SCR_H, 2, cy + 3, 5, CAT_H - 7, 2, UI.cats[i].color);
-            if (UI.active_col == 0)
-                ui_rrect_stroke(UI.fb, SCR_W, SCR_H, 2, cy + 1, RAIL_W - 5, CAT_H - 3, 5, 2, UI_COL_SEL_BORDER);
-        } else {
-            ui_rect_fill(UI.fb, SCR_W, SCR_H, 0, cy, RAIL_W - 1, CAT_H - 1, tab_bg);
+    if (UI.active_col == 0) {
+        snprintf(detail, sizeof detail, "v%s", NX7_VERSION);
+        draw_frame("7Hack", detail, UI_COL_AMBER);
+        for (int i = 0; i < UI.ncats; i++) {
+            snprintf(detail, sizeof detail, "%d groups", UI.cats[i].ngrps);
+            draw_card(i, UI.cats[i].full_title, detail, UI.cats[i].color, i == UI.cur_cat);
         }
-        ui_draw_icon24_aa(UI.fb, SCR_W, SCR_H, 30, cy + 4, UI.cats[i].icon_id, ico_col);
-        ui_aa_text_center(UI.fb, SCR_W, SCR_H, &nx7_font_sm, RAIL_W / 2, cy + 31,
-                          UI.cats[i].short_label, sel ? UI_COL_TEXT : UI_COL_MUTED);
-        ui_hline(UI.fb, SCR_W, SCR_H, 6, cy + CAT_H - 1, RAIL_W - 12, 0xFF1E222AU);
-    }
-
-    /* 4. Column 2: Numbered Sub-groups */
-    for (i = 0; i < cat->ngrps; i++) {
-        int gy = TOP_H + i * ROW_H;
-        int sel = (i == UI.cur_grp);
-        char num[16];
-        if (sel) {
-            ui_rrect_fill(UI.fb, SCR_W, SCR_H, SUB_X + 2, gy + 2, SUB_W - 5, ROW_H - 5, 5,
-                          (UI.active_col == 1) ? 0xFF3A2A20U : 0xFF272E3AU);
-            ui_rrect_fill(UI.fb, SCR_W, SCR_H, SUB_X + 2, gy + 4, 3, ROW_H - 9, 1, cat->color);
-            if (UI.active_col == 1)
-                ui_rrect_stroke(UI.fb, SCR_W, SCR_H, SUB_X + 2, gy + 2, SUB_W - 5, ROW_H - 5, 5, 2, UI_COL_SEL_BORDER);
-        } else {
-            ui_rect_fill(UI.fb, SCR_W, SCR_H, SUB_X, gy, SUB_W - 1, ROW_H - 1, UI_COL_SUBCOL);
+    } else if (UI.active_col == 1) {
+        draw_frame(cat->full_title, "Groups", cat->color);
+        for (int i = 0; i < cat->ngrps; i++) {
+            snprintf(detail, sizeof detail, "%d actions", cat->grps[i].nitems);
+            draw_card(i, cat->grps[i].name, detail, cat->color, i == UI.cur_grp);
         }
-        snprintf(num, sizeof num, "%d", i + 1);
-        ui_pill_aa(UI.fb, SCR_W, SCR_H, SUB_X + 8, gy + 19, 23, 24, 5,
-                   sel ? cat->color : 0xFF2A313DU, sel ? cat->color : UI_COL_BORDER);
-        ui_aa_text_center(UI.fb, SCR_W, SCR_H, &nx7_font_md, SUB_X + 19, gy + 24, num, UI_COL_TEXT);
-        ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_md, SUB_X + 36, gy + 23, cat->grps[i].name,
-                        SUB_W - 41, sel ? UI_COL_TEXT : UI_COL_MUTED);
-        ui_hline(UI.fb, SCR_W, SCR_H, SUB_X + 8, gy + ROW_H - 1, SUB_W - 16, 0xFF232933U);
-    }
-
-    /* 5. Column 3: Visible Items (6 rows max) */
-    for (i = 0; i < VIS_ROWS; i++) {
-        int idx = UI.scroll_top + i;
-        int ry = TOP_H + i * ROW_H;
-        if (idx >= grp->nitems) break;
-        menu_item_t *it = &grp->items[idx];
-        int sel = (idx == UI.cur_item);
-        uint32_t row_bg = sel ? ((UI.active_col == 2) ? UI_COL_SEL : 0xFF3A281CU)
-                              : ((i & 1) ? UI_COL_ROW_ALT : UI_COL_PANEL);
-
-        if (sel && UI.active_col == 2) {
-            ui_rrect_grad_v(UI.fb, SCR_W, SCR_H, ITEM_X + 4, ry + 3, row_w - 4, ROW_H - 6, 6, 0xFFE85C12U, 0xFFC43F08U);
-            ui_rrect_stroke(UI.fb, SCR_W, SCR_H, ITEM_X + 4, ry + 3, row_w - 4, ROW_H - 6, 6, 2, UI_COL_SEL_BORDER);
-        } else if (sel) {
-            ui_rrect_fill(UI.fb, SCR_W, SCR_H, ITEM_X + 4, ry + 3, row_w - 4, ROW_H - 6, 6, row_bg);
-            ui_rrect_stroke(UI.fb, SCR_W, SCR_H, ITEM_X + 4, ry + 3, row_w - 4, ROW_H - 6, 6, 2, UI_COL_AMBER);
-        } else {
-            ui_rrect_fill(UI.fb, SCR_W, SCR_H, ITEM_X + 4, ry + 2, row_w - 4, ROW_H - 4, 4, row_bg);
-            ui_hline(UI.fb, SCR_W, SCR_H, ITEM_X + 10, ry + ROW_H - 1, row_w - 16, 0xFF282F3AU);
+    } else {
+        snprintf(title, sizeof title, "%s / %s", cat->full_title, grp->name);
+        snprintf(detail, sizeof detail, "%d / %d", grp->nitems ? UI.cur_item + 1 : 0, grp->nitems);
+        draw_frame(title, detail, cat->color);
+        for (int i = 0; i < visible; i++) {
+            int index = UI.scroll_top + i;
+            int y = GRID_Y + i * ROW_H;
+            int selected = index == UI.cur_item;
+            menu_item_t *it = &grp->items[index];
+            ui_pill_aa(UI.fb, SCR_W, SCR_H, ITEM_X, y, ITEM_W, GRID_H, 9,
+                       selected ? 0xFF382A22U : UI_COL_PANEL,
+                       selected ? UI_COL_AMBER : UI_COL_BORDER);
+            ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_lg, ITEM_X + 18, y + 13,
+                            it->label, ITEM_W - 120, UI_COL_TEXT);
+            ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_md, ITEM_X + 18, y + 47,
+                            it->hint, ITEM_W - 120, UI_COL_MUTED);
+            if (it->is_chk) {
+                uint32_t color = it->enabled ? UI_COL_ON_FG : UI_COL_OFF_FG;
+                ui_pill_aa(UI.fb, SCR_W, SCR_H, ITEM_X + ITEM_W - 91, y + 19, 70, 40, 8,
+                           it->enabled ? UI_COL_ON_BG : UI_COL_OFF_BG, color);
+                ui_aa_text_center(UI.fb, SCR_W, SCR_H, &nx7_font_md, ITEM_X + ITEM_W - 56,
+                                  y + 32, it->enabled ? "ON" : "OFF", color);
+            } else {
+                ui_aa_text_right(UI.fb, SCR_W, SCR_H, &nx7_font_lg, ITEM_X + ITEM_W - 22,
+                                 y + 26, ">", UI_COL_AMBER);
+            }
         }
-
-        ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_lg, ITEM_X + 16, ry + 11, it->label, row_w - 102, UI_COL_TEXT);
-        if (it->hint[0]) {
-            ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_sm, ITEM_X + 17, ry + 39, it->hint, row_w - 104,
-                            sel ? 0xFFFFE5D0U : UI_COL_MUTED);
-        }
-
-        if (it->is_chk) {
-            uint32_t pbg = it->enabled ? UI_COL_ON_BG : UI_COL_OFF_BG;
-            uint32_t pbd = it->enabled ? UI_COL_ON_FG : UI_COL_OFF_FG;
-            const char *st = it->enabled ? "ON" : "OFF";
-            ui_pill_aa(UI.fb, SCR_W, SCR_H, pill_x, ry + 17, 64, 28, 7, pbg, pbd);
-            ui_aa_text_center(UI.fb, SCR_W, SCR_H, &nx7_font_sm, pill_x + 32, ry + 26, st, pbd);
-        } else {
-            ui_aa_text(UI.fb, SCR_W, SCR_H, &nx7_font_lg, ITEM_X + row_w - 24, ry + 22, ">",
-                       sel ? UI_COL_TEXT : UI_COL_AMBER);
+        if (grp->nitems > VIS_ROWS) {
+            int track = VIS_ROWS * ROW_H - 10;
+            int thumb = track * VIS_ROWS / grp->nitems;
+            int y = GRID_Y + (track - thumb) * UI.scroll_top / (grp->nitems - VIS_ROWS);
+            ui_rrect_fill(UI.fb, SCR_W, SCR_H, 706, GRID_Y, 5, track, 2, UI_COL_BORDER);
+            ui_rrect_fill(UI.fb, SCR_W, SCR_H, 706, y, 5, thumb, 2, UI_COL_AMBER);
         }
     }
 
-    /* 5b. Right-edge scrollbar when Col 3 has > VIS_ROWS items */
-    if (has_sb) {
-        int track_y = TOP_H + 4;
-        int track_h = BOT_Y - TOP_H - 8;
-        int thumb_h = (track_h * VIS_ROWS) / grp->nitems;
-        int max_scroll = grp->nitems - VIS_ROWS;
-        int thumb_y;
-        if (thumb_h < 28) thumb_h = 28;
-        thumb_y = track_y + ((max_scroll > 0) ? ((track_h - thumb_h) * UI.scroll_top) / max_scroll : 0);
-        ui_rrect_fill(UI.fb, SCR_W, SCR_H, SCR_W - 6, track_y, 4, track_h, 2, 0xFF252C36U);
-        ui_rrect_fill(UI.fb, SCR_W, SCR_H, SCR_W - 6, thumb_y, 4, thumb_h, 2, UI_COL_AMBER);
-    }
-
-    /* 6. Bottom Bar: UP/DN, Hint/Status, ? GUIDE, CLOSE */
-    {
-        ui_pill_aa(UI.fb, SCR_W, SCR_H, 8, BOT_Y + 7, 74, 42, 7, 0xFF253042U, UI_COL_CYAN);
-        ui_aa_text_center(UI.fb, SCR_W, SCR_H, &nx7_font_md, 45, BOT_Y + 21, "UP", UI_COL_TEXT);
-
-        ui_pill_aa(UI.fb, SCR_W, SCR_H, 88, BOT_Y + 7, 74, 42, 7, 0xFF253042U, UI_COL_CYAN);
-        ui_aa_text_center(UI.fb, SCR_W, SCR_H, &nx7_font_md, 125, BOT_Y + 21, "DN", UI_COL_TEXT);
-
-        if (UI.status_msg[0]) {
-            ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_sm, 172, BOT_Y + 22, UI.status_msg, 316, UI_COL_ON_FG);
-        } else if (UI.busy_msg[0]) {
-            ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_sm, 172, BOT_Y + 22, UI.busy_msg, 316, UI_COL_AMBER);
-        } else {
-            char nav_info[80];
-            int total_pg = (grp->nitems + VIS_ROWS - 1) / VIS_ROWS;
-            int cur_pg = (UI.cur_item / VIS_ROWS) + 1;
-            if (total_pg < 1) total_pg = 1;
-            snprintf(nav_info, sizeof nav_info, "Pg %d/%d | Dial/Pad | OK:Run | DEL:Guide", cur_pg, total_pg);
-            ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_sm, 172, BOT_Y + 22, nav_info, 316, UI_COL_MUTED);
-        }
-
-        ui_pill_aa(UI.fb, SCR_W, SCR_H, SCR_W - 224, BOT_Y + 7, 96, 42, 7, 0xFF1A2838U, UI_COL_CYAN);
-        ui_aa_text_center(UI.fb, SCR_W, SCR_H, &nx7_font_md, SCR_W - 176, BOT_Y + 21, "? GUIDE", UI_COL_AMBER);
-
-        ui_pill_aa(UI.fb, SCR_W, SCR_H, SCR_W - 122, BOT_Y + 7, 114, 42, 8, 0xFF3A1B1BU, 0xFFE5534BU);
-        ui_aa_text_center(UI.fb, SCR_W, SCR_H, &nx7_font_lg, SCR_W - 65, BOT_Y + 19, "CLOSE", UI_COL_TEXT);
-    }
+    draw_footer_button(8, 84, UI.active_col ? "Back" : "Close", UI_COL_AMBER);
+    draw_footer_button(100, 84, "Up", UI_COL_BORDER);
+    draw_footer_button(192, 84, "Down", UI_COL_BORDER);
+    ui_aa_text_clip(UI.fb, SCR_W, SCR_H, &nx7_font_sm, 288, BOT_Y + 23,
+                    UI.status_msg[0] ? UI.status_msg : UI.busy_msg, 187, UI_COL_AMBER);
+    if (UI.active_col) draw_footer_button(482, 100, "Close", UI_COL_AMBER);
+    draw_footer_button(590, 122, UI.active_col == 2 ? "Guide" : "Open", UI_COL_CYAN);
 
     /* 7. Optional Interactive Field Guide Modal */
     if (UI.show_help && grp->nitems > 0) {
@@ -861,9 +846,10 @@ static void render_ui(void)
 
         ui_hline(UI.fb, SCR_W, SCR_H, mx + 20, my + mh - 42, mw - 40, UI_COL_BORDER);
         ui_aa_text_center(UI.fb, SCR_W, SCR_H, &nx7_font_sm, mx + mw / 2, my + mh - 28,
-                          "OK / MENU / Tap anywhere to close   |   DEL / FN / AEL: Help", UI_COL_AMBER);
+                          "OK / MENU / Back to close   |   DEL / FN / AEL: Help", UI_COL_AMBER);
     }
 
+present:
     if (UI.img) {
         ui_premultiply_fb(UI.fb, (size_t)SCR_W * (size_t)SCR_H);
         evas_object_image_data_update_add(UI.img, 0, 0, SCR_W, SCR_H);
@@ -1068,7 +1054,7 @@ static void nav_action(int act, int src)
     menu_cat_t *c;
     menu_grp_t *g;
 
-    if (act == ACT_NONE || UI.ncats <= 0) return;
+    if (act == ACT_NONE || (!UI.status_mode && UI.ncats <= 0)) return;
 
     if (!UI.headless) {
         now = now_ms();
@@ -1082,6 +1068,20 @@ static void nav_action(int act, int src)
     }
     UI.nav_steps++;
 
+    if (UI.status_mode) {
+        if (act == ACT_EXIT) {
+            UI.exited = 1;
+            if (!UI.headless) elm_exit();
+        } else if (act == ACT_LEFT || act == ACT_UP || act == ACT_DIAL_UP) {
+            UI.status_page = 0;
+            if (!UI.headless) render_ui();
+        } else if (act == ACT_RIGHT || act == ACT_DOWN || act == ACT_DIAL_DOWN) {
+            UI.status_page = 1;
+            if (!UI.headless) render_ui();
+        }
+        return;
+    }
+
     if (UI.show_help) {
         UI.show_help = 0;
         if (!UI.headless) render_ui();
@@ -1089,6 +1089,7 @@ static void nav_action(int act, int src)
     }
 
     if (act == ACT_HELP) {
+        if (UI.active_col != 2 || UI.cats[UI.cur_cat].grps[UI.cur_grp].nitems == 0) return;
         UI.show_help = 1;
         if (!UI.headless) render_ui();
         return;
@@ -1102,6 +1103,9 @@ static void nav_action(int act, int src)
 
     c = &UI.cats[UI.cur_cat];
     g = (c->ngrps > 0) ? &c->grps[UI.cur_grp] : NULL;
+    if (src == NAV_TOUCH_SCROLL && (!g || (act == ACT_UP && UI.cur_item == 0) ||
+                                  (act == ACT_DOWN && UI.cur_item + 1 >= g->nitems)))
+        return;
 
     switch (act) {
     case ACT_LEFT:
@@ -1287,7 +1291,8 @@ static void process_touch_ev(const struct input_event *ev)
             UI.touch_anchor_y = UI.touch_y;
         }
     } else if (ev->type == EV_SYN && ev->code == SYN_REPORT && UI.touch_down) {
-        if (!UI.touch_in_col3 && UI.touch_x >= ITEM_X && UI.touch_y >= TOP_H && UI.touch_y < BOT_Y) {
+        if (UI.active_col == 2 && !UI.show_help && !UI.status_mode &&
+            !UI.touch_in_col3 && UI.touch_x >= ITEM_X && UI.touch_y >= TOP_H && UI.touch_y < BOT_Y) {
             UI.touch_in_col3 = 1;
             UI.touch_anchor_y = UI.touch_y;
         }
@@ -1296,11 +1301,11 @@ static void process_touch_ev(const struct input_event *ev)
             if (dy <= -48) {
                 UI.touch_dragged = 1;
                 UI.touch_anchor_y = UI.touch_y;
-                nav_action(ACT_DOWN, 2);
+                nav_action(ACT_DOWN, NAV_TOUCH_SCROLL);
             } else if (dy >= 48) {
                 UI.touch_dragged = 1;
                 UI.touch_anchor_y = UI.touch_y;
-                nav_action(ACT_UP, 2);
+                nav_action(ACT_UP, NAV_TOUCH_SCROLL);
             }
         }
     }
@@ -1429,8 +1434,8 @@ static void on_hit_row_down(void *data, Evas *e, Evas_Object *obj, void *ev)
 static void on_hit_row_up(void *data, Evas *e, Evas_Object *obj, void *ev)
 {
     int row = (int)(intptr_t)data;
-    int idx = UI.scroll_top + row;
-    menu_grp_t *g = &UI.cats[UI.cur_cat].grps[UI.cur_grp];
+    int idx;
+    menu_grp_t *g;
     (void)e; (void)obj; (void)ev;
     drain_touch_fd();
     if (UI.show_help) {
@@ -1440,37 +1445,50 @@ static void on_hit_row_up(void *data, Evas *e, Evas_Object *obj, void *ev)
         render_ui();
         return;
     }
+    idx = UI.scroll_top + row;
+    g = &UI.cats[UI.cur_cat].grps[UI.cur_grp];
     if (!UI.touch_dragged && UI.down_row == row && idx >= 0 && idx < g->nitems) {
         UI.cur_item = idx;
         UI.active_col = 2;
-        activate_current_item();
+        nav_action(ACT_OK, NAV_TOUCH);
     }
     UI.down_row = -1;
     UI.touch_dragged = 0;
 }
 
+static void on_hit_back(void *d, Evas *e, Evas_Object *o, void *ev)
+{
+    (void)d; (void)e; (void)o; (void)ev;
+    nav_action(UI.active_col ? ACT_LEFT : ACT_EXIT, NAV_TOUCH);
+}
+
 static void on_hit_up(void *d, Evas *e, Evas_Object *o, void *ev)
 {
     (void)d; (void)e; (void)o; (void)ev;
-    nav_action(ACT_UP, 2);
+    nav_action(ACT_UP, NAV_TOUCH);
 }
 
 static void on_hit_dn(void *d, Evas *e, Evas_Object *o, void *ev)
 {
     (void)d; (void)e; (void)o; (void)ev;
-    nav_action(ACT_DOWN, 2);
+    nav_action(ACT_DOWN, NAV_TOUCH);
 }
 
 static void on_hit_help(void *d, Evas *e, Evas_Object *o, void *ev)
 {
     (void)d; (void)e; (void)o; (void)ev;
-    nav_action(ACT_HELP, 2);
+    nav_action(UI.active_col == 2 ? ACT_HELP : ACT_OK, NAV_TOUCH);
 }
 
 static void on_hit_close(void *d, Evas *e, Evas_Object *o, void *ev)
 {
     (void)d; (void)e; (void)o; (void)ev;
-    nav_action(ACT_EXIT, 2);
+    nav_action(ACT_EXIT, NAV_TOUCH);
+}
+
+static void on_hit_close_detail(void *d, Evas *e, Evas_Object *o, void *ev)
+{
+    if (UI.active_col) on_hit_close(d, e, o, ev);
 }
 
 static int key_is(const char *k, const char *kn, const char *s)
@@ -1525,7 +1543,7 @@ int main(int argc, char **argv)
 
     memset(&UI, 0, sizeof UI);
     snprintf(UI.scripts_dir, sizeof UI.scripts_dir, "/opt/usr/7hack/scripts");
-    UI.active_col = 2;
+    UI.active_col = 0;
     UI.lock_fd = -1;
     for (i = 0; i < 4; i++) UI.ev_fds[i] = -1;
     UI.touch_fd = -1;
@@ -1538,8 +1556,25 @@ int main(int argc, char **argv)
         return 0;
     }
 
+
+    if (argc > 1 && (!strcmp(argv[1], "--status") || !strcmp(argv[1], "--test-render-status"))) {
+        int test = !strcmp(argv[1], "--test-render-status");
+        int first = test ? 4 : 2;
+        if (test && argc < first) return 2;
+        UI.status_mode = 1;
+        for (i = 0; i < STATUS_FIELDS && first + i < argc; i++)
+            UI.status_values[i] = argv[first + i];
+        if (test) {
+            UI.status_page = atoi(argv[3]) == 1;
+            render_ui();
+            return ui_write_ppm(argv[2], UI.fb, SCR_W, SCR_H) < 0;
+        }
+    }
+
     if (argc >= 4 && (!strcmp(argv[1], "--test-render") || !strcmp(argv[1], "--test-render-help"))) {
         cfg_path = argv[2];
+        UI.active_col = argc > 7 ? atoi(argv[7]) : 2;
+        if (UI.active_col < 0 || UI.active_col > 2) return 2;
         if (!strcmp(argv[1], "--test-render-help")) UI.show_help = 1;
         if (argc > 4) UI.cur_cat = atoi(argv[4]);
         if (argc > 5) UI.cur_grp = atoi(argv[5]);
@@ -1580,8 +1615,8 @@ int main(int argc, char **argv)
         return 0;
     }
 
-    if (argc > 1 && argv[1][0]) cfg_path = argv[1];
-    if (argc > 2 && argv[2][0]) {
+    if (!UI.status_mode && argc > 1 && argv[1][0]) cfg_path = argv[1];
+    if (!UI.status_mode && argc > 2 && argv[2][0]) {
         snprintf(UI.scripts_dir, sizeof UI.scripts_dir, "%s", argv[2]);
     } else {
         const char *slash = strrchr(cfg_path, '/');
@@ -1606,7 +1641,7 @@ int main(int argc, char **argv)
         }
     }
 
-    if (parse_menu(cfg_path) < 0) {
+    if (!UI.status_mode && parse_menu(cfg_path) < 0) {
         fprintf(stderr, "7h-menu: invalid menu %s\n", cfg_path);
         unlink("/tmp/7h-menu.pid");
         if (UI.lock_fd >= 0) close(UI.lock_fd);
@@ -1644,21 +1679,34 @@ int main(int argc, char **argv)
     evas_object_show(UI.img);
     elm_win_resize_object_add(UI.win, UI.img);
 
-    render_ui();
-
-    for (i = 0; i < MAX_CATS; i++)
-        add_hit_zone(evas, 0, TOP_H + i * CAT_H, RAIL_W, CAT_H, on_hit_cat, i);
-    for (i = 0; i < MAX_GRPS; i++)
-        add_hit_zone(evas, SUB_X, TOP_H + i * ROW_H, SUB_W, ROW_H, on_hit_grp, i);
-    for (i = 0; i < VIS_ROWS; i++) {
-        Evas_Object *r = add_hit_zone(evas, ITEM_X, TOP_H + i * ROW_H, ITEM_W, ROW_H, on_hit_row_down, i);
-        evas_object_event_callback_add(r, EVAS_CALLBACK_MOUSE_UP, on_hit_row_up, (void *)(intptr_t)i);
+    if (UI.status_mode) {
+        add_hit_zone(evas, 8, BOT_Y + 5, 152, 50, on_hit_up, 0);
+        add_hit_zone(evas, 168, BOT_Y + 5, 152, 50, on_hit_dn, 0);
+        add_hit_zone(evas, 590, BOT_Y + 5, 122, 50, on_hit_close, 0);
+    } else {
+        int x, y;
+        for (i = 0; i < MAX_CATS; i++) {
+            grid_area(i, &x, &y);
+            UI.cat_hits[i] = add_hit_zone(evas, x, y, GRID_W, GRID_H, on_hit_cat, i);
+        }
+        for (i = 0; i < MAX_GRPS; i++) {
+            grid_area(i, &x, &y);
+            UI.group_hits[i] = add_hit_zone(evas, x, y, GRID_W, GRID_H, on_hit_grp, i);
+        }
+        for (i = 0; i < VIS_ROWS; i++) {
+            Evas_Object *r = add_hit_zone(evas, ITEM_X, GRID_Y + i * ROW_H, ITEM_W, GRID_H,
+                                          on_hit_row_down, i);
+            UI.row_hits[i] = r;
+            evas_object_event_callback_add(r, EVAS_CALLBACK_MOUSE_UP, on_hit_row_up,
+                                            (void *)(intptr_t)i);
+        }
+        add_hit_zone(evas, 8, BOT_Y + 5, 84, 50, on_hit_back, 0);
+        add_hit_zone(evas, 100, BOT_Y + 5, 84, 50, on_hit_up, 0);
+        add_hit_zone(evas, 192, BOT_Y + 5, 84, 50, on_hit_dn, 0);
+        add_hit_zone(evas, 482, BOT_Y + 5, 100, 50, on_hit_close_detail, 0);
+        add_hit_zone(evas, 590, BOT_Y + 5, 122, 50, on_hit_help, 0);
     }
-
-    add_hit_zone(evas, 8, BOT_Y + 7, 74, 42, on_hit_up, 0);
-    add_hit_zone(evas, 88, BOT_Y + 7, 74, 42, on_hit_dn, 0);
-    add_hit_zone(evas, SCR_W - 224, BOT_Y + 7, 96, 42, on_hit_help, 0);
-    add_hit_zone(evas, SCR_W - 122, BOT_Y + 7, 114, 42, on_hit_close, 0);
+    render_ui();
 
     ecore_event_handler_add(ECORE_EVENT_KEY_DOWN, on_key_down, NULL);
     ecore_timer_add(0.03, on_poll_timer, NULL);
