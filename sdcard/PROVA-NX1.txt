@@ -1,6 +1,6 @@
 7Hack | Prova sul corpo
 Prima di procedere, leggi AVVERTENZE.txt nella radice della SD.
-Candidato privato per Samsung NX1 con firmware 1.41.
+Beta 2 sperimentale per Samsung NX1 con firmware 1.41.
 La scheda deve riportare 1.6.0-beta.2 in 7hack/VERSION.
 Verifica la stessa versione in System > Camera Status e About.
 Se appare una versione diversa, interrompi la prova. Questa beta

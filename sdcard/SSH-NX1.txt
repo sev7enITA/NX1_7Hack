@@ -4,7 +4,7 @@ Firmware Samsung 1.41
 1. Copia il contenuto della cartella nella radice di una SD di prova.
    Per avviare SSH, servono il file 7hack-ssh nella radice e almeno
    una chiave pubblica Ed25519 in 7hack/ssh/authorized_keys.
-   La cartella privata preparata per questo Mac contiene entrambi.
+   Il pacchetto pubblico non include questi file. SSH è disattivato.
 
 2. Avvia la NX1 a freddo e collegala alla stessa rete Wi-Fi privata
    del Mac. SSH attende il collegamento Wi-Fi per due minuti.

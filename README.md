@@ -11,6 +11,16 @@
 
 **7Hack v1.5.4 GM** is the stable release for Samsung NX1 on official firmware **1.41**. The SD package includes the offline session review tool. A physical NX1 accepted and confirmed the signed OTA from 1.5.3 after the menu, physical shutter, playback and SD JPEG checks. [Session review guide](sdcard/RIVEDI-SESSIONE.txt) · [GM test result](RELEASE-NOTES-v1.5.4.md) · [SD recovery guide](sdcard/RESTORE.txt)
 
+## Experimental 1.6.0 Beta 2
+
+[Explore the touch menu](https://fabriziodegni.com/NX1/menu-beta2.html) · [SD package, all 228 renders and checksums](https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.6.0-beta.2) · [Release notes](RELEASE-NOTES-v1.6.0-beta.2.md) · [Lab setup](docs/BETA-2-LAB.md)
+
+This experimental SD build targets NX1 firmware 1.41. It adds a touch menu, Mods, Video, JPEG result feedback and two Camera Status pages. All 98 entries were exercised in ARM emulation with simulated inputs. Shutdown, AF light, display, touch and JPEG results still require physical testing. Use a spare SD, read the [test procedure](sdcard/PROVA-NX1.txt) and keep [recovery instructions](RESTORE.md) handy.
+
+[![Beta 2 menu preview with simulated status readings](website/assets/beta2-menu.png)](https://fabriziodegni.com/NX1/menu-beta2.html)
+
+### Previous releases
+
 **7Hack 1.6.0 Beta 1** is available as a public SD-card prerelease for Samsung NX1 firmware 1.41. It adds panorama guides and export, single-shot confirmation, automatic Web Studio gallery refresh and SD diagnostics. Physical validation of this beta is pending. [Download Beta 1](https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.6.0-beta.1) · [Test and recovery guide](docs/BETA-1.6.0-IT.md) · [Research notes](docs/RICERCA-1.6.0-IT.md)
 
 A private NX1 reported 1.5.3 confirmed. The remote shutter and JPEG path fixes have an ARM emulation test. Physical SD capture with the revised shutter remains to be verified. In an earlier camera test, the live LUT overlay produced no visible change on the rear LCD. The supported test workflow uses a captured JPEG for comparison and export. See the [changelog](CHANGELOG.md) and [project wiki](https://github.com/sev7enITA/NX1_7Hack/wiki).

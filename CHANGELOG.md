@@ -2,6 +2,13 @@
 
 All notable changes to Samsung NX1 · 7Hack are documented in this file.
 
+## [1.6.0-beta.2] · 2026-12-23 · Experimental SD build
+
+- Touch-first navigation with six categories, 23 groups, 98 actions and contextual guides. Camera Status now shows Overview and Hardware pages. About identifies Fabrizio Degni as the 7Hack author.
+- Restored Mods and Video entries for framing, scopes, diagnostics and reversible experimental preferences. Added a power report, manual session pause, bounded display queries and job cancellation on a Linux power event.
+- Improved JPEG job cleanup, preset feedback, temporary preview, separate copy export and Last JPEG Result.
+- [Explore all screens](https://fabriziodegni.com/NX1/menu-beta2.html). The 104 ARM workflow checks include six expected refusals. Physical shutdown, AF light, display, touch and JPEG output still require NX1 validation. [Release notes and known limits](RELEASE-NOTES-v1.6.0-beta.2.md)
+
 ## [1.6.0-beta.1] · Public Beta 1
 
 - Rear LCD and Web Studio have centered XPan 65:24 and 21:9 guides. Panorama export makes a separate JPEG in `DCIM/1017HACK` and writes the actual pixel dimensions and normalized orientation.

@@ -189,6 +189,9 @@
 
   function applyStaticI18n() {
     document.documentElement.lang = STATE.lang;
+    $$('[data-gallery]').forEach(link => {
+      link.href = './menu-beta2.html?lang=' + STATE.lang;
+    });
     if (hasI18nKey('page_title')) document.title = tr('page_title');
     const metaDesc = $('meta[name="description"]');
     if (metaDesc && hasI18nKey('meta_desc')) metaDesc.setAttribute('content', tr('meta_desc'));
@@ -340,7 +343,7 @@
     ];
     const results = await Promise.all(
       files.map(f =>
-        fetch(`${base}/${f}?v=${f === 'features.json' ? '1.6.0-beta.1' : '1.5.1'}`).then(r => {
+        fetch(`${base}/${f}?v=${f === 'features.json' ? '1.6.0-beta.2' : '1.5.1'}`).then(r => {
           if (!r.ok) throw new Error(`HTTP ${r.status} on ${base}/${f}`);
           return r.json();
         })
