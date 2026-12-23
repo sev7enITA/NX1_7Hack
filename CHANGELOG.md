@@ -4,6 +4,7 @@ All notable changes to Samsung NX1 · 7Hack are documented in this file.
 
 ## [1.6.0-beta.2] · 2026-12-23 · Experimental SD build
 
+- English SD package refresh on 23 December 2026. All six user guides, Web Studio, capture feedback and the offline report now use English. The 28 files in `7hack/bin` and the Beta 2 version are unchanged. [Package source](https://github.com/sev7enITA/NX1_7Hack/tree/6427c43cb5cb450a58baf2b082ad61f4b27cc757) · [Updated checksums](https://github.com/sev7enITA/NX1_7Hack/releases/download/v1.6.0-beta.2/SHA256SUMS-1.6.0-beta.2.txt)
 - Touch-first navigation with six categories, 23 groups, 98 actions and contextual guides. Camera Status now shows Overview and Hardware pages. About identifies Fabrizio Degni as the 7Hack author.
 - Restored Mods and Video entries for framing, scopes, diagnostics and reversible experimental preferences. Added a power report, manual session pause, bounded display queries and job cancellation on a Linux power event.
 - Improved JPEG job cleanup, preset feedback, temporary preview, separate copy export and Last JPEG Result.
