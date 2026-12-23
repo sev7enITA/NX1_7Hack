@@ -18,6 +18,7 @@ run_stack() {
     *) return 2 ;;
   esac
   [ -n "$out" ] && [ ! -e "$out" ] || return 1
+  case "${out##*/}" in ????????[0-9]*.JPG) echo "output_name_exhausted" >&2; return 1;; esac
   JOB_OUTPUT_TMP="$out.7h-part.$$"
   case "$operation" in
     composite|nd|focus-merge) shift; set -- "$operation" "$JOB_OUTPUT_TMP" "$@" ;;
@@ -35,7 +36,7 @@ run_stack() {
   fi
   result=$?
   if [ "$result" -eq 0 ] && [ -s "$JOB_OUTPUT_TMP" ]; then
-    mv -f "$JOB_OUTPUT_TMP" "$out" || result=1
+    { [ ! -e "$out" ] && mv -f "$JOB_OUTPUT_TMP" "$out"; } || result=1
   else
     result=1
   fi
@@ -74,7 +75,9 @@ run_stack_frames() {
   frames=$1
   shift
   while IFS= read -r frame; do
-    [ -z "$frame" ] || set -- "$@" "$frame"
+    [ -n "$frame" ] || continue
+    stable_source "$frame" || { echo "source_unstable=$frame"; return 1; }
+    set -- "$@" "$frame"
   done <<EOF
 $frames
 EOF
@@ -245,7 +248,7 @@ capture_wait_jpgs() {
         2>/dev/null | sort > "$PRE_SRW"
       TRIG_OK=0
       if [ -n "$SEVENH_ST" ]; then
-        "$ST_CMD" app nx capture single >/dev/null 2>&1 && TRIG_OK=1
+        busybox timeout -s KILL 2 "$ST_CMD" app nx capture single 9>&- >/dev/null 2>&1 && TRIG_OK=1
       else
         "$D/bin/7h-ctl" st "app nx capture single" >/dev/null 2>&1 && TRIG_OK=1
       fi
@@ -258,10 +261,10 @@ capture_wait_jpgs() {
       fi
       if [ -z "$NEWF" ]; then
         if command -v job_shutter_push >/dev/null 2>&1; then
-          job_shutter_push s1 >/dev/null 2>&1
+          job_shutter_push s1 >/dev/null 2>&1 || { CW_ERR="Half press failed"; break; }
           [ "$POLL_SLEEP" = "0" ] || job_run busybox sleep 0.5 2>/dev/null
           JOB_S2=1
-          "$ST_CMD" key click s2 >/dev/null 2>&1
+          job_st key click s2 >/dev/null 2>&1 || { CW_ERR="Shutter failed"; break; }
           [ "$POLL_SLEEP" = "0" ] || job_run busybox sleep 0.25 2>/dev/null
           job_shutter_release >/dev/null 2>&1 || { CW_ERR="Shutter release could not be verified"; break; }
         else
@@ -287,5 +290,5 @@ capture_wait_jpgs() {
     CW_I=$((CW_I + 1))
   done
   rm -f "$PRE_LIST" "$CUR_LIST" "$PRE_SRW" "$CUR_SRW"
-  [ "$CW_GOT" -ge 2 ]
+  [ "$CW_GOT" -eq "$CW_N" ]
 }

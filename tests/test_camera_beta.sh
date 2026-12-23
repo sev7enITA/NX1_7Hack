@@ -285,6 +285,7 @@ export SEVENH_SD="$TMP/SD card" STACK_ARGS="$TMP/stack-args"
 mkdir -p "$SEVENH_SD/DCIM/101 PHOTO"
 first="$SEVENH_SD/DCIM/101 PHOTO/SAM 0001.JPG"
 second="$SEVENH_SD/DCIM/101 PHOTO/SAM 0002.JPG"
+printf "first frame\n" > "$first"
 touch -t 202612100200 "$first"
 cat > "$SEVENH_D/bin/7h-stack" <<'STACK'
 #!/bin/sh
@@ -314,6 +315,7 @@ check_jpeg_stacks() {
   done
 }
 check_jpeg_stacks
+printf "second frame\n" > "$second"
 touch -t 202612100201 "$second"
 check_jpeg_stacks
 echo 'PASS all six stack modes count and preserve paths containing spaces'

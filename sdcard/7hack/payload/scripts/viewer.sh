@@ -15,6 +15,7 @@ if [ ! -x "$D/bin/7h-viewer" ]; then
   exit 1
 fi
 
+monitor_sure_lcd || { echo "viewer_result=NO_LCD"; exit 1; }
 efl_begin
 "$D/bin/7h-viewer" --root "$SD_ROOT" --scope "$SCOPE" --filter "$FILTER" --sort "$SORT" 2>>"$SD_ROOT/7hack/logs/viewer.log"
 rc=$?

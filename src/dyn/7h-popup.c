@@ -86,7 +86,7 @@ static void render_busy_bar(const char *label, const char *stage, long elapsed_s
                  stage && stage[0] ? stage : "Running...");
     }
     ui_aa_text_clip(g_fb, POP_W, BUSY_H, &nx7_font_sm, 126, 13, text, POP_W - 290, UI_COL_TEXT);
-    ui_aa_text_right(g_fb, POP_W, BUSY_H, &nx7_font_sm, POP_W - 14, 13, "MENU=STOP / TAP=HIDE", UI_COL_CYAN);
+    ui_aa_text_right(g_fb, POP_W, BUSY_H, &nx7_font_sm, POP_W - 14, 13, "TAP TO HIDE", UI_COL_CYAN);
 }
 
 static int read_busy_state(const char *path, int *pid_out, long *start_out,
@@ -104,8 +104,8 @@ static int read_busy_state(const char *path, int *pid_out, long *start_out,
         while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) line[--len] = 0;
         if (!strncmp(line, "PID=", 4)) pid = atoi(line + 4);
         else if (!strncmp(line, "START=", 6)) start = atol(line + 6);
-        else if (!strncmp(line, "LABEL=", 6)) snprintf(lbl, lblsz, "%s", line + 6);
-        else if (!strncmp(line, "STAGE=", 6)) snprintf(stg, stgsz, "%s", line + 6);
+        else if (!strncmp(line, "LABEL=", 6)) snprintf(lbl, lblsz, "%.63s", line + 6);
+        else if (!strncmp(line, "STAGE=", 6)) snprintf(stg, stgsz, "%.63s", line + 6);
     }
     fclose(f);
     *pid_out = pid;

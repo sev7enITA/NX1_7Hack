@@ -17,7 +17,7 @@ case "$1" in
     TXT="Select a look. Shoot a JPEG, then Preview Latest JPEG to compare with OK. Develop Latest JPEG Copy saves to DCIM/1017HACK."
     ;;
   video)
-    TXT="LCD TOOLS: Show waveform, false color, zebras or framing guides. Use the rear LCD and select Scopes Off when done."
+    TXT="LCD TOOLS: Show waveform, false color, zebras or framing guides. Use the rear LCD and select All Overlays Off when done."
     ;;
   *)
     exit 2 ;;

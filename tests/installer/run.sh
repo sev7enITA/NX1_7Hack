@@ -12,7 +12,7 @@ ok()  { echo "PASS $*"; pass=$((pass+1)); }
 ko()  { echo "FAIL $*"; failn=$((failn+1)); }
 
 mkcam() {  # mkcam <dir> <stock|nxks2> [fw]
-  C=$1; rm -rf "$C"; mkdir -p "$C/sys/etc" "$C/sys/usr/sbin" "$C/sys/opt/usr" "$C/sys/proc" \
+  C=$1; rm -rf "$C"; mkdir -p "$C/sd/7hack/bin" "$C/sys/etc" "$C/sys/usr/sbin" "$C/sys/opt/usr" "$C/sys/proc" \
     "$C/sys/sys/block/mmcblk0/device" "$C/sys/sys/class/power_supply/battery" "$C/dev" "$C/sd/7hack"
   cp "$FIX/parttab" "$C/sys/etc/parttab"
   if [ -n "${3:-}" ]; then printf '%s\nNX1\n' "$3" > "$C/sys/etc/version.info"; else cp "$FIX/version.info" "$C/sys/etc/"; fi
@@ -36,7 +36,7 @@ mkcam() {  # mkcam <dir> <stock|nxks2> [fw]
   echo nx_cs.adj > "$C/sd/info.tg"
   # binaries the install mode copies from the SD (cross-built ones when available, else stand-ins)
   for b in 7h-ctl 7h-keys 7hack-wake 7h-vision 7h-holygrail 7h-exif 7h-precapture; do cp "$ROOT/build/bin/$b" "$C/sd/7hack/bin/" 2>/dev/null || echo "stand-in $b" > "$C/sd/7hack/bin/$b"; done
-  for b in 7h-hud 7h-stack 7h-lut3d 7h-menu 7h-popup 7h-button 7h-viewer; do cp "$ROOT/build/dyn/$b" "$C/sd/7hack/bin/" 2>/dev/null || echo "stand-in $b" > "$C/sd/7hack/bin/$b"; done
+  for b in 7h-hud 7h-stack 7h-lut3d 7h-menu 7h-popup 7h-button 7h-viewer 7h-ota-verify; do cp "$ROOT/build/dyn/$b" "$C/sd/7hack/bin/" 2>/dev/null || echo "stand-in $b" > "$C/sd/7hack/bin/$b"; done
   for b in mod_gui keyscan popup_ok popup_entry popup_timeout focus_buttons focus_stack onscreen_key shutter_to_rec mod_lapse poker; do
     cp "$ROOT/vendor/bin/$b" "$C/sd/7hack/bin/" 2>/dev/null || echo "stand-in $b" > "$C/sd/7hack/bin/$b"; done
   cp "$BB" "$C/sd/7hack/bin/busybox"
@@ -278,9 +278,9 @@ grep -q '^result=OK' $W/f/sd/7hack-backup/*/REPORT.txt 2>/dev/null && ok "boot.s
 # 7. MODE=start (v0.5): payload to /opt/usr/7hack, init run, keyscan up, no rootfs file, trigger kept armed
 startrun() {  # startrun <dir>: boot.sh MODE=start, wait for the SD start log
   C=$1; echo start > $C/sd/7hack/MODE
-  printf '#!/bin/sh\necho 7h-keys > /proc/$$/comm\nsleep 20\n' > $C/sd/7hack/bin/7h-keys
+  printf '#!/bin/sh\necho 7h-keys > /proc/$$/comm\necho $$ > /tmp/7h-keys.pid\nsleep 20\n' > $C/sd/7hack/bin/7h-keys
   for b in popup_timeout 7h-ctl onscreen_key; do printf '#!/bin/sh\nexit 0\n' > $C/sd/7hack/bin/$b; done
-  chmod +x $C/sd/7hack/bin/*; rm -f /tmp/7hack-keyscan.pid
+  chmod +x $C/sd/7hack/bin/*; rm -f /tmp/7hack-keyscan.pid /tmp/7h-keys.pid
   rmdir "$C/run-start.start-lock" 2>/dev/null || true
   H=$C/sd/7hack OPTU=$C/sys/opt/usr RUN=$C/run-start VERSION_INFO=$C/sys/etc/version.info START_SETTLE=1 FACTORY_EXIT_WAIT=0 BUTTON_WAIT=0 USB_WAIT=0 INSTALLER_SH=$SHWRAP \
     runsh $C/sd/7hack/boot.sh >/dev/null 2>&1
@@ -356,10 +356,19 @@ if [ -x "$ROOT/build/bin/7h-keys" ] && "$ROOT/build/bin/7h-keys" --version >/dev
   python3 - $K <<'PY'
 import os, struct, sys, time
 K=sys.argv[1]
-# a reader must already hold the pipes (7h-keys opened them): otherwise say it and stop instead of hanging
+# QEMU may still be starting. Retain each writer so a transient EOF cannot close the reader.
+import errno
+w=[]
 for i in range(3):
-    fd = os.open(K+'/ev%d'%i, os.O_WRONLY|os.O_NONBLOCK); os.close(fd)
-w=[open(K+'/ev%d'%i,'wb',buffering=0) for i in range(3)]
+    deadline=time.monotonic()+5
+    while True:
+        try:
+            fd=os.open(K+'/ev%d'%i,os.O_WRONLY|os.O_NONBLOCK)
+            w.append(os.fdopen(fd,'wb',buffering=0))
+            break
+        except OSError as exc:
+            if exc.errno!=errno.ENXIO or time.monotonic()>deadline: raise
+            time.sleep(.025)
 def ev(t,c,v): return struct.pack('<IIHHi',0,0,t,c,v)
 SYN,KEY,ABS=0,1,3
 SLOT,TMAJ,MTX,MTY,MTID=0x2f,0x30,0x35,0x36,0x39

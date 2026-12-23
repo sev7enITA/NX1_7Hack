@@ -1487,6 +1487,7 @@ static void process_evdev_key(const struct input_event *ev)
     case 172: case 156: if (can_ok_exit) act = ACT_FILTER; break;
     case 185: case 186: if (can_ok_exit) act = ACT_SORT; break;
     case 83:            if (can_ok_exit) act = ACT_DEL; break;
+    case KEY_POWER:
     case 125: case 126: /* Half/full press always returns directly to Samsung shooting. */
         if (ev->value == 1) {
             V.exited = 1;
@@ -1572,8 +1573,13 @@ static Eina_Bool on_key_down(void *data, int type, void *ev)
     const char *kname = ev ? *((const char *const *)ev) : NULL;
     const char *key   = ev ? *(((const char *const *)ev) + 1) : NULL;
     (void)data; (void)type;
+    if (key_is(key, kname, "XF86PowerOff")) {
+        V.exited = 1;
+        elm_exit();
+        return 1;
+    }
     if (key_is(key, kname, "Menu") || key_is(key, kname, "Escape") ||
-        key_is(key, kname, "XF86PowerOff") || key_is(key, kname, "BackSpace")) {
+        key_is(key, kname, "BackSpace")) {
         nav_action(ACT_EXIT, 0);
     } else if (key_is(key, kname, "Up") || key_is(key, kname, "KP_Up")) {
         nav_action(ACT_UP, 0);

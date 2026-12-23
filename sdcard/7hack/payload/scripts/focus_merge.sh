@@ -7,7 +7,7 @@ busy_guard "Focus Merge" || exit 1
 OUT=$(dcf_next "FMRG")
 FILES=$(latest_jpgs "$N")
 FRAMES=$(jpeg_count "$FILES")
-[ "$FRAMES" -ge 2 ] || { busy_watch_stop; msg "Need >=2 focus-bracket JPEGs" 4; exit 1; }
+[ "$FRAMES" -ge 2 ] || { msg "Need >=2 focus-bracket JPEGs" 4; exit 1; }
 busy_watch_start "Focus Merge" "Merging $FRAMES frames..." || exit 1
 msg "Focus-merging $FRAMES frames..." 2
 if run_stack_frames "$FILES" focus-merge "$OUT"; then

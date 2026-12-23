@@ -11,11 +11,12 @@ LOOK="$D/state/jpeg_look"
 
 if [ "$MODE" = select ]; then
   [ -n "$ARG" ] && [ -n "$LABEL" ] || exit 2
+  [ ! -d "$LOOK" ] && [ ! -L "$LOOK" ] || { msg "Cannot save look. Check JPEG state." 4; exit 1; }
   mkdir -p "$D/state" &&
     printf '%s\n%s\n' "$ARG" "$LABEL" > "$LOOK.$$" &&
-    mv -f "$LOOK.$$" "$LOOK" || { rm -f "$LOOK.$$"; exit 1; }
+    mv -f "$LOOK.$$" "$LOOK" || { rm -f "$LOOK.$$"; msg "Could not save the selected look." 4; exit 1; }
   printf 'jpeg_look=%s\n' "$ARG"
-  msg "Selected: $LABEL" 2
+  msg "Selected: $LABEL. Open JPEG Look to preview or save a copy." 4
   exit 0
 fi
 
@@ -45,11 +46,11 @@ case "$ARG" in
     ;;
 esac
 
-JOB_NO_PILL=1
+[ "$MODE" != preview ] || JOB_NO_PILL=1
 busy_guard "JPEG Look" || exit 1
 if [ "$MODE" = preview ]; then
   EFL_NO_SWITCH=1
-  monitor_sure_lcd || { echo "lut_preview_result=NO_LCD"; exit 1; }
+  monitor_sure_lcd || { echo "lut_preview_result=NO_LCD"; SEVENH_QUIET=1 msg "Preview needs rear LCD. Return to LCD and try again." 4; exit 1; }
   busy_watch_start "JPEG Preview" "Finding latest JPEG..." || exit 1
 else
   busy_watch_start "JPEG Copy" "Finding latest JPEG..." || exit 1
@@ -79,10 +80,17 @@ if [ "$MODE" = preview ]; then
   busy_stage "Rendering $STEM..."
   if run_stack lut-preview "$LUT" "$OUT" "$SRC"; then
     busy_stage "LCD preview"
-    printf 'lut_preview_ok lut=%s in=%s\n' "$LUT" "$SRC"
-    job_run busybox timeout 25 "$D/bin/7h-viewer" --look-preview "$SRC" "$OUT" "${LABEL:-$ARG}"
+    monitor_sure_lcd || { echo "lut_preview_result=NO_LCD"; SEVENH_QUIET=1 msg "Preview needs rear LCD. Return to LCD and try again." 4; exit 1; }
+    job_run busybox timeout -s KILL 25 "$D/bin/7h-viewer" --look-preview "$SRC" "$OUT" "${LABEL:-$ARG}"
     rc=$?
     busy_watch_stop
+    if [ "$rc" -eq 0 ]; then
+      SEVENH_QUIET=1 msg "Preview closed. Develop Latest JPEG Copy to save." 4
+      printf 'lut_preview_ok lut=%s in=%s\n' "$LUT" "$SRC"
+    else
+      echo "lut_preview_result=VIEWER_ERROR rc=$rc"
+      msg "Preview unavailable. Check rear LCD and source JPEG." 4
+    fi
     exit "$rc"
   fi
 else

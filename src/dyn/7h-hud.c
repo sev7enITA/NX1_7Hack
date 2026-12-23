@@ -127,7 +127,7 @@ static int monitor_is_lcd(void)
         if (strstr(out, "LCD") != NULL) return 1;
         return 0;
     }
-    return 1; /* if st unavailable (dev env), allow caller to decide */
+    return 0; /* A failed query must not open or retain a window. */
 }
 
 static int parse_ghost_spec(const char *s, int *gmode, int *galpha)
@@ -428,6 +428,10 @@ static Eina_Bool on_tick(void *data)
     }
     HUD.sleep_delta_ms = dms;
 
+    if (access("/tmp/7h-hud.stop", F_OK) == 0) {
+        elm_exit();
+        return EINA_FALSE;
+    }
     if (++lcd_chk >= 15) {
         lcd_chk = 0;
         if (!monitor_is_lcd()) {

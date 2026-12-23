@@ -163,3 +163,7 @@ sdcard: all $(SSH_BUILD)/dropbearmulti
 
 clean:
 	rm -rf build
+
+# Test-only executable. It must never be copied into an SD package.
+build/menu-dispatch: tests/menu_dispatch.c src/dyn/7h-menu.c src/common/nx7_ui.h src/common/nx7_font_aa.h VERSION build/dyn/inc/gnu/stubs-hard.h
+	$(CC) $(DYNFLAGS) -o $@ toolchain/crt0-dyn.S $< $(DYN_EFL) $(LIBGCC)

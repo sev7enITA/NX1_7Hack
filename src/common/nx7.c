@@ -40,7 +40,7 @@ int nx7_st(const char *cmd)
     }
     snprintf(m.mtext, 4, "%d", argc);
     if ((q = msgget(NX7_ST_QUEUE_KEY, 0666)) < 0) return -1;
-    if (msgsnd(q, &m, NX7_ST_MSG_LEN, 0) < 0) return -1;
+    if (msgsnd(q, &m, NX7_ST_MSG_LEN, IPC_NOWAIT) < 0) return -1;
     return 0;
 }
 
@@ -51,7 +51,8 @@ int nx7_st_read(const char *cmd, char *out, size_t outlen)
     char line[384];
     size_t n = 0;
     FILE *p;
-    snprintf(line, sizeof line, "%s %s 2>/dev/null", bin, cmd);
+    if (snprintf(line, sizeof line, "exec busybox timeout -s KILL 2 \"%s\" %s 2>/dev/null",
+                 bin, cmd) >= (int)sizeof line) return -1;
     if (!(p = popen(line, "r"))) return -1;
     if (out && outlen) {
         size_t i;
@@ -61,7 +62,7 @@ int nx7_st_read(const char *cmd, char *out, size_t outlen)
         for (i = 0; i < n; i++) if (out[i] == '\0') out[i] = ' ';
         out[n] = 0;
     }
-    return pclose(p) == -1 ? -1 : (int)n;
+    return pclose(p) != 0 ? -1 : (int)n;
 }
 
 int nx7_model(char *model, size_t mlen, char *fw, size_t flen)

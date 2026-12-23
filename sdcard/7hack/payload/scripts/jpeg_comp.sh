@@ -46,25 +46,28 @@ case "$CMD" in
       CUR=$(cat "$CFG_FILE" 2>/dev/null)
       resolve_mode "${CUR:-low}" || resolve_mode low
     fi
+    busy_guard "JPEG export" || exit 1
     busy_watch_start "JPEG export" "Reading source..." || exit 1
     SRC=$(latest_jpgs 1)
-    [ -n "$SRC" ] || { msg "No JPEG found in DCIM" 4; exit 1; }
+    [ -n "$SRC" ] || { busy_watch_stop; msg "No camera JPEG. Use JPEG or RAW+JPEG." 4; exit 1; }
+    stable_source "$SRC" || { busy_watch_stop; msg "JPEG still changing. Wait for the SD light." 4; exit 1; }
     OUT=$(dcf_next "JPGQ")
-    msg "Re-encoding $(basename "$SRC") -> $TAG (Q$Q $SUB)..." 2
+    busy_stage "Re-encoding $(basename "$SRC") -> $TAG (Q$Q $SUB)..." 2
     if run_stack recompress "$MODE" "$OUT" "$SRC"; then
       KB=$(busybox wc -c < "$OUT" 2>/dev/null | busybox awk '{printf "%d", ($1+512)/1024}')
       echo "jpeg_comp_recompress_ok mode=$MODE in=$SRC out=$OUT kb=$KB"
       busy_watch_stop
-      msg "Saved 1017HACK/$(basename "$OUT") (${KB}KB, Q$Q $SUB) - see Playback!" 5
+      msg "Saved 1017HACK/$(basename "$OUT") (${KB}KB, Q$Q $SUB) - Browse 7Hack Photos" 5
     else
-      msg "JPEG recompress failed" 4
+      busy_watch_stop
+      msg "JPEG export failed. Check source and SD space." 4
       exit 1
     fi
     ;;
   status|*)
     CUR=$(cat "$CFG_FILE" 2>/dev/null)
     resolve_mode "${CUR:-low}" || resolve_mode low
-    echo "jpeg_comp_status mode=$MODE q=$Q sub=$SUB cam=$CAM_Q"
-    msg "JPEG Comp: $LABEL" 4
+    echo "jpeg_comp_status mode=$MODE q=$Q sub=$SUB cam=$CAM_Q pending_verify=1"
+    msg "JPEG preset: $LABEL. Check Samsung capture quality." 4
     ;;
 esac

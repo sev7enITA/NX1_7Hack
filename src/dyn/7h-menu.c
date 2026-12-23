@@ -188,8 +188,8 @@ static int read_busy_pid(const char *path, long *start_out, char *lbl_out, size_
         while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) line[--len] = 0;
         if (!strncmp(line, "PID=", 4)) pid = atoi(line + 4);
         else if (!strncmp(line, "START=", 6)) start = atol(line + 6);
-        else if (!strncmp(line, "LABEL=", 6) && lbl_out && lblsz) snprintf(lbl_out, lblsz, "%s", line + 6);
-        else if (!strncmp(line, "STAGE=", 6) && stg_out && stgsz) snprintf(stg_out, stgsz, "%s", line + 6);
+        else if (!strncmp(line, "LABEL=", 6) && lbl_out && lblsz) snprintf(lbl_out, lblsz, "%.63s", line + 6);
+        else if (!strncmp(line, "STAGE=", 6) && stg_out && stgsz) snprintf(stg_out, stgsz, "%.63s", line + 6);
     }
     fclose(f);
     if (start_out) *start_out = start;
@@ -922,6 +922,8 @@ static void spawn_detached_sh(const char *cmd_line, const char *label, int boot_
             p3 = fork();
             if (p3 == 0) {
                 if (setsid() < 0) _exit(126);
+                /* Let the menu release its EFL window before the next dialog. */
+                if (!boot_mode) setenv("SEVENH_MENU_ACTION", "1", 1);
                 if (!boot_mode) {
                     int afd = open(actfile, O_WRONLY | O_CREAT | O_TRUNC, 0644);
                     if (afd >= 0) { dup2(afd, 1); dup2(afd, 2); close(afd); }
@@ -1054,7 +1056,7 @@ static void nav_action(int act, int src)
     menu_cat_t *c;
     menu_grp_t *g;
 
-    if (act == ACT_NONE || (!UI.status_mode && UI.ncats <= 0)) return;
+    if (UI.exited || act == ACT_NONE || (!UI.status_mode && UI.ncats <= 0)) return;
 
     if (!UI.headless) {
         now = now_ms();
@@ -1176,6 +1178,9 @@ static void nav_action(int act, int src)
     case ACT_OK:
         if (UI.active_col < 2) {
             UI.active_col++;
+        } else if (UI.headless == 2) {
+            printf("dispatch=%s\n", g->items[UI.cur_item].script);
+            UI.exited = 1;
         } else if (!UI.headless) {
             activate_current_item();
             return;
@@ -1233,6 +1238,7 @@ static void process_evdev_key(const struct input_event *ev)
     case 35:  /* KEY_H */
         if (can_ok_exit) act = ACT_HELP;
         break;
+    case KEY_POWER:
     case 125: /* NXKEY_S1 */
     case 126: /* NXKEY_S2 */
         if (ev->value == 1) {
@@ -1418,7 +1424,7 @@ static void on_hit_row_down(void *data, Evas *e, Evas_Object *obj, void *ev)
     int idx = UI.scroll_top + row;
     menu_grp_t *g = &UI.cats[UI.cur_cat].grps[UI.cur_grp];
     (void)e; (void)obj; (void)ev;
-    if (UI.show_help) return;
+    if (UI.show_help || UI.exited) return;
     UI.down_row = -1;
     UI.touch_dragged = 0;
     UI.touch_in_col3 = 0;
@@ -1502,8 +1508,13 @@ static Eina_Bool on_key_down(void *data, int type, void *ev)
     const char *key   = ev ? *(((const char *const *)ev) + 1) : NULL;
     (void)data; (void)type;
 
+    if (key_is(key, kname, "XF86PowerOff")) {
+        UI.exited = 1;
+        elm_exit();
+        return 1;
+    }
     if (key_is(key, kname, "Menu") || key_is(key, kname, "Escape") ||
-        key_is(key, kname, "XF86PowerOff") || key_is(key, kname, "BackSpace")) {
+        key_is(key, kname, "BackSpace")) {
         nav_action(ACT_EXIT, 0);
     } else if (key_is(key, kname, "Up") || key_is(key, kname, "KP_Up") || key_is(key, kname, "KP_8")) {
         nav_action(ACT_UP, 0);
@@ -1589,6 +1600,26 @@ int main(int argc, char **argv)
         return 0;
     }
 
+    /* Exercise the same tap callbacks and scroll logic without launching an action. */
+    if (argc == 7 && !strcmp(argv[1], "--test-tap")) {
+        int c = atoi(argv[3]), g = atoi(argv[4]), item = atoi(argv[5]), dy = atoi(argv[6]);
+        UI.headless = 2;
+        if (parse_menu(argv[2]) < 0 || c < 0 || c >= UI.ncats ||
+            g < 0 || g >= UI.cats[c].ngrps || item < 0 || item >= UI.cats[c].grps[g].nitems) return 2;
+        on_hit_cat((void *)(intptr_t)c, NULL, NULL, NULL);
+        on_hit_grp((void *)(intptr_t)g, NULL, NULL, NULL);
+        for (int j = 0; j < item; j++) nav_action(ACT_DOWN, NAV_TOUCH_SCROLL);
+        int row = item - UI.scroll_top;
+        if (row < 0 || row >= VIS_ROWS) return 3;
+        on_hit_row_down((void *)(intptr_t)row, NULL, NULL, NULL);
+        struct input_event ev = { .type = EV_SYN, .code = SYN_REPORT };
+        UI.touch_down = 1; UI.touch_x = 240; UI.touch_y = GRID_Y + ROW_H * row + 30;
+        process_touch_ev(&ev);
+        UI.touch_y += dy;
+        process_touch_ev(&ev);
+        on_hit_row_up((void *)(intptr_t)row, NULL, NULL, NULL);
+        return (abs(dy) >= 48) == !UI.exited ? 0 : 4;
+    }
     if (argc >= 4 && !strcmp(argv[1], "--test-nav")) {
         int fd;
         struct input_event ev;

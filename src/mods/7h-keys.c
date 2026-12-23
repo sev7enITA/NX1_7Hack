@@ -466,6 +466,12 @@ static void key_event(const struct input_event *e, int *ev_down, long *ev_last)
     if (e->type != EV_KEY) return;
     nkeys++;
     dbg("key %s%d", e->value == 1 ? "down " : e->value == 0 ? "up " : "repeat ", e->code);
+    if (e->code == KEY_POWER) {
+        *ev_down = 0;
+        *ev_last = -10000;
+        if (e->value == 1) gesture("POWER", "KEY_POWER down");
+        return;
+    }
     if (e->code == KEY_EV_NX1 || e->code == KEY_EV_NX500) {
         if (e->value == 1) {
             long now = mono_ms();

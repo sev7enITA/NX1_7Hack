@@ -152,7 +152,7 @@ static int jr_open_scaled(jreader_t *jr, const char *path, int preview)
     jr->fp = fopen(path, "rb");
     if (!jr->fp) { perror(path); return -1; }
     jr->dec.u.f.err = jpeg_std_error(&jr->jerr);
-    if (preview < 0) jr->jerr.emit_message = jpeg_strict;
+    jr->jerr.emit_message = jpeg_strict;
     jpeg_CreateDecompress(&jr->dec, J_LIB_VER, J_DEC_SIZE);
     jpeg_stdio_src(&jr->dec, jr->fp);
     jpeg_read_header(&jr->dec, 1);
@@ -286,7 +286,12 @@ static void jw_close(jwriter_t *jw)
     if (jw->fp) {
         jpeg_finish_compress(&jw->enc);
         jpeg_destroy_compress(&jw->enc);
-        fclose(jw->fp);
+        int failed = fflush(jw->fp) || ferror(jw->fp) || fsync(fileno(jw->fp));
+        if (fclose(jw->fp)) failed = 1;
+        if (failed) {
+            fprintf(stderr, "JPEG write incomplete\n");
+            exit(1);
+        }
         jw->fp = NULL;
     }
 }

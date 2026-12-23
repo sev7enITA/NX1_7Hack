@@ -11,13 +11,13 @@ temperature=
 version=$(cat "$D/VERSION" 2>/dev/null)
 firmware=$(sed -n '1p' /etc/version.info 2>/dev/null)
 model=$(sed -n '2p' /etc/version.info 2>/dev/null)
-display=$(busybox timeout 1 "$ST_CMD" cap capdtm getusr MONITOROUT 2>/dev/null | tr -d '\0')
+display=$(busybox timeout -s KILL 2 "$ST_CMD" cap capdtm getusr MONITOROUT 2>/dev/null | tr -d '\0')
 case "$display" in
   *EVF*) echo 'camera_status_result=EVF'; exit 1 ;;
   *LCD*) display=LCD ;;
-  *) display= ;;
+  *) echo 'camera_status_result=NO_LCD'; exit 1 ;;
 esac
-if battery_raw=$(busybox timeout 1 "$ST_CMD" bat get_soc 2>/dev/null); then
+if battery_raw=$(busybox timeout -s KILL 2 "$ST_CMD" bat get_soc 2>/dev/null); then
   battery=$(printf '%s\n' "$battery_raw" | tr -c '0-9.\n' ' ' |
     awk '{for (i=1; i<=NF; i++) if ($i ~ /^[0-9]+([.][0-9]+)?$/ && $i+0 <= 100) {printf "%d%%", $i; exit}}')
 fi
@@ -52,10 +52,11 @@ for script in "$D"/scripts/auto/*.sh; do
   [ ! -f "$script" ] || startup=$((startup + 1))
 done
 job="No job registered"
-[ ! -s "$(busy_file_path)" ] || job="Job record present"
+if busy_read "$(busy_file_path)"; then job=${BUSY_LABEL:-Running}; fi
 
 # The action starts while the original menu is releasing its window and lock.
 menu_settle
+monitor_sure_lcd || { echo "camera_status_result=NO_LCD"; exit 1; }
 exec "$D/bin/7h-menu" --status "$version" "$firmware" "$battery" "$display" \
   "$sd_free" "$internal_free" "$memory_free" "$uptime" "$clock" "$governor" \
   "$temperature" "$load" "$sd_total" "$startup" "$job" "$model"

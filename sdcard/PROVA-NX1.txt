@@ -1,16 +1,32 @@
 7Hack | Prova sul corpo
 Prima di procedere, leggi AVVERTENZE.txt nella radice della SD.
 Candidato privato per Samsung NX1 con firmware 1.41.
-La versione installata è indicata in 7hack/VERSION. Per la prova OTA
-segui il documento PROVA-OTA.md nella cartella che accompagna la SD.
+La scheda deve riportare 1.6.0-beta.2 in 7hack/VERSION.
+Verifica la stessa versione in System > Camera Status e About.
+Se appare una versione diversa, interrompi la prova. Questa beta
+si prova da SD. Non confermare aggiornamenti OTA per installarla.
 
 1. Preparazione
    A fotocamera spenta usa una SD di prova e scollega il cavo USB.
    Copia il contenuto della cartella nella radice di quella SD. Lascia
-   7hack/MODE su start. Per ogni avvio a freddo spegni il corpo, togli
+   7hack/MODE su start. Per ogni avvio a freddo attendi lo spegnimento completo e la fine delle scritture, togli
    la batteria per 5 secondi, reinseriscila e accendi con LCD attivo.
 
-2. Splash e spie
+2. Prima prova, LCD e spegnimento
+   Prima della beta, confronta una SD normale a parità di timeout,
+   LCD/EVF e obiettivo. Con la beta prova prima a riposo, poi dopo
+   uno scatto. Lascia disattivati i servizi di rete. Se il corpo
+   non si spegne, interrompi la sequenza. Non estrarre SD o batteria
+   durante le scritture. Annota durata, spia e ultima azione.
+   Mods > Power & Diagnostics > Display and Power Report salva
+   7hack/logs/power-*.txt. Ripeti dopo un risveglio se possibile.
+   Per isolare i processi 7Hack, senza registrazioni o scritture
+   attive, scegli Pause 7Hack Until Cold Boot. Attendi che il menu
+   si chiuda e la SD sia inattiva, poi prova OFF. Lo strumento
+   ferma HUD e lettore tasti, non spegne direttamente la camera.
+   Il ritorno al menu richiede un avvio a freddo.
+
+   Splash e spie
    Cerca il logo grafico 7Hack a pieno schermo dopo il logo Samsung.
    Annota separatamente la spia di stato posteriore e la luce AF
    anteriore a riposo e dopo uno scatto. Se una lampeggia ancora,
@@ -32,10 +48,20 @@ segui il documento PROVA-OTA.md nella cartella che accompagna la SD.
 4. Controllo del menu e della LUT su JPEG
    Fai due scatti e controlla MENU e Playback Samsung. Apri 7Hack con
    uno swipe dall'alto o con +/- e OK. In Look & Color > JPEG Preset
-   scegli JPEG: Punchy B&W. Dopo lo scatto apri Preview Latest JPEG.
+   scegli Select JPEG: Punchy B&W. Dopo lo scatto apri Preview Latest JPEG.
    Premi OK o tocca la foto per confrontare BEFORE e AFTER. Esci con
    MENU o premendo a meta' il pulsante di scatto.
    Develop Latest JPEG Copy salva una copia in DCIM/1017HACK.
+
+   Se un clic non dà riscontro, riapri JPEG Look > Last JPEG Result
+   e conserva 7hack/logs/trace.log e actions.log se presenti.
+
+   Solo dopo avere verificato OFF e LCD, prova Video > Framing,
+   poi uno scope per volta. Chiudi con All Overlays Off. Prima
+   senza REC, poi con una breve clip di controllo. Verifica audio,
+   playback e OFF. I comandi per obiettivi manuali e limite REC
+   cambiano preferenze Samsung. Usa Restore subito dopo ogni prova.
+   Lo stato letto conferma il flag, non la durata di una registrazione.
 
 5. Aggiornamenti OTA dal menu fotocamera
    In System > OTA Update puoi verificare lo stato (OTA Update Status),

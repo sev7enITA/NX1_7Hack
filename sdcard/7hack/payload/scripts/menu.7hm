@@ -10,7 +10,7 @@ grp|JPEG Stack
 act|Shoot & Stack JPEG 1.4x|superres.sh 1.4 4|Request 4 frames, then align and upscale
 act|Shoot & Stack JPEG 2x|superres.sh 2.0 4|Experimental JPEG upscale
 act|Shoot & Stack JPEG 1x|superres.sh 1.0 4|Align and blend at input dimensions
-act|Merge 4 Recent JPEGs (1.4x)|superres.sh merge 1.4 4|Align and upscale existing JPEGs
+act|Merge 2-4 Recent JPEGs (1.4x)|superres.sh merge 1.4 4|Align and upscale existing JPEGs
 act|Browse 7Hack Photos|viewer.sh 7hack img|View 7Hack panorama, Super-Res and LUT JPEGs
 act|Trigger: Shutter S2|trigger_mode.sh shutter|Arm capture: press Shutter S2 (5s fallback)
 act|Trigger: 5s Countdown|trigger_mode.sh countdown5|Use 5..4..3..2..1 timer before shooting
@@ -48,14 +48,15 @@ act|Focus Merge (JPEG)|focus_merge.sh|Blend sharpest planes in DCIM
 
 cat|LOOK|LOOK|Look & Color
 grp|JPEG Look
+act|Last JPEG Result|jpeg_result.sh|Read the last JPEG message, even after EVF use
 act|Preview Latest JPEG|lut_develop.sh preview|Compare original and selected look on the rear LCD
 act|Develop Latest JPEG Copy|lut_develop.sh develop|Save a full-size copy to DCIM/1017HACK
 act|Browse LUT Copies|viewer.sh 7hack lut|Open developed copies in 7Hack Viewer
 grp|JPEG Preset
-act|JPEG: Punchy B&W|lut_develop.sh select builtin:tri-x 'Punchy B&W'|Select a high-contrast monochrome look
-act|JPEG: Muted Chrome|lut_develop.sh select fuji_classic_chrome 'Muted Chrome'|Select a muted look with cool shadows
-act|JPEG: Warm Print|lut_develop.sh select builtin:portra 'Warm Print'|Select a warm, soft-contrast look
-act|JPEG: Teal & Amber|lut_develop.sh select lumix_blockbuster 'Teal & Amber'|Select a look with cool shadows and warm highlights
+act|Select JPEG: Punchy B&W|lut_develop.sh select builtin:tri-x 'Punchy B&W'|Select a high-contrast monochrome look
+act|Select JPEG: Muted Chrome|lut_develop.sh select fuji_classic_chrome 'Muted Chrome'|Select a muted look with cool shadows
+act|Select JPEG: Warm Print|lut_develop.sh select builtin:portra 'Warm Print'|Select a warm, soft-contrast look
+act|Select JPEG: Teal & Amber|lut_develop.sh select lumix_blockbuster 'Teal & Amber'|Select a look with cool shadows and warm highlights
 
 grp|Samsung Look
 act|Picture Wizard Help|native_look.sh help|Use the stock Samsung Picture Wizard in live view
@@ -98,3 +99,42 @@ act|Guide: Controls & Help|guide.sh controls|Shortcuts, dials, touch & ? GUIDE b
 act|Guide: JPEG Stack|guide.sh superres|Shoot or merge JPEG frames at 1x/1.4x/2x
 act|Guide: Contrast AF|guide.sh focus|Fixed focus regions and manual focus merge
 act|Guide: JPEG LUTs|guide.sh luts|Select, compare and develop a JPEG copy
+
+cat|MODS|MODS|Mods
+grp|Camera
+act|Release Without Lens: On|camera_mod.sh nolens on|Allow shutter with manual lenses. Saves original setting
+act|Release Without Lens: Restore|camera_mod.sh nolens restore|Restore the value saved before enabling this mod
+act|Read Camera Mods|camera_mod.sh status|Read lens release and recording limit flags
+grp|Display
+act|Grid: Thirds|hud.sh guide thirds|Rear LCD composition grid
+act|Grid: Square|hud.sh guide 11|Center a square on the rear LCD
+act|All Overlays Off|hud.sh off|Close scope and guides together
+act|Enable OSD Screenshots|camera_mod.sh screen on|Create Samsung screenshot marker on SD
+act|Restore OSD Screenshots|camera_mod.sh screen restore|Remove only the marker created by this mod
+grp|Power & Diagnostics
+act|Display and Power Report|power_report.sh|Save timers, LEDs, backlight and 7Hack tasks to SD
+act|Stop Active Job|stop_job.sh|Cancel the registered job and release the shutter
+act|Pause 7Hack Until Cold Boot|pause_session.sh|Stop HUD and input watcher after jobs finish
+
+cat|VIDEO|VIDEO|Video
+grp|Scopes
+act|Waveform|scopes.sh waveform|Luminance waveform on the rear LCD
+act|False Color|scopes.sh falsecolor|Exposure colors on the rear LCD
+act|RGB Parade|scopes.sh parade|Separate red, green and blue levels
+act|Zebras 95|scopes.sh zebra|Highlight bright regions
+act|Focus Peaking|scopes.sh peaking|Highlight edges in live view
+act|Histogram|scopes.sh histogram|Distribution of live brightness
+act|Scopes Off|scopes.sh none|Keep the selected framing guide
+grp|Framing
+act|Cinema 2.39:1|hud.sh guide 239|Show wide frame lines on LCD
+act|Flat 1.85:1|hud.sh guide 185|Show flat frame lines on LCD
+act|Vertical 9:16|hud.sh guide 916|Show portrait frame lines on LCD
+act|Guides Off|hud.sh guide none|Keep the selected scope
+act|All Overlays Off|hud.sh off|Stop both scope and framing
+grp|Recording Tools
+act|Shutter Angle Calculator|angle.sh|Enter fps and angle for a shutter recommendation
+act|SD Write Benchmark|sd_benchmark.sh write|Measure card speed before recording
+act|Lift 29:59 Limit (Lab)|camera_mod.sh norec on|Save preference then request extended recording
+act|Restore Recording Limit|camera_mod.sh norec restore|Restore saved Samsung preference
+act|Read Camera Mods|camera_mod.sh status|Read recording limit and lens release flags
+act|Guide: Video|guide.sh video|Rear LCD tools and how to close them

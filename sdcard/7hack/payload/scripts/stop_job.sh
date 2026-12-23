@@ -7,6 +7,11 @@ if ! busy_read "$job_file" || [ "$BUSY_PID" = "$$" ]; then
   msg "No cancellable 7Hack job running" 2
   exit 0
 fi
+# An asynchronous power event must never cancel a newer job.
+if [ -n "$1" ] && { [ "$BUSY_PID" != "$1" ] || [ "$BUSY_TOKEN" != "$2" ]; }; then
+  echo "stop_job_ok stopped=0 reason=job_changed"
+  exit 0
+fi
 job_pid=$BUSY_PID
 job_token=$BUSY_TOKEN
 job_label=$BUSY_LABEL
@@ -17,11 +22,16 @@ target=$job_pid
 if [ "$BUSY_GROUP" = "$job_pid" ] && [ "$BUSY_SESSION" = "$job_pid" ]; then
   target="-$job_pid"
 fi
-if [ "$(job_identity "$job_pid" 2>/dev/null)" != "$identity" ] ||
-   ! kill -TERM "$target" 2>/dev/null; then
+if [ "$(job_identity "$job_pid" 2>/dev/null)" != "$identity" ]; then
   echo "stop_job_ok stopped=0"
   msg "7Hack job already ended" 2
   exit 0
+fi
+
+if ! kill -TERM "$target" 2>/dev/null; then
+  echo "stop_job_failed label=$job_label"
+  msg "Could not signal job. Check camera controls." 4
+  exit 1
 fi
 
 for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
