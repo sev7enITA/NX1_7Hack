@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -94,7 +94,7 @@
     <span class="chip">RAM <b id="stRam">--</b>MB</span>
     <span class="chip">SD <b id="stSd">--</b></span>
     <span class="chip">AF <b id="stAf">--</b></span>
-    <span class="chip" id="clkChip">Ora <b id="stClk">--</b></span>
+    <span class="chip" id="clkChip">Time <b id="stClk">--</b></span>
   </div>
 </div>
 
@@ -104,38 +104,38 @@
     <div class="vf-wrap" id="vfBox" onclick="tapAf(event)">
       <canvas id="vfCan" width="720" height="480"></canvas>
       <div class="vf-hud">
-        <span class="vf-pill" id="lvBadge">Anteprima in pausa</span>
-        <span class="vf-pill" id="ettrBadge">Tocca il riquadro per AF · Spazio per scattare</span>
+        <span class="vf-pill" id="lvBadge">Preview paused</span>
+        <span class="vf-pill" id="ettrBadge">Tap for AF · Press Space to shoot</span>
       </div>
     </div>
 
     <div class="vf-tools">
-      <button class="btn sm" id="btnLv" onclick="toggleLv()">Avvia anteprima</button>
+      <button class="btn sm" id="btnLv" onclick="toggleLv()">Start preview</button>
       <select id="lvQual" style="width:auto;padding:5px 8px;font-size:12px">
-        <option value="65">LV Veloce (Q65)</option>
+        <option value="65">LV Fast (Q65)</option>
         <option value="78" selected>LV Standard (Q78)</option>
         <option value="92">LV HQ (Q92)</option>
       </select>
       <select id="ovGuide" onchange="drawOverlay()" style="width:auto;padding:5px 8px;font-size:12px">
         <option value="none">Guide: Off</option>
-        <option value="thirds">Guide: Terzi</option>
+        <option value="thirds">Guide: Thirds</option>
         <option value="239">Guide: 2.39:1</option>
         <option value="xpan">Guide: XPan 65:24</option>
         <option value="219">Guide: Panorama 21:9</option>
         <option value="916">Guide: 9:16</option>
         <option value="11">Guide: 1:1</option>
       </select>
-      <select id="panoRotation" aria-label="Orientamento anteprima" onchange="drawOverlay()" style="width:auto;padding:5px 8px;font-size:12px">
-        <option value="0">Orizzontale</option><option value="90">Verticale ↻</option><option value="-90">Verticale ↺</option>
+      <select id="panoRotation" aria-label="Preview orientation" onchange="drawOverlay()" style="width:auto;padding:5px 8px;font-size:12px">
+        <option value="0">Landscape</option><option value="90">Portrait ↻</option><option value="-90">Portrait ↺</option>
       </select>
       <button class="btn sm" id="btnHist" onclick="toggleScope('hist')">Hist</button>
       <button class="btn sm" id="btnZeb" onclick="toggleScope('zebra')">Zebra</button>
       <button class="btn sm" id="btnPeak" onclick="toggleScope('peak')">Peaking</button>
-      <button class="btn sm" onclick="fullVf()">Schermo Int.</button>
+      <button class="btn sm" onclick="fullVf()">Full screen</button>
     </div>
 
     <div class="g4" style="margin-top:8px">
-      <button class="btn pri" onclick="shootNow()">SCATTA</button>
+      <button class="btn pri" onclick="shootNow()">SHOOT</button>
       <button class="btn" onclick="go('af')">AF (S1)</button>
       <button class="btn rec" onclick="go('rec')">REC ●</button>
     </div>
@@ -144,29 +144,29 @@
   <!-- RIGHT: FULL CONTROL DECK -->
   <div class="panel">
     <div class="tabs">
-      <button class="tab act" onclick="switchTab('shoot',this)">Scatto</button>
-      <button class="tab" onclick="switchTab('files',this)">Galleria</button>
-      <button class="tab" onclick="switchTab('sys',this)">Sistema</button>
+      <button class="tab act" onclick="switchTab('shoot',this)">Shoot</button>
+      <button class="tab" onclick="switchTab('files',this)">Gallery</button>
+      <button class="tab" onclick="switchTab('sys',this)">System</button>
     </div>
 
-    <!-- TAB 1: SCATTO & TASTIERA -->
+    <!-- TAB 1: SHOOTING & KEYPAD -->
     <div class="pane act" id="tab-shoot">
       <div class="sec">
-        <h3>Scatto remoto</h3>
-        <select id="shDelay"><option value="0">Nessun ritardo</option><option value="2">2 secondi</option><option value="5">5 secondi</option><option value="10">10 secondi</option></select>
-        <label for="shFormat">Formato impostato sulla NX1</label>
+        <h3>Remote capture</h3>
+        <select id="shDelay"><option value="0">No delay</option><option value="2">2 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select>
+        <label for="shFormat">Format selected on the NX1</label>
         <select id="shFormat">
           <option value="jpeg">JPEG</option><option value="raw">RAW (SRW)</option><option value="pair">JPEG+RAW</option>
         </select>
       </div>
       <div class="sec">
         <h3>Panorama JPEG</h3>
-        <button class="btn sm" onclick="exportPano('xpan')">Esporta ultimo JPEG in 65:24</button>
-        <button class="btn sm" onclick="exportPano('219')">Esporta ultimo JPEG in 21:9</button>
+        <button class="btn sm" onclick="exportPano('xpan')">Export latest JPEG at 65:24</button>
+        <button class="btn sm" onclick="exportPano('219')">Export latest JPEG at 21:9</button>
       </div>
 
       <div class="sec">
-        <h3>Tastiera Virtuale NX1</h3>
+        <h3>NX1 virtual keypad</h3>
         <div class="dpad">
           <button class="btn sm" onclick="vkey('menu')">MENU</button>
           <button class="btn sm" onclick="vkey('up')">▲</button>
@@ -186,51 +186,51 @@
       </div>
     </div>
 
-    <!-- TAB 4: GALLERIA & FILE BROWSER SD -->
+    <!-- TAB 4: GALLERY & SD FILE BROWSER -->
     <div class="pane" id="tab-files">
       <div class="sec">
-        <h3>Browser SD Camera (Default: Più Recenti)</h3>
+        <h3>SD card browser (newest first)</h3>
         <div class="g3" id="scopeBtns">
           <button class="btn sm" onclick="setScope('7hack',this)">7HACK</button>
           <button class="btn sm on" onclick="setScope('dcim',this)">DCIM</button>
         </div>
         <div class="g2">
           <select id="fFilter" onchange="loadFiles(0)">
-            <option value="all">Filtro: Tutti i file</option>
-            <option value="img">Solo Foto (JPG/SRW)</option>
+            <option value="all">Filter: All files</option>
+            <option value="img">Photos only (JPG/SRW)</option>
             <option value="sr">Super-Res / Stack</option>
-            <option value="lut">Foto con LUT</option>
+            <option value="lut">LUT photos</option>
             <option value="vid">Video (MP4/MOV)</option>
-            <option value="txt">Log / Testo / Ricette</option>
-            <option value="hidden">Solo Nascosti (.*)</option>
+            <option value="txt">Logs / Text / Recipes</option>
+            <option value="hidden">Hidden only (.*)</option>
           </select>
           <select id="fSort" onchange="loadFiles(0)">
-            <option value="newest">Ordine: Più recenti</option>
-            <option value="oldest">Ordine: Più vecchi</option>
-            <option value="name">Ordine: Nome A-Z</option>
-            <option value="size">Ordine: Dimensione</option>
+            <option value="newest">Sort: Newest first</option>
+            <option value="oldest">Sort: Oldest first</option>
+            <option value="name">Sort: Name A-Z</option>
+            <option value="size">Sort: Size</option>
           </select>
         </div>
         <div class="row" style="font-size:12px;color:var(--mut)">
           <span class="grow" id="fPath">SD:/</span>
-          <button class="btn sm" id="btnUpDir" onclick="upDir()" style="display:none">↑ Su</button>
-          <button class="btn sm pri" onclick="loadFiles(0)">Aggiorna</button>
+          <button class="btn sm" id="btnUpDir" onclick="upDir()" style="display:none">↑ Up</button>
+          <button class="btn sm pri" onclick="loadFiles(0)">Refresh</button>
         </div>
-        <div class="flist" id="fileList"><div style="color:var(--mut);padding:12px;text-align:center">Premi Aggiorna o cambia tab per caricare i file dalla SD...</div></div>
+        <div class="flist" id="fileList"><div style="color:var(--mut);padding:12px;text-align:center">Select Refresh or switch tabs to load files from the SD card.</div></div>
         <div class="row" id="fPager" style="display:none">
-          <button class="btn sm grow" id="btnPrevP" onclick="loadFiles(Math.max(0,fOff-50))">← Precedenti</button>
+          <button class="btn sm grow" id="btnPrevP" onclick="loadFiles(Math.max(0,fOff-50))">← Previous</button>
           <span class="chip" id="fCount">0/0</span>
-          <button class="btn sm grow" id="btnNextP" onclick="loadFiles(fOff+50)">Successivi →</button>
+          <button class="btn sm grow" id="btnNextP" onclick="loadFiles(fOff+50)">Next →</button>
         </div>
       </div>
     </div>
 
-    <!-- TAB 5: SISTEMA, MOD, OROLOGIO, GPS & LOG -->
+    <!-- TAB 5: SYSTEM, MODS, CLOCK, GPS & LOGS -->
     <div class="pane" id="tab-sys">
       <div class="sec">
-        <h3>Stato e log</h3>
-        <button class="btn sm" onclick="refreshStatus()">Aggiorna stato</button>
-        <button class="btn sm" onclick="go('ota_status')">Stato aggiornamenti</button>
+        <h3>Status and logs</h3>
+        <button class="btn sm" onclick="refreshStatus()">Refresh status</button>
+        <button class="btn sm" onclick="go('ota_status')">Update status</button>
         <div class="row">
           <select id="logSel" class="grow">
             <option value="actions">actions.log</option>
@@ -239,12 +239,12 @@
             <option value="viewer">viewer.log</option>
             <option value="boot">boot.log</option>
           </select>
-          <button class="btn sm pri" onclick="go('logs','&f='+val('logSel'))">Leggi Log</button>
+          <button class="btn sm pri" onclick="go('logs','&f='+val('logSel'))">Read log</button>
         </div>
       </div>
     </div>
 
-    <pre class="logbox" id="log" style="margin-top:10px">Connessione a 7Hack Web Studio...</pre>
+    <pre class="logbox" id="log" style="margin-top:10px">Connecting to 7Hack Web Studio...</pre>
   </div>
 </div>
 
@@ -252,8 +252,8 @@
 <div class="modal" id="modal">
   <div class="row">
     <b class="grow" id="mTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">File</b>
-    <a id="mDl" class="btn sm pri" download style="text-decoration:none">Scarica</a>
-    <button class="btn sm" onclick="closeModal()">Chiudi</button>
+    <a id="mDl" class="btn sm pri" download style="text-decoration:none">Download</a>
+    <button class="btn sm" onclick="closeModal()">Close</button>
   </div>
   <div class="mbody" id="mBody"></div>
 </div>
@@ -273,31 +273,31 @@ function log(t){$('log').textContent=t;}
 
 function go(a,q){
   const readOnly = a === 'logs' || a === 'ota_status';
-  if(!readOnly && !nonce){log('Connessione non pronta. Ricarica Web Studio.');return;}
+  if(!readOnly && !nonce){log('Connection not ready. Reload Web Studio.');return;}
   if(!readOnly && lvOn)toggleLv();
   const url='/cgi-bin/7h?a='+a+(q||'')+(readOnly?'':'&nonce='+encodeURIComponent(nonce));
   return fetch(url,{method:readOnly?'GET':'POST',cache:'no-store'})
     .then(r=>r.text()).then(t=>{log(t);return t;})
-    .catch(e=>log('Errore rete: '+e));
+    .catch(e=>log('Network error: '+e));
 }
 
 function vkey(k){go('key','&k='+k);}
 async function shootNow(){
   if(shotPending)return;
-  if(!nonce){log('Connessione non pronta. Ricarica Web Studio.');return;}
+  if(!nonce){log('Connection not ready. Reload Web Studio.');return;}
   if(lvOn)toggleLv();
   shotId=Array.from(crypto.getRandomValues(new Uint8Array(12)), n=>n.toString(16).padStart(2,'0')).join('');
   shotPending=true;
   shotSubmitting=true;
   shotMisses=0;
   try { localStorage.setItem('7hack-pending-shot',shotId); } catch {}
-  log('Scatto remoto in corso. Attendo la scrittura sulla SD.');
+  log('Remote capture in progress. Waiting for the SD card to finish writing.');
   try{
     const url='/cgi-bin/7h?a=shoot&id='+shotId+'&delay='+val('shDelay')+'&format='+val('shFormat')+'&nonce='+encodeURIComponent(nonce);
     const response=await fetch(url,{method:'POST',cache:'no-store',signal:AbortSignal.timeout(6000)});
     if(!response.ok)finishShot(await response.text());
   }catch{
-    log('Connessione interrotta. Verifica dello scatto alla riconnessione.');
+    log('Disconnected. Capture status will be checked on reconnection.');
   }finally{
     shotSubmitting=false;
   }
@@ -319,16 +319,16 @@ async function pollShot(){
     if(!response.ok)throw Error(response.status);
     const result=await response.json();
     if(result.state==='done'){
-      finishShot(result.message || 'Scatto non riuscito.');
+      finishShot(result.message || 'Capture failed.');
       if($('tab-files').classList.contains('act'))loadFiles(fOff,true);
     }else if(result.state==='unknown'&&++shotMisses>=3){
-      finishShot('Esito non disponibile. Controlla la galleria prima di ripetere lo scatto.');
+      finishShot('Result unavailable. Check the gallery before shooting again.');
     }else if(result.state==='pending'){
       shotMisses=0;
-      log('Scatto remoto in corso. Attendo la scrittura sulla SD.');
+      log('Remote capture in progress. Waiting for the SD card to finish writing.');
     }
   }catch{
-    log('Connessione interrotta. Verifica dello scatto alla riconnessione.');
+    log('Disconnected. Capture status will be checked on reconnection.');
   }finally{
     shotPollBusy=false;
   }
@@ -361,12 +361,12 @@ lvImg.onload=function(){
   if(lvOn)lvTimer=setTimeout(snapNow,180);
 };
 lvImg.onerror=function(){
-  $('lvBadge').textContent='LV non attivo / EVF';
+  $('lvBadge').textContent='LV inactive / EVF';
   if(lvOn)lvTimer=setTimeout(snapNow,1200);
 };
 function toggleLv(){
   lvOn=!lvOn;
-  $('btnLv').textContent=lvOn?'Pausa LV':'Riprendi LV';
+  $('btnLv').textContent=lvOn?'Pause LV':'Resume LV';
   if(lvOn)snapNow(); else if(lvTimer)clearTimeout(lvTimer);
 }
 function toggleScope(k){
@@ -511,7 +511,7 @@ async function loadFiles(off,automatic=false){
   const list=$('fileList');
   if(!automatic){
     galleryStats.clear();
-    list.textContent='Caricamento…';
+    list.textContent='Loading…';
   }
   try{
     const response=await fetch('/cgi-bin/7h?a=ls'+q,{cache:'no-store',signal:AbortSignal.timeout(8000)});
@@ -520,7 +520,7 @@ async function loadFiles(off,automatic=false){
     if(res.error)throw Error(res.error);
     if(fOff>0&&fOff>=res.total){loadFiles(0);return;}
     fTotal=res.total||0;
-    $('fPath').textContent='SD:/'+(res.dir||'')+' ('+fTotal+' elementi)';
+    $('fPath').textContent='SD:/'+(res.dir||'')+' ('+fTotal+' items)';
     $('btnUpDir').style.display=(fScope==='all'&&fDir)?'inline-block':'none';
     $('fPager').style.display=fTotal>0?'flex':'none';
     $('fCount').textContent=(fOff+1)+'-'+Math.min(fTotal,fOff+res.items.length)+' / '+fTotal;
@@ -536,7 +536,7 @@ async function loadFiles(off,automatic=false){
     });
     galleryStats=nextStats;
     if(!files.length){
-      list.textContent=res.items.length?'Attendo file completi…':'Nessun file con questi filtri.';
+      list.textContent=res.items.length?'Waiting for files to finish writing…':'No files match these filters.';
       return;
     }
     if(!old.size)list.textContent='';
@@ -575,7 +575,7 @@ async function loadFiles(off,automatic=false){
     }
     for(const button of old.values())button.remove();
   }catch(e){
-    if(seq===gallerySeq)$('fPath').textContent='Galleria non raggiungibile. Riprovo alla riconnessione.';
+    if(seq===gallerySeq)$('fPath').textContent='Gallery unavailable. Retrying on reconnection.';
   }finally{
     if(seq===gallerySeq)galleryBusy=false;
   }
@@ -591,16 +591,16 @@ function openFile(it){
   if(it.kind==='jpg'){
     const img=document.createElement('img'); img.src=url; mb.appendChild(img);
   }else if(it.kind==='txt'){
-    const pre=document.createElement('pre'); pre.textContent='Caricamento testo...'; mb.appendChild(pre);
+    const pre=document.createElement('pre'); pre.textContent='Loading text...'; mb.appendChild(pre);
     fetch(url).then(r=>r.text()).then(t=>{pre.textContent=t;});
   }else if(it.kind==='vid'){
     const v=document.createElement('video'); v.src=url; v.controls=true; v.style.maxWidth='100%'; v.style.maxHeight='100%'; mb.appendChild(v);
   }else{
     const card=document.createElement('div'); card.className='sec'; card.style.maxWidth='460px';
     const h=document.createElement('h3'); h.textContent=it.name; card.appendChild(h);
-    const d1=document.createElement('div'); d1.textContent='Percorso SD: '+it.rel; card.appendChild(d1);
-    const d2=document.createElement('div'); d2.textContent='Dimensione: '+fmtSz(it.size)+' · Data: '+fmtDt(it.mtime); card.appendChild(d2);
-    const d3=document.createElement('div'); d3.textContent='Usa "Scarica" in alto per salvare il file originale su PC o smartphone.'; card.appendChild(d3);
+    const d1=document.createElement('div'); d1.textContent='SD path: '+it.rel; card.appendChild(d1);
+    const d2=document.createElement('div'); d2.textContent='Size: '+fmtSz(it.size)+' · Date: '+fmtDt(it.mtime); card.appendChild(d2);
+    const d3=document.createElement('div'); d3.textContent='Select Download above to save the original file to your computer or phone.'; card.appendChild(d3);
     mb.appendChild(card);
   }
   $('modal').classList.add('on');

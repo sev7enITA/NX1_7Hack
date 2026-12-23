@@ -1,0 +1,30 @@
+Samsung NX1 | 7Hack | Quick guide
+
+Before installing or updating, read WARNINGS.txt in the root of the SD
+card. Use 7Hack at your own risk.
+TEST-NX1.txt in the root of the card describes the on-camera checks.
+RESTORE.txt explains how to disable 7Hack and restore preferences.
+
+MENU
+Swipe down from the top edge of the rear display or hold +/- and press
+OK. Navigate using the directional buttons, dials or touchscreen.
+Half-press the shutter to return to Samsung live view.
+
+LOOK & COLOR
+1. Choose a JPEG Preset and shoot in JPEG or RAW+JPEG.
+2. When the SD activity light goes out, choose JPEG Look > Preview
+   Latest JPEG. Press OK or tap the photo to compare BEFORE and AFTER.
+   Press MENU to close the preview.
+3. Develop Latest JPEG Copy creates a new JPEG in DCIM/1017HACK.
+   Open it with Browse LUT Copies. Original photos and RAW files remain
+   unchanged.
+
+SAMSUNG PICTURE WIZARD
+To see a Samsung style while shooting, use Picture Wizard in the Samsung
+menu. Keep Smart Filter off. Log Samsung Look records the Samsung
+preference settings for diagnostics.
+
+STOP ACTIVE JOB
+While a registered job is running, reopen the menu and choose Stop Active
+Job. Check that the shutter and menu respond after cancellation. If you
+see Stop unconfirmed, record which action was running and keep 7hack/logs.

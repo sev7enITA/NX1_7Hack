@@ -347,11 +347,11 @@ remote_shot() {
 }
 resp=$(remote_shot '')
 printf '%s\n' "$resp" | grep -q '^Status: 503'
-printf '%s\n' "$resp" | grep -q 'nessun nuovo JPEG o RAW'
+printf '%s\n' "$resp" | grep -q 'No new complete JPEG or RAW'
 test ! -e "$SEVENH_BUSY_FILE"
 for ext in JPG SRW; do
   resp=$(remote_shot "$ext")
-  printf '%s\n' "$resp" | grep -q "^Scatto salvato sulla SD: SAM 0003\.$ext\$"
+  printf '%s\n' "$resp" | grep -q "^Shot saved to SD: SAM 0003\.$ext\$"
   test -s "$SEVENH_SD/DCIM/101 PHOTO/SAM 0003.$ext"
   test "$(tail -n 4 "$CAMERA_LOG")" = "$(printf 'key push s1\nkey push s2\nkey release s2\nkey release s1')"
   test ! -e "$SEVENH_BUSY_FILE"

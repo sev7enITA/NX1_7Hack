@@ -60,7 +60,7 @@ start_bg_job() {
   shift
   if job_is_running; then
     JLBL=$(cat "$JOB_META" 2>/dev/null | "$BB" head -n 1)
-    echo "{\"ok\":0,\"error\":\"Job in corso: $(json_esc "${JLBL:-busy}")\"}"
+    echo "{\"ok\":0,\"error\":\"Job in progress: $(json_esc "${JLBL:-busy}")\"}"
     return 1
   fi
   : > "$JOB_LOG"
@@ -135,7 +135,7 @@ case "$A" in
     case "$FORMAT" in jpeg|raw|pair) ;; *) FORMAT=auto ;; esac
     if [ -n "$(qparam id)" ]; then
       if ! shot_directory || ! (umask 077; mkdir -p "$SHOTS"); then
-        printf 'Status: 400 Bad Request\nContent-Type: text/plain\n\nRichiesta di scatto non valida.\n'
+        printf 'Status: 400 Bad Request\nContent-Type: text/plain\n\nInvalid capture request.\n'
         exit 0
       fi
       # Completed requests remain available across reconnects for at least an hour.
@@ -149,7 +149,7 @@ case "$A" in
         NX7_TEST_MSG=1 "$BB" setsid /bin/sh "$D/scripts/remote_shoot.sh" --web "$DEL" "$FORMAT" "$SHOT_DIR" \
           </dev/null >/dev/null 2>&1 &
       elif [ ! -d "$SHOT_DIR" ]; then
-        printf 'Status: 503 Service Unavailable\nContent-Type: text/plain\n\nScatto non avviato.\n'
+        printf 'Status: 503 Service Unavailable\nContent-Type: text/plain\n\nCapture did not start.\n'
         exit 0
       fi
       printf 'Status: 202 Accepted\nContent-Type: application/json\nCache-Control: no-store\n\n{"id":"%s"}\n' "$SHOT_ID"
@@ -162,7 +162,7 @@ case "$A" in
       printf 'Status: 503 Service Unavailable\n'
     fi
     printf 'Content-Type: text/plain; charset=utf-8\nCache-Control: no-store\n\n%s\n' \
-      "${SHOT:-Scatto remoto non riuscito.}"
+      "${SHOT:-Remote capture failed.}"
     [ -n "$REQUEST_METHOD" ] && exit 0
     exit "$RC"
     ;;
@@ -170,16 +170,16 @@ case "$A" in
     PRESET=$(qparam preset)
     case "$PRESET" in
       xpan|219) ;;
-      *) printf 'Status: 400 Bad Request\nContent-Type: text/plain\n\nScegli una guida panoramica.\n'; exit 0 ;;
+      *) printf 'Status: 400 Bad Request\nContent-Type: text/plain\n\nChoose a panorama guide.\n'; exit 0 ;;
     esac
     if EXPORT=$(NX7_TEST_MSG=1 /bin/sh "$D/scripts/panorama.sh" "$PRESET" 2>&1); then
       COPY=$(printf '%s\n' "$EXPORT" | "$BB" sed -n 's/^pano_output=.*\/DCIM\//DCIM\//p')
-      printf 'Content-Type: text/plain; charset=utf-8\nCache-Control: no-store\n\nCopia panoramica salvata: %s\n' "$COPY"
+      printf 'Content-Type: text/plain; charset=utf-8\nCache-Control: no-store\n\nPanorama copy saved: %s\n' "$COPY"
     else
       case "$EXPORT" in
-        *pano_stage=select*) MESSAGE='Nessun JPEG originale trovato. Scatta in JPEG o JPEG+RAW.' ;;
-        *pano_stage=source_write*) MESSAGE='JPEG ancora in scrittura. Attendi che il LED della scheda si spenga.' ;;
-        *) MESSAGE='Copia non salvata. Controlla che la fotocamera sia libera, il JPEG leggibile e la SD abbia spazio.' ;;
+        *pano_stage=select*) MESSAGE='No original JPEG found. Shoot in JPEG or JPEG+RAW.' ;;
+        *pano_stage=source_write*) MESSAGE='JPEG still being written. Wait for the card light to go out.' ;;
+        *) MESSAGE='Could not save the copy. Check that the camera is idle, the JPEG is readable and the SD card has free space.' ;;
       esac
       printf 'Status: 503 Service Unavailable\nContent-Type: text/plain; charset=utf-8\n\n%s\n' "$MESSAGE"
     fi
@@ -331,9 +331,9 @@ case "$A" in
     ;;
   rec)
     if "$ST" key click rec >/dev/null 2>&1; then
-      echo "Richiesta REC inviata. Verifica lo stato sulla fotocamera."
+      echo "REC request sent. Check the recording status on the camera."
     else
-      echo "Comando REC rifiutato dalla fotocamera."
+      echo "The camera rejected the REC command."
     fi
     ;;
   stealth)
@@ -342,15 +342,15 @@ case "$A" in
   key)
     K=$(qparam k)
     if [ -n "$REQUEST_METHOD" ] && [ "$K" = del ]; then
-      echo "Cancellazione dalla tastiera remota disabilitata."
+      echo "Deletion from the remote keypad is disabled."
       exit 0
     fi
     case "$K" in
       up|down|left|right|ok|menu|fn|pb|del|ev|ael|iso|wb|af|rec|s1|s2)
         if "$ST" key click "$K" >/dev/null 2>&1; then
-          echo "Tasto inviato: $K"
+          echo "Key sent: $K"
         else
-          echo "Tasto rifiutato: $K"
+          echo "Key rejected: $K"
         fi
         ;;
       *)
@@ -598,7 +598,7 @@ case "$A" in
       boot)     LP="$D/log/boot.log" ;;
       *)        LP="$SD_ROOT/7hack/logs/actions.log" ;;
     esac
-    [ -r "$LP" ] && "$BB" tail -n 120 "$LP" 2>/dev/null || echo "(vuoto o non trovato: $LP)"
+    [ -r "$LP" ] && "$BB" tail -n 120 "$LP" 2>/dev/null || echo "(empty or missing: $LP)"
     ;;
   gps)
     LAT=$(qparam lat); LON=$(qparam lon); ALT=$(qparam alt)

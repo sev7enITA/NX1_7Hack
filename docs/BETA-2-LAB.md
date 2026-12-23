@@ -38,4 +38,4 @@ The full-resolution run reads the corresponding staged executable and LUT files.
 
 The older test_cutting_edge.sh suite is separate. Its historic film.roll counter
 expectation fails against the current Quick View script. It is not a pass.
-For actual camera validation, follow sdcard/PROVA-NX1.txt and RESTORE.txt.
+For actual camera validation, follow sdcard/TEST-NX1.txt and RESTORE.txt.

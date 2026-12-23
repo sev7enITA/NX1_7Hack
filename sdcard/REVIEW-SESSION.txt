@@ -1,0 +1,23 @@
+7Hack | Review a session on your Mac
+
+1. Copy DCIM and 7hack/logs from the SD card into one folder on your Mac.
+   Keep the directory structure intact.
+2. Use Python 3.10 or later with ffmpeg on your PATH. In Terminal, go to
+   the folder where you extracted the 7Hack SD package and run
+
+   python3 tools/review-session.py ~/Desktop/SDCopy --output ~/Desktop/7hack-session.html
+
+   Replace ~/Desktop/SDCopy with the path to your copy. Choose a new
+   output filename outside the copied SD and log directories.
+3. Open 7hack-session.html in a browser. The report shows verified shots,
+   panorama exports, Super-Res merges, LUT processing and SD diagnostics.
+   It checks JPEG decoding and the headers of recorded SRW files. Use the
+   previews to compare JPEGs identified in the logs.
+
+The report reads trace.log, actions.log, capture.tsv, panorama.tsv and
+sd-benchmark.tsv when available. To specify another log directory, add
+--logs followed by its path.
+
+Older Super-Res logs record how many frames were used. Source filenames
+and failure stages require the detailed traces introduced in the 1.5.4
+scripts.

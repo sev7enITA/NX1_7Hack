@@ -4,7 +4,7 @@ La Beta 1 pubblica è distribuita come pacchetto SD per **Samsung NX1 con firmwa
 
 ## Preparare la prova e ripristinare
 
-1. Copia foto e configurazione del progetto su Mac. Prepara una scheda SD di test già leggibile dalla NX1 e una batteria carica. Conserva la scheda della GM. Leggi le [avvertenze del progetto](../sdcard/AVVERTENZE.txt).
+1. Copia foto e configurazione del progetto su Mac. Prepara una scheda SD di test già leggibile dalla NX1 e una batteria carica. Conserva la scheda della GM. Leggi le [avvertenze del progetto](../sdcard/WARNINGS.txt).
 2. Sulla scheda di prova estrai l'archivio SD nella radice e segui la procedura [Quick start](../README.md#quick-start-default-package-modestart). A fotocamera riavviata apri **System → Camera Status** e annota la versione 7Hack.
 3. Per sospendere l'avvio di 7Hack, spegni il corpo e usa il [kill switch della SD](../sdcard/RESTORE.txt). Per ripristinare le preferenze Samsung usa la procedura con `7hack-restore` descritta nella stessa guida. Per tornare alla GM usa la scheda GM conservata e verifica versione, menu e playback.
 4. Per Web Studio avvia SSH e Web Studio da **System → Remote**, quindi apri il tunnel [descritto nella guida SSH](../sdcard/SSH-NX1.txt). Il browser raggiunge la fotocamera tramite il tunnel. Se interrompi la connessione durante uno scatto, ripristinala e attendi l'esito prima di ripetere il comando.
@@ -15,7 +15,7 @@ La Beta 1 pubblica è distribuita come pacchetto SD per **Samsung NX1 con firmwa
 - Scatta in JPEG o JPEG+RAW. **Export Latest XPan** e **Export Latest 21:9** prendono l'ultimo JPEG originale identificato in DCIM e salvano una copia `PAN_####.JPG` in `DCIM/1017HACK`. Puoi aprirla da **Browse 7Hack Photos**. L'export ricodifica solo la copia e scrive i campi EXIF di orientamento e dimensioni. Il JPEG e l'SRW originali sono letti senza modifica.
 - Per uno scatto remoto imposta sulla NX1 lo scatto singolo. In Web Studio indica il formato impostato sul corpo e premi **SCATTA**. La verifica attende un file nuovo con dimensione stabile. Per la coppia attende JPEG e SRW con lo stesso nome base nella stessa cartella. Evita altri scatti durante questa misura. In galleria i file ricevuti prendono il contrassegno JPEG+RAW quando sono presenti entrambi.
 - Per misurare lo scatto fisico usa **System → SD Test → Verify Physical JPEG, RAW o Pair** e premi una volta il pulsante dopo che l'operazione risulta in attesa. HDR, stack e raffiche hanno prove dedicate. La misura di stabilità include l'intervallo di osservazione del software.
-- Copia la SD sul Mac e genera il [report di sessione](../sdcard/RIVEDI-SESSIONE.txt). `capture.tsv` documenta origine, formato richiesto, errore e file verificati. `panorama.tsv` collega JPEG sorgente e copia. `sd-benchmark.tsv` conserva la diagnostica. Per SRW il report verifica la presenza e l'intestazione TIFF.
+- Copia la SD sul Mac e genera il [report di sessione](../sdcard/REVIEW-SESSION.txt). `capture.tsv` documenta origine, formato richiesto, errore e file verificati. `panorama.tsv` collega JPEG sorgente e copia. `sd-benchmark.tsv` conserva la diagnostica. Per SRW il report verifica la presenza e l'intestazione TIFF.
 
 ## Collaudo richiesto sul corpo
 

@@ -49,8 +49,8 @@ busy_watch_start 'Verified shot' 'Waiting for camera' || exit 1
 trap 'finish_capture "$?"' 0
 phase=card
 free_kb=$(sd_free_kb)
-[ -d "$SD_ROOT/DCIM" ] && [ -n "$free_kb" ] || fail 'Scheda SD non disponibile.'
-[ "$free_kb" != 0 ] || fail 'Scheda SD piena.'
+[ -d "$SD_ROOT/DCIM" ] && [ -n "$free_kb" ] || fail 'SD card unavailable.'
+[ "$free_kb" != 0 ] || fail 'SD card full.'
 if [ "$delay" -gt 0 ]; then
   phase=countdown
   job_run busybox sleep "$delay" || exit 1
@@ -64,13 +64,13 @@ phase=trigger
 JOB_ST_TIMEOUT=2
 if [ "$origin" = physical ]; then
   busy_stage 'Press the physical shutter once' || exit 1
-  job_run "$D/bin/7h-ctl" wait-shutter 30 >/dev/null || fail 'Pressione del pulsante di scatto non rilevata.'
+  job_run "$D/bin/7h-ctl" wait-shutter 30 >/dev/null || fail 'No shutter press detected.'
   shot_at=$(capture_clock_ms)
 else
-  job_shutter_push s1 >/dev/null && job_run busybox sleep 0.7 || fail 'Comando AF o mezzo scatto non riuscito.'
+  job_shutter_push s1 >/dev/null && job_run busybox sleep 0.7 || fail 'Autofocus or shutter half-press failed.'
   shot_at=$(capture_clock_ms)
   job_shutter_push s2 >/dev/null && job_run busybox sleep 0.25 &&
-    job_shutter_release >/dev/null || fail 'Comando di scatto o rilascio non riuscito.'
+    job_shutter_release >/dev/null || fail 'Shutter press or release failed.'
 fi
 
 phase=write
@@ -79,12 +79,12 @@ deadline=$((shot_at + ${SEVENH_CAPTURE_TIMEOUT_MS:-15000}))
 previous_jpeg= previous_raw= jpeg_since=0 raw_since=0
 while [ "$(capture_clock_ms)" -lt "$deadline" ]; do
   job_run busybox sleep 0.25 || exit 1
-  [ -d "$SD_ROOT/DCIM" ] || { phase=card; fail 'Scheda SD scollegata.'; }
+  [ -d "$SD_ROOT/DCIM" ] || { phase=card; fail 'SD card disconnected.'; }
   capture_inventory media > "$CUR_LIST" || exit 1
   candidates=$(awk 'FILENAME==ARGV[1]{before[$0]=1;next} !($0 in before)' "$PRE_LIST" "$CUR_LIST")
   stems=$(printf '%s\n' "$candidates" | sed 's/\.[^.]*$//' | busybox sort -u)
   case "$stems" in *'
-'*) phase=ambiguous; fail 'Rilevati più scatti. Per la verifica usa lo scatto singolo.' ;; esac
+'*) phase=ambiguous; fail 'Multiple shots detected. Select single-shot mode for this test.' ;; esac
   jpeg_candidate=$(printf '%s\n' "$candidates" | awk 'tolower($0) ~ /\.jpe?g$/ {print; exit}')
   raw_candidate=$(printf '%s\n' "$candidates" | awk 'tolower($0) ~ /\.srw$/ {print; exit}')
   now=$(capture_clock_ms)
@@ -113,21 +113,21 @@ while [ "$(capture_clock_ms)" -lt "$deadline" ]; do
       file_ms=$((now - shot_at))
       phase=complete
       if [ -n "$jpeg" ] && [ -n "$raw" ]; then
-        printf 'Scatto salvato sulla SD: %s + %s\n' "${jpeg##*/}" "${raw##*/}"
+        printf 'Shot saved to SD: %s + %s\n' "${jpeg##*/}" "${raw##*/}"
       else
         saved=${jpeg:-$raw}
-        printf 'Scatto salvato sulla SD: %s\n' "${saved##*/}"
+        printf 'Shot saved to SD: %s\n' "${saved##*/}"
       fi
-      [ "$origin" != physical ] || msg "Scatto salvato sulla SD ($file_ms ms)." 4
+      [ "$origin" != physical ] || msg "Shot saved to SD ($file_ms ms)." 4
       exit 0
       ;;
   esac
 done
 
-[ "$(sd_free_kb)" != 0 ] || { phase=card; fail 'Scheda SD piena durante lo scatto.'; }
+[ "$(sd_free_kb)" != 0 ] || { phase=card; fail 'The SD card filled up during capture.'; }
 if [ -n "$jpeg$raw" ]; then
   phase=incomplete
-  fail 'Scatto incompleto: non è disponibile il formato richiesto.'
+  fail 'Incomplete capture. The requested format is unavailable.'
 fi
 phase=timeout
-fail 'Scatto remoto senza esito: nessun nuovo JPEG o RAW completo rilevato sulla SD.'
+fail 'Remote capture failed. No new complete JPEG or RAW file found on the SD card.'

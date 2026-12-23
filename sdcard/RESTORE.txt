@@ -1,28 +1,31 @@
-7Hack | Disattivazione e ripristino
-Samsung NX1, firmware Samsung 1.41
+7Hack | Disabling 7Hack and restoring settings
+Samsung NX1 running Samsung firmware 1.41
 
-DISATTIVAZIONE
-1. Spegni la fotocamera e aspetta che la spia SD sia spenta.
-2. Rimuovi la SD della beta oppure crea sulla SD il file vuoto 7hack-off.
-3. A corpo spento, togli e reinserisci la batteria, poi riaccendi.
-   Un normale spegni/accendi può riprendere la sessione precedente.
-4. Verifica menu Samsung, scatto e riproduzione, con una SD normale.
+DISABLE 7HACK
+1. Turn the camera off. Wait for shutdown to finish and the SD activity
+   light to go out.
+2. Remove the beta SD card or create an empty file named 7hack-off in
+   the root of the card.
+3. With the camera fully off, remove and reinsert the battery, then turn
+   the camera on. A normal power cycle may resume the previous session.
+4. Use a normal SD card to check the Samsung menu, shutter and playback.
 
-La procedura disattiva l'avvio di 7Hack. Il payload e i log in p14
-restano sulla fotocamera. Il percorso normale non aggiorna il firmware.
+This disables 7Hack at startup. The payload and logs remain on the camera
+in partition p14. The normal startup procedure leaves Samsung firmware
+unchanged.
 
-RIPRISTINO DELLE PREFERENZE REGISTRATE DA 7HACK
-1. Usa la SD della beta. Verifica che 7hack/MODE contenga start.
-2. Sulla SD rimuovi 7hack-off, se presente, e crea il file vuoto
-   7hack-restore. Non collegare il cavo USB alla fotocamera.
-3. Esegui un avvio a freddo. Controlla il messaggio sul display.
-4. Un esito RESTORED in 7hack/logs/start-*.txt conferma il ripristino
-   dei valori presenti nel registro e la creazione di 7hack-off.
-   Se il log indica RESTORE_FAILED, il registro viene conservato.
-   Spegni, rimuovi la SD e conserva il log prima di riprovare.
+RESTORE PREFERENCES RECORDED BY 7HACK
+1. Use the beta SD card and check that 7hack/MODE contains start.
+2. Remove 7hack-off from the root of the card if present. Create an
+   empty file named 7hack-restore there. Leave the USB cable disconnected.
+3. Cold boot the camera and check the message on the display.
+4. RESTORED in 7hack/logs/start-*.txt confirms that the recorded values
+   were restored and 7hack-off was created. If the log says RESTORE_FAILED,
+   the preference record is kept. Turn the camera off, wait for writes
+   to finish, remove the card and save the log before trying again.
 
-Vengono ripristinati solo i valori registrati e leggibili. Impostazioni
-di altre mod e modifiche fatte manualmente si verificano a parte.
-Per tornare alla build precedente usa una SD separata con il suo ZIP.
-Se l'avvio della beta rileva che il watcher non parte, prova a lasciare
-disattivata la SD e a ripristinare il payload precedente se disponibile.
+Only recorded, readable values can be restored. Check settings changed
+manually or by other mods separately. To return to an earlier build,
+extract its SD package to a separate card. If the beta detects that its
+key watcher failed to start, it attempts to disable startup from the card
+and restore the previous payload if one is available.

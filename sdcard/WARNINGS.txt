@@ -1,0 +1,23 @@
+7Hack for Samsung NX1
+Risk notice and limitation of liability
+
+7Hack is an independent, experimental project for Samsung NX1.
+Samsung does not endorse it or provide support for its use.
+
+You choose to install, update and use 7Hack at your own risk.
+It can cause freezes, boot failure, camera or SD card damage, or loss
+of photos, videos, settings or other data. Recovery or repair may be
+required. Before proceeding, check the required camera model and
+firmware version, back up your photos and data, and read the recovery
+instructions in RESTORE.txt. Use a spare SD card.
+
+The software is provided “as is”, without express or implied warranties,
+to the extent permitted by law. To the fullest extent permitted by
+applicable law and unless otherwise agreed in writing, Fabrizio Degni
+and the 7Hack contributors disclaim liability for damages arising from
+installation, updating, use or inability to use the software, including
+device damage, loss of data and recovery or repair costs.
+
+Mandatory rights and liabilities that cannot lawfully be excluded or
+limited remain in effect. Sections 15–17 of the GNU GPL v3 apply to
+7Hack code, and third-party components have their own licences.

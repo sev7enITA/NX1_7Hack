@@ -63,12 +63,12 @@ echo 'PASS one async request after retry, fresh status after disconnect, late SR
 export DO=jpeg FRAME='SAM 0002'
 cgi POST 'a=shoot&nonce=localNonce&format=pair' > "$TMP/missing"
 grep -q '^Status: 503' "$TMP/missing"
-grep -q 'Scatto incompleto' "$TMP/missing"
+grep -q 'Incomplete capture' "$TMP/missing"
 
 export DO=truncated FRAME='SAM 0003'
 cgi POST 'a=shoot&nonce=localNonce&format=jpeg' > "$TMP/truncated"
 grep -q '^Status: 503' "$TMP/truncated"
-grep -q 'nessun nuovo JPEG o RAW completo' "$TMP/truncated"
+grep -q 'No new complete JPEG or RAW' "$TMP/truncated"
 [ ! -e "$SEVENH_BUSY_FILE" ]
 echo 'PASS missing RAW and truncated JPEG produce separate errors and release the job'
 
@@ -84,7 +84,7 @@ BB
 chmod +x "$TMP/bin/busybox"
 PATH="$TMP/bin:$PATH" cgi POST 'a=shoot&nonce=localNonce&format=jpeg' > "$TMP/full"
 grep -q '^Status: 503' "$TMP/full"
-grep -q 'SD piena' "$TMP/full"
+grep -q 'SD card full' "$TMP/full"
 [ "$(grep -c 'key push s2' "$SEVENH_STUDIO_RUN/st-calls")" = 3 ]
 echo 'PASS zero space is reported before actuating the shutter'
 

@@ -1,50 +1,52 @@
-7Hack | SSH privato sulla Samsung NX1
-Firmware Samsung 1.41
+7Hack | Private SSH access on Samsung NX1
+Samsung firmware 1.41
 
-1. Copia il contenuto della cartella nella radice di una SD di prova.
-   Per avviare SSH, servono il file 7hack-ssh nella radice e almeno
-   una chiave pubblica Ed25519 in 7hack/ssh/authorized_keys.
-   Il pacchetto pubblico non include questi file. SSH è disattivato.
+1. Extract the SD package to the root of a spare card. SSH requires a
+   file named 7hack-ssh in the root and at least one Ed25519 public key
+   in 7hack/ssh/authorized_keys. The public package includes neither
+   file. SSH is disabled by default.
 
-2. Avvia la NX1 a freddo e collegala alla stessa rete Wi-Fi privata
-   del Mac. SSH attende il collegamento Wi-Fi per due minuti.
-   Dopo, usa System > Remote > Start SSH sul display della NX1.
-   System > Remote > SSH Status mostra indirizzo e porta.
-   Il file 7hack/logs/ssh-access.txt include l'impronta host SHA256.
+2. Cold boot the NX1 and connect it to the same private Wi-Fi network
+   as your Mac. SSH waits up to two minutes for Wi-Fi. On the camera,
+   select System > Remote > Start SSH. SSH Status in the same group shows
+   the address and port. The SHA256 host fingerprint is recorded in
+   7hack/logs/ssh-access.txt.
 
-3. Sul Mac usa Terminale, sostituendo IP_NX1 con l'indirizzo mostrato:
-   ssh -o IdentitiesOnly=yes -i ~/.ssh/nx1_lab_ed25519 -p 2222 root@IP_NX1
-   Alla prima connessione confronta l'impronta host con il file sulla SD.
-   La chiave privata del client rimane sul Mac. SSH accetta solo chiavi
-   pubbliche configurate e ascolta sull'indirizzo Wi-Fi della camera.
-   Il tunnel SSH consente il solo inoltro locale verso Web Studio.
+3. On the Mac, open Terminal and replace NX1_IP with the address shown.
 
-4. Per disattivare l'avvio SSH, elimina 7hack-ssh dalla SD a camera spenta
-   e fai un avvio a freddo. Stop SSH blocca subito nuove connessioni.
-   Le sessioni esistenti terminano a spegnimento o dopo inattivita'.
-   La chiave host viene generata sulla camera e conservata in 7Hack p14.
+   ssh -o IdentitiesOnly=yes -i ~/.ssh/nx1_lab_ed25519 -p 2222 root@NX1_IP
+
+   On the first connection, compare the host fingerprint with the one in
+   the SD log. Keep the client private key on the Mac. SSH accepts only
+   configured public keys and listens on the camera's Wi-Fi address.
+   The SSH tunnel permits only local forwarding to Web Studio.
+
+4. To disable SSH startup, turn the camera off, remove 7hack-ssh from
+   the card and cold boot. Stop SSH immediately blocks new connections.
+   Existing sessions end at shutdown or after inactivity. The host key
+   is generated on the camera and kept in the 7Hack area of p14.
 
 WEB STUDIO
-Avvia System > Remote > Start Web Studio sulla NX1.
-Sul Mac, sostituisci IP_NX1 nel comando e lascia il Terminale aperto:
+On the NX1, choose System > Remote > Start Web Studio.
+On the Mac, replace NX1_IP in the command below and leave Terminal open.
 
-   ssh -N -L 127.0.0.1:8080:127.0.0.1:8080 -o IdentitiesOnly=yes -i ~/.ssh/nx1_lab_ed25519 -p 2222 root@IP_NX1
+   ssh -N -L 127.0.0.1:8080:127.0.0.1:8080 -o IdentitiesOnly=yes -i ~/.ssh/nx1_lab_ed25519 -p 2222 root@NX1_IP
 
-Apri http://127.0.0.1:8080 nel browser. Web Studio espone stato, log,
-galleria e comandi di scatto e registrazione da verificare sul corpo.
-L'anteprima parte su richiesta e si mette in pausa prima del comando
-di scatto. La conferma dello scatto si verifica nel JPEG in Galleria.
+Open http://127.0.0.1:8080 in a browser. Web Studio provides status,
+logs, a gallery and controls for shooting and recording. Verify these
+controls on the camera. Preview starts on request and pauses before a
+capture command. Check the resulting JPEG in Gallery.
 
-TELNET DI LABORATORIO
-Su una rete di prova isolata, crea 7hack-lab-telnet nella radice
-della SD e salva una password univoca di almeno 16 caratteri in
-7hack/telnet_pass.txt. Dall'LCD usa System > Remote > Start Telnet (Lab).
-Il client si collega all'IP indicato sulla porta 2323. Telnet trasmette
-la password in chiaro e si avvia solo dal menu. Per l'uso ordinario usa
-SSH. Rimuovi i due file dalla SD al termine della prova.
+LAB TELNET
+On an isolated test network, create 7hack-lab-telnet in the root of the
+card and save a unique password of at least 16 characters in
+7hack/telnet_pass.txt. On the LCD, choose System > Remote > Start Telnet
+(Lab). Connect to the displayed IP address on port 2323. Telnet sends
+the password in plain text and starts only from the menu. Use SSH for
+normal access. Remove both files from the card when testing is complete.
 
-DIAGNOSTICA
-System > Remote > Save Remote Diagnostics salva la porta in ascolto,
-lo stato Wi-Fi, il display e la preferenza AF in
-7hack/logs/remote-diag-*.txt. Usalo se il menu segnala SSH attivo
-e il Mac rifiuta ancora la connessione.
+DIAGNOSTICS
+System > Remote > Save Remote Diagnostics records the listening port,
+Wi-Fi status, display output and AF preference in
+7hack/logs/remote-diag-*.txt. Use this report if the menu says SSH is
+active but your Mac cannot connect to port 2222.

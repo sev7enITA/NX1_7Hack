@@ -1336,7 +1336,7 @@ assert 'deleted DCIM/1017HACK/DEL_TEST.TXT' in b_delok and not os.path.exists(os
 
 _, b_kok = call('a=key&k=ok')
 _, b_kbad = call('a=key&k=ok;id')
-assert 'Tasto inviato: ok' in b_kok and 'invalid key' in b_kbad, (b_kok, b_kbad)
+assert 'Key sent: ok' in b_kok and 'invalid key' in b_kbad, (b_kok, b_kbad)
 
 _, b_mon = call('a=mod&m=norec.sh&v=on')
 assert 'mod norec.sh=on' in b_mon and os.path.exists(os.path.join(ws_d, 'scripts/auto/norec.sh')), b_mon

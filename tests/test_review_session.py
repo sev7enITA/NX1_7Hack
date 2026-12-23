@@ -55,8 +55,8 @@ class SessionReportTest(unittest.TestCase):
             '[1483000000 ms=8250] exit=0 cmd="/opt/usr/7hack/scripts"/superres.sh merge 1.4 4\n'
             f"{source_log}superres_sh_ok scale=1.4 frames=3 out={CAMERA_DCIM}/{output_path} dim=128x80 mb=1\n"
         )
-        self.assertIn("Fusione parziale</span>", report)
-        self.assertIn("4 frame richiesti · 3 frame usati", report)
+        self.assertIn("Partial merge</span>", report)
+        self.assertIn("4 frames requested · 3 frames used", report)
         self.assertEqual(report.count("data:image/jpeg;base64,"), 4)
         self.assertTrue(all(file.read_bytes() == self.jpeg for file in files))
 
@@ -71,10 +71,10 @@ class SessionReportTest(unittest.TestCase):
             "[1483000001 ms=2000] exit=0 cmd=/bin/sh /opt/usr/7hack/scripts/lut_develop.sh develop\n"
             f"lut_develop_ok lut=builtin:portra in={CAMERA_DCIM}/{source_path} out={CAMERA_DCIM}/{output_path} kb=4\n"
         )
-        self.assertIn("1 operazione nel log", report)
-        self.assertIn("Sviluppo LUT · builtin:portra", report)
+        self.assertIn("1 logged operation", report)
+        self.assertIn("LUT processing · builtin:portra", report)
         self.assertIn("Test &amp; prova.JPG", report)
-        self.assertIn("Output JPEG leggibile</span>", report)
+        self.assertIn("Readable JPEG output</span>", report)
         self.assertEqual(report.count("data:image/jpeg;base64,"), 2)
 
     def test_no_output_and_documented_output_missing_or_corrupt(self):
@@ -94,9 +94,9 @@ class SessionReportTest(unittest.TestCase):
             "[1483000004 ms=200] exit=0 cmd=lut_develop.sh foo\n"
             f"lut_develop_ok lut=builtin:foo in={CAMERA_DCIM}/100PHOTO/SAM_0001.JPG out={CAMERA_DCIM}/1017HACK/LUT_0003.JPG\n"
         )
-        for status in ("Output non documentato dal log", "Attesa del trigger interrotta",
-                       "Acquisizione dei JPEG", "JPEG assente dalla copia SD", "Terminatore JPEG mancante",
-                       "JPEG non decodificabile"):
+        for status in ("No output recorded in the log", "Trigger wait interrupted",
+                       "Capturing JPEGs", "JPEG missing from the SD card copy", "Missing JPEG end marker",
+                       "JPEG could not be decoded"):
             self.assertIn(status, report)
         self.assertNotIn("data:image/jpeg;base64,", report)
 
@@ -110,8 +110,8 @@ class SessionReportTest(unittest.TestCase):
         for name in ("SR560001.JPG", "LUT_0001.JPG"):
             (self.sd / "DCIM" / "1017HACK" / name).write_bytes(self.jpeg)
         report = self.report("", "--logs", str(exported))
-        self.assertIn("I file sorgente non sono identificati nel log", report)
-        self.assertIn("JPEG senza traccia associata", report)
+        self.assertIn("The log does not identify the source files", report)
+        self.assertIn("JPEGs without a matching log entry", report)
         self.assertEqual(report.count("data:image/jpeg;base64,"), 2)
 
     def test_copy_and_external_file_protection(self):
@@ -122,7 +122,7 @@ class SessionReportTest(unittest.TestCase):
         self.assertNotEqual(self.run_report(output=blocked_output).returncode, 0)
         self.assertFalse(blocked_output.exists())
         report = self.report()
-        self.assertIn("Percorso fuori dalla copia SD", report)
+        self.assertIn("Path outside the SD card copy", report)
         self.assertNotIn("data:image/jpeg;base64,", report)
         self.assertNotEqual(self.run_report().returncode, 0)
         self.assertEqual(self.output.read_text(), report)

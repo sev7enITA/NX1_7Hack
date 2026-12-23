@@ -1,6 +1,6 @@
 # 7Hack 1.5.4 camera test
 
-Start with the `1.5.4` SD package (`SEQUENCE=15`) for startup, shooting and post-capture checks on Samsung NX1 firmware 1.41. The SD includes [Italian setup and test steps](../sdcard/PROVA-NX1.txt), the [session review guide](../sdcard/RIVEDI-SESSIONE.txt) and [recovery steps](../sdcard/RESTORE.txt). The earlier signed `1.5.3-ota.14` exercise starts from a `1.5.3` SD bootstrap and uses its dedicated [OTA procedure](OTA-NX1.md).
+Start with the `1.5.4` SD package (`SEQUENCE=15`) for startup, shooting and post-capture checks on Samsung NX1 firmware 1.41. The SD includes [Italian setup and test steps](https://github.com/sev7enITA/NX1_7Hack/blob/v1.5.4/sdcard/PROVA-NX1.txt), the [session review guide](https://github.com/sev7enITA/NX1_7Hack/blob/v1.5.4/sdcard/RIVEDI-SESSIONE.txt) and [recovery steps](https://github.com/sev7enITA/NX1_7Hack/blob/v1.5.4/sdcard/RESTORE.txt). The earlier signed `1.5.3-ota.14` exercise starts from a `1.5.3` SD bootstrap and uses its dedicated [OTA procedure](OTA-NX1.md).
 
 - A normal cold boot requests a single three-second fullscreen logo and version on the rear LCD after the input watcher starts. There are no boot LED commands. The splash skips the EVF. Recovery and startup failures still have their own diagnostics.
 - The beta menu leaves the rear-LCD video overlay, Live LUT and automatic post-capture LUT worker out of the shooting session. Half-press and full press close the 7Hack menu and photo viewer. The stock camera still receives the shutter input.

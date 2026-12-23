@@ -1,0 +1,94 @@
+7Hack | Testing on the camera
+Experimental Beta 2 for Samsung NX1 running Samsung firmware 1.41
+
+Read WARNINGS.txt in the root of the SD card before you start.
+Check that 7hack/VERSION on the card contains 1.6.0-beta.2. After startup,
+check the same version in System > Status & Log > Camera Status and
+System > Safety & Info > About & Credits. Stop if the version differs.
+Use the SD package for this test. Do not confirm an OTA update to install it.
+
+1. Prepare the camera
+
+   With the camera off, disconnect USB and use a spare SD card. Extract
+   the contents of the SD ZIP to the root of that card. Leave 7hack/MODE
+   set to start. For each cold boot, wait until the camera is fully off
+   and all writes have finished. Remove the battery for five seconds,
+   reinsert it and switch on with the rear LCD active.
+
+2. Check shutdown and the LCD first
+
+   Before testing the beta, try a normal SD card with the same timeout,
+   LCD/EVF settings and lens. With the beta, try switching off at idle
+   first, then after a single photo. Keep network services off. If the
+   camera fails to shut down, stop testing. Never remove the SD card or
+   battery during a write. Record the elapsed time, the light that stayed
+   on or flashed, and the last action you performed.
+
+   Mods > Power & Diagnostics > Display and Power Report saves a report
+   to 7hack/logs/power-*.txt. If possible, repeat after waking the camera.
+   To isolate 7Hack processes when no recording or write is in progress,
+   choose Pause 7Hack Until Cold Boot in the same group. Wait for the
+   menu to close and the card to become idle before switching off. Pause
+   stops the HUD and key watcher. The camera stays on until you switch it
+   off. The menu becomes available again after a cold boot.
+
+   Startup screen and lights
+
+   Look for the full-screen 7Hack logo after the Samsung logo. Observe
+   the rear status light and the front AF lamp separately at idle and
+   after a shot. If either keeps flashing, repeat the startup test with
+   a normal SD card without the 7Hack trigger, once the camera is off.
+   Then create an empty file named 7hack-splash-only in the root of the
+   beta card and cold boot. Only the startup screen should run. Record
+   whether the lights behave the same way. Remove the file and cold boot
+   again to run the full beta.
+
+3. Samsung Picture Wizard
+
+   Select P, single-shot drive and JPEG or RAW+JPEG. Turn Smart Filter
+   off in the Samsung menu. In Samsung shooting settings, open Picture
+   Wizard and select Standard. View a colourful subject on the display.
+   Repeat with Classic and take a photo. Check the effect in live view
+   before shooting and in the JPEG during playback.
+   After each selection, choose Look & Color > Samsung Look > Log Samsung
+   Look in 7Hack to save the settings in 7hack/logs/samsung-look.log.
+
+4. Test the menu, JPEG looks and video tools
+
+   Take two photos and check Samsung MENU and Playback. Open 7Hack by
+   swiping down from the top or holding +/- and pressing OK. Under
+   Look & Color > JPEG Preset, choose Select JPEG: Punchy B&W.
+   After shooting, open Look & Color > JPEG Look > Preview Latest JPEG.
+   Press OK or tap the photo to compare BEFORE and AFTER. Press MENU or
+   half-press the shutter to exit. Develop Latest JPEG Copy saves a
+   separate file in DCIM/1017HACK.
+
+   If a tap gives no feedback, reopen JPEG Look > Last JPEG Result.
+   Keep 7hack/logs/trace.log and 7hack/logs/actions.log if present.
+
+   Once shutdown and the LCD work correctly, test Video > Framing and
+   then one scope at a time. Choose All Overlays Off to clear the display.
+   Test without recording first, then record a short clip. Check audio,
+   playback and shutdown. The lens release and recording limit commands
+   change Samsung preferences. Use the corresponding Restore command
+   immediately after each test. Reading the flag confirms its value only.
+   Recording duration still requires a timed test.
+
+5. OTA controls on the camera
+
+   System > OTA Update lets you check OTA Update Status, confirm a trial
+   release on the camera after reboot with Confirm Trial OTA, or select
+   Schedule OTA Rollback to return to the previous slot at the next cold
+   boot. None of these actions is required to install this SD package.
+
+6. Review a session on a Mac
+
+   After a Super-Res merge or JPEG export, copy DCIM and 7hack/logs to
+   your Mac. Follow REVIEW-SESSION.txt in the root of the package to
+   compare source files and results in the HTML report.
+
+7. If you need help
+
+   Keep 7hack/logs/start-*.txt and 7hack/logs/samsung-look.log. Note
+   which startup mode showed each flashing light and whether Picture
+   Wizard changed Samsung live view. See RESTORE.txt to disable 7Hack.
