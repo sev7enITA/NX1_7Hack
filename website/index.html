@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Samsung NX1 · 7Hack 1.6.0 Beta 2 | Experimental SD build</title>
-  <meta name="description" content="Explore the 7Hack 1.6.0 Beta 2 touch menu for Samsung NX1 firmware 1.41. Preview Mods, Video, JPEG and Camera Status before trying the experimental SD build.">
+  <meta name="description" content="7Hack is an independent SD-boot extension for the Samsung NX1 running official Samsung firmware 1.41. Preview the experimental Beta 2 touch menu.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/styles.css?v=1.5.4-film">
-  <script defer src="./assets/i18n.js?v=1.6.0-beta.2-en"></script>
+  <script defer src="./assets/i18n.js?v=sd-extension-20261227"></script>
   <script defer src="./assets/app.js?v=1.6.0-beta.2-en"></script>
 </head>
 <body>
@@ -45,7 +45,7 @@
         <a href="#architettura" data-i18n="nav_arch">Architecture</a>
         <a href="#grafo" data-i18n="nav_graph">Entity Graph</a>
         <a href="#firmware" id="navFwLink">Firmware (21,759 Files)</a>
-        <a href="#customfw" data-i18n="nav_custom">Custom FW &amp; Exploits</a>
+        <a href="#customfw" data-i18n="nav_custom">SD setup &amp; research</a>
         <a href="#competitor" data-i18n="nav_comp">2026 Competitors</a>
         <a href="./about.html" data-i18n="nav_about">About</a>
         <a href="./credits.html" data-i18n="nav_credits">Credits</a>
@@ -107,7 +107,7 @@
               <span data-i18n="hero_eyebrow">SAMSUNG DRIME V · TIZEN LINUX · RE MONOGRAPH 2026</span>
             </div>
             <h1 data-i18n="hero_h1">7Hack for Samsung NX1</h1>
-            <p class="hero-subhead" data-i18n-html="hero_subhead_html">Try the <strong>1.6.0 Beta 2</strong> touch menu for Samsung NX1 firmware <code>1.41</code>. Explore Mods, Video, JPEG processing and both Camera Status pages directly in your browser.</p>
+            <p class="hero-subhead" data-i18n-html="hero_subhead_html">7Hack is an independent SD-boot extension for the Samsung NX1 running official Samsung firmware <code>1.41</code>. Explore the <strong>1.6.0 Beta 2</strong> touch menu, Mods, Video, JPEG processing and Camera Status in your browser.</p>
 
             <p class="muted-sm" data-i18n="hero_dev_status">Experimental SD build with English guides, Web Studio and session reports. All 98 menu actions were exercised under ARM emulation with simulated inputs. Shutdown, AF light, display and touch still need physical testing. 1.5.4 GM remains stable.</p>
 
@@ -188,7 +188,7 @@
           </div>
           <div class="kpi-card">
             <div class="kpi-val mono" data-kpi="exploits_found">14</div>
-            <div class="kpi-lbl" data-i18n="kpi_5_lbl">New HW / RTOS Exploits</div>
+            <div class="kpi-lbl" data-i18n="kpi_5_lbl">Hardware and RTOS research notes</div>
             <div class="kpi-sub" data-i18n="kpi_5_sub">SRAM, IPU2, RVF, RNDIS</div>
           </div>
           <div class="kpi-card">
@@ -204,7 +204,7 @@
       <div class="container">
         <header class="section-header">
           <h2 id="film-title" data-i18n="film_title">7Hack on the Samsung NX1</h2>
-          <p class="section-desc" data-i18n="film_desc">A five-minute film on the camera, the community’s work and the signed update confirmed on a physical NX1. English narration with optional English captions.</p>
+          <p class="section-desc" data-i18n="film_desc">This five-minute film covers the camera, the community’s work and the signed 7Hack 1.5.4 update tested on a physical NX1. At 3:55, the 7Hack updater checks the signature on its own update package. English narration and captions.</p>
         </header>
         <video class="release-video" controls playsinline preload="none" width="1280" height="720" poster="./assets/7hack-nx1-154-poster.jpg" aria-labelledby="film-title">
           <source src="./assets/7hack-nx1-154-en.mp4" type="video/mp4">
@@ -639,14 +639,14 @@
       </div>
     </section>
 
-    <!-- SECTION 4: 7HACK CUSTOM FW, OOTB MIGRATION, EXPLOITS & ROADMAP -->
+    <!-- SECTION 4: SD SETUP AND RESEARCH ROADMAP -->
     <section class="section section-alt" id="customfw">
       <div class="container">
         <header class="section-header">
-          <div class="section-kicker" data-i18n="sec4_kicker">04 · 7HACK CUSTOM FIRMWARE</div>
-          <h2 data-i18n="sec4_h2">Out-of-the-Shelf Migration, 14 Exploits &amp; Wave 0–5 Roadmap</h2>
+          <div class="section-kicker" data-i18n="sec4_kicker">04 · 7HACK SD-BOOT EXTENSION</div>
+          <h2 data-i18n="sec4_h2">SD setup and research roadmap</h2>
           <p class="section-desc" data-i18n-html="sec4_desc_html">
-            Installation paths for different camera states. Read the risk notice above and back up your data before proceeding.
+            The public SD packages load 7Hack at startup on cameras running Samsung’s official firmware 1.41. This section covers SD setup and the project’s research roadmap. Read the risk notice and back up your data before getting started.
           </p>
         </header>
 
@@ -662,10 +662,10 @@
           <div class="migration-detail" id="migrationDetail" role="tabpanel"></div>
         </div>
 
-        <!-- 14 Exploits -->
+        <!-- Hardware and RTOS research -->
         <div class="subblock-header">
           <div>
-            <h3 data-i18n="exp_h3">14 Exclusive Hardware &amp; RTOS Exploits Discovered</h3>
+            <h3 data-i18n="exp_h3">14 hardware and RTOS research notes</h3>
             <p class="muted-sm" data-i18n="exp_sub">Hardware/RTOS capabilities verified in stock NX1 firmware (SRAM 3D-LUT, Display IPU2, RVF MJPEG, USB RNDIS, boot0/WDT).</p>
           </div>
           <div class="pill-group" id="exploitFilterPills" role="group" aria-label="Filter exploits by scope"></div>
@@ -676,7 +676,7 @@
         <div class="subblock-header roadmap-header">
           <div>
             <h3 data-i18n="rm_h3">25-Feature Roadmap (Wave 0–5)</h3>
-            <p class="muted-sm" data-i18n="rm_sub">Value (1–5) vs Original and Revised Feasibility after new firmware 1.41 hardware exploits.</p>
+            <p class="muted-sm" data-i18n="rm_sub">Feature value (1–5) and feasibility estimates based on research into Samsung firmware 1.41.</p>
           </div>
           <div class="roadmap-controls">
             <div class="pill-group" id="waveFilterPills" role="group" aria-label="Filter roadmap by Wave"></div>
@@ -920,7 +920,7 @@
             <span class="badge badge-mono badge-emerald">AGPL-3.0</span>
           </div>
           <p class="footer-text" data-i18n-html="footer_text_html">
-            Technical monograph and research portal for Samsung NX1 custom firmware (DRIMe V / Tizen Linux, <code>fw 1.41</code>). This static site <strong>contains and redistributes zero proprietary Samsung binaries</strong> (no <code>NX1.bin</code> or extracted images); personal Wi-Fi/BT entries in <code>prefman.json</code> are redacted.
+            Research and documentation for 7Hack, an independent SD-boot extension for the Samsung NX1 running official Samsung firmware <code>1.41</code>. This static site <strong>contains and redistributes zero proprietary Samsung binaries</strong> (no <code>NX1.bin</code> or extracted images); personal Wi-Fi/BT entries in <code>prefman.json</code> are redacted.
           </p>
         </div>
 
