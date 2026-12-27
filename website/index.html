@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/styles.css?v=1.5.4-film">
-  <script defer src="./assets/i18n.js?v=sd-extension-20261227"></script>
-  <script defer src="./assets/app.js?v=1.6.0-beta.2-en"></script>
+  <script defer src="./assets/i18n.js?v=sd-extension-20261227b"></script>
+  <script defer src="./assets/app.js?v=sd-extension-20261227b"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skip_link">Skip to main content</a>
@@ -45,7 +45,7 @@
         <a href="#architettura" data-i18n="nav_arch">Architecture</a>
         <a href="#grafo" data-i18n="nav_graph">Entity Graph</a>
         <a href="#firmware" id="navFwLink">Firmware (21,759 Files)</a>
-        <a href="#customfw" data-i18n="nav_custom">SD setup &amp; research</a>
+        <a href="#sd-setup" data-i18n="nav_custom">SD setup &amp; research</a>
         <a href="#competitor" data-i18n="nav_comp">2026 Competitors</a>
         <a href="./about.html" data-i18n="nav_about">About</a>
         <a href="./credits.html" data-i18n="nav_credits">Credits</a>
@@ -122,7 +122,7 @@
               <a href="#film" class="btn btn-secondary" data-i18n="cta_watch_film">Watch the film</a>
               <a href="#firmware" class="btn btn-outline" data-i18n="cta_files">Explore 21,759 Files</a>
               <a href="#grafo" class="btn btn-secondary" data-i18n="cta_graph">Open Relation Graph</a>
-              <a href="#customfw" class="btn btn-outline" data-i18n="cta_ootb">Out-of-the-Shelf Guide</a>
+              <a href="#sd-setup" class="btn btn-outline" data-i18n="cta_ootb">Out-of-the-Shelf Guide</a>
               <a href="https://github.com/sev7enITA/NX1_7Hack" target="_blank" rel="noopener" class="btn btn-outline" data-i18n="cta_github">GitHub Repo ↗</a>
             </div>
 
@@ -388,7 +388,7 @@
           <div class="section-kicker" data-i18n="sec2_kicker">02 · WEIGHTED DEPENDENCY GRAPH</div>
           <h2 data-i18n="sec2_h2">Interactive Entity-Relationship Graph (59 Nodes · 109 Edges)</h2>
           <p class="section-desc" data-i18n-html="sec2_desc_html">
-            Every node represents a silicon block, partition, daemon, library, or discovered exploit; every directed edge carries a <strong>weight from 1 to 10</strong> (line thickness + numeric pill) and verifiable evidence tag. Drag nodes, zoom with scroll wheel, or click relations in the Inspector.
+            Every node represents a silicon block, partition, daemon, library, or hardware/RTOS research note; every directed edge carries a <strong>weight from 1 to 10</strong> (line thickness + numeric pill) and verifiable evidence tag. Drag nodes, zoom with scroll wheel, or click relations in the Inspector.
           </p>
         </header>
 
@@ -444,7 +444,7 @@
               <span class="leg-item"><i style="background:#38BDF8"></i>ipc</span>
               <span class="leg-item"><i style="background:#94A3B8"></i>storage</span>
               <span class="leg-item"><i style="background:#10B981"></i>hardware</span>
-              <span class="leg-item"><i style="background:#A78BFA"></i>exploit</span>
+              <span class="leg-item"><i style="background:#A78BFA"></i>research</span>
               <span class="leg-item"><i style="background:#F43F5E"></i>risk</span>
               <span class="leg-item"><i style="background:#F59E0B"></i>mod</span>
             </div>
@@ -640,7 +640,8 @@
     </section>
 
     <!-- SECTION 4: SD SETUP AND RESEARCH ROADMAP -->
-    <section class="section section-alt" id="customfw">
+    <section class="section section-alt" id="sd-setup">
+      <span id="customfw" aria-hidden="true"></span>
       <div class="container">
         <header class="section-header">
           <div class="section-kicker" data-i18n="sec4_kicker">04 · 7HACK SD-BOOT EXTENSION</div>
@@ -668,7 +669,7 @@
             <h3 data-i18n="exp_h3">14 hardware and RTOS research notes</h3>
             <p class="muted-sm" data-i18n="exp_sub">Hardware/RTOS capabilities verified in stock NX1 firmware (SRAM 3D-LUT, Display IPU2, RVF MJPEG, USB RNDIS, boot0/WDT).</p>
           </div>
-          <div class="pill-group" id="exploitFilterPills" role="group" aria-label="Filter exploits by scope"></div>
+          <div class="pill-group" id="exploitFilterPills" role="group" aria-label="Filter research notes by scope"></div>
         </div>
         <div class="exploits-grid" id="exploitsGrid"></div>
 

@@ -17,7 +17,7 @@ Legend: Wave = 7Hack roadmap wave where the item lands. **P** = parity rewrite (
 | Uninstall / restore | Firmware update | Re-run installer / menu "Uninstall"; prefman flags survive | **Uninstall 7Hack** (removes only 7Hack files + hook, also resets the prefman flags 7Hack set) + **`RESTORE.md`** step-by-step guide to the official firmware (no Samsung files shipped) | 1 |
 | Patching method | – | `poker` writes **hard-coded RAM addresses** in `di-camera-app`, without checking | **Symbol-verified patches**: offsets come from `di-camera-app`'s own C++ symbols (e.g. `UI_Set_Attr_Movie_Size`); expected bytes are checked before writing; dry-run mode; refuse on mismatch | 1 |
 | Code base | ~140 bash scripts, `systemctl set-environment` as state store | Small static C binaries (`nx7` runtime, msg-queue IPC, no fork per command) + a single config file | 0–1 |
-| Firmware form | – | none | Optional **7Hack `nx1.bin`** built from the user's own stock file (Form B) | 5 |
+| Delivery model | – | Rootfs wrapper on `p10` | **SD-boot extension** running from `/opt/usr/7hack` (`p14`) on official Samsung firmware `1.41` (zero firmware/rootfs flashing) | 1 |
 | Security | – | Root telnet + anonymous FTP on EV+MOBILE; plaintext credentials | Services **off by default**; password; AP-only option; credentials in a 0600 file | 2 |
 | UI | – | `mod_gui` 2-column buttons; NX1 menu on EV+OK; "[NX-KS]" overlay button; black-screen bugs | One EFL menu (touch + keys), live state, EVF-readable; NX1-native look; no overlay button needed | 1 |
 

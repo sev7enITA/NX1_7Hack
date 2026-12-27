@@ -1,5 +1,5 @@
 /*
- * 7h-lut3d - Exploit E01 Safe Hardware 3D-LUT SRAM Probe & .cube Inspector (7Hack v1.0.0)
+ * 7h-lut3d - Research Note E01 Safe Hardware 3D-LUT SRAM Probe & .cube Inspector (7Hack v1.0.0)
  * Dynamically linked against camera-native libudd5.so + glibc 2.13 via crt0-dyn.S.
  *
  * Usage:

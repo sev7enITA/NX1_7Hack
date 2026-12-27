@@ -37,7 +37,7 @@ Sources studied: [ottokiksmaler/nx500_nx1_modding](https://github.com/ottokiksma
 | Debug | gdb/gdbserver, `poker` (RAM peek/poke into other processes) | |
 | Recovery | NX500 boot0 recovery mode (MOBILE+AEL+shutter, screen flipped) | **Not verified on NX1** (different body/GPIOs) |
 
-## Firmware container ("building a new firmware")
+## Firmware container analysis (SLP format research)
 
 `nx1.bin` is an **SLP container**: 64-byte meta header (`SLP\0`, version, project, date,
 pcache/count) followed by partition entries `(len, crc32, offset, magic[, name])`.
@@ -49,8 +49,8 @@ on NX1 (NX1000-era firmware was successfully hex-edited and flashed; NX300M has 
 community *modified firmware* `NX300M-MFW`). This must be **proven**, not assumed:
 `tools/slpfw.py roundtrip nx1.bin` checks that we reproduce stock CRCs byte-for-byte.
 
-Nobody has publicly shipped a full custom `nx1.bin` for the NX1. All NX1 mods to date
-live in userland (SD card, rootfs edits, hibernation image).
+7Hack ships exclusively as a userland SD-boot extension on official Samsung firmware 1.41 (never as a replacement or modified `nx1.bin` image). All NX1 extensions to date
+live in userland (SD card, `/opt/usr` on `p14`, or legacy startup hooks).
 
 ## Known hard limits (hardware / closed blobs)
 

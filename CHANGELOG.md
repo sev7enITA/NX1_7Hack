@@ -1,6 +1,6 @@
 # Changelog — Samsung NX1 · 7Hack
 
-All notable changes to Samsung NX1 · 7Hack are documented in this file.
+7Hack is an independent SD-boot extension for the Samsung NX1 running official Samsung firmware 1.41. All notable changes to the project are documented in this file.
 
 ## [1.6.1] · 2026-12-27 · Consolidated Field Testing Release
 

@@ -1,7 +1,9 @@
 7Hack 1.6.1 | Samsung NX1 firmware 1.41
 7Hack author: Fabrizio Degni
 
-Full SD testing package for Samsung NX1 running stock firmware 1.41.
+7Hack is an independent SD-boot extension for the Samsung NX1 running
+official Samsung firmware 1.41. Full SD testing package (leaves the
+camera's official Samsung firmware untouched).
 
 1. Read WARNINGS.txt and RESTORE.txt. Use an empty, camera-formatted
    spare SD card. Back up any files you want to keep.

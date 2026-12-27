@@ -102,7 +102,7 @@ RE (critical): **read access to the live-view YUV buffer** (`/dev/mem` maps in `
 - #25 Tiny CNN (int8, NEON) subject detection feeding the AF point
 - #23 Handheld multi-frame super-resolution (capture in camera, merge on desktop)
 - #24 Self-signed C2PA manifests (`c2pa-rs` on ARMv7). Low trust; see the Nikon revocation case
-- Custom `nx1.bin` (tier T3), after every gate in `docs/04-safety-and-recovery.md` is met
+- Offline SLP container & hibernation research notes (tier T3, research-only; 7Hack ships strictly as an SD-boot extension on official Samsung firmware 1.41)
 - USB UVC webcam gadget (needs the kernel from Samsung's NX1 OSS release)
 
 ## Out of scope (hardware limits)

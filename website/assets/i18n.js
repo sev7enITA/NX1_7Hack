@@ -107,7 +107,7 @@ window.NX1_I18N = {
     slp_th_crc: 'CRC-32 (noxor)',
     slp_th_role: 'Role & 7Hack Policy',
     slp_pol_nodir: 'DO NOT modify',
-    slp_pol_ro: 'RO only in L1a / Form B',
+    slp_pol_ro: 'Read-only (untouched by 7Hack)',
     slp_pol_sys: 'System / Snapshot',
 
     diag_badge: '[V] Confirmed Root Cause',
@@ -136,7 +136,7 @@ window.NX1_I18N = {
 
     sec2_kicker: '02 · WEIGHTED DEPENDENCY GRAPH',
     sec2_h2: 'Interactive Entity-Relationship Graph (59 Nodes · 109 Edges)',
-    sec2_desc_html: 'Every node represents a silicon block, partition, daemon, library, or discovered exploit; every directed edge carries a <strong>weight from 1 to 10</strong> (line thickness + numeric pill) and verifiable evidence tag. Drag nodes, zoom with scroll wheel, or click relations in the Inspector.',
+    sec2_desc_html: 'Every node represents a silicon block, partition, daemon, library, or hardware/RTOS research note; every directed edge carries a <strong>weight from 1 to 10</strong> (line thickness + numeric pill) and verifiable evidence tag. Drag nodes, zoom with scroll wheel, or click relations in the Inspector.',
     graph_dom_lbl: 'Domain:',
     graph_etype_lbl: 'Edge Type:',
     graph_search_ph: 'Search entity (e.g. boot0, p10, rom.bin, 3D-LUT)…',
@@ -435,7 +435,7 @@ window.NX1_I18N = {
       boot: 'Boot / Recovery',
       daemons: 'Daemons',
       libraries: 'Libraries / IPC',
-      exploits: 'HW Exploits',
+      exploits: 'HW / RTOS Notes',
       sevenhack: '7Hack'
     },
     file_cats: {
@@ -576,7 +576,7 @@ window.NX1_I18N = {
     slp_th_crc: 'CRC-32 (noxor)',
     slp_th_role: '역할 및 7Hack 정책',
     slp_pol_nodir: '수정 금지',
-    slp_pol_ro: 'L1a 읽기 전용 / Form B',
+    slp_pol_ro: '읽기 전용 (7Hack 미수정)',
     slp_pol_sys: '시스템 / 스냅샷',
 
     diag_badge: '[V] 근본 원인 확정',
@@ -605,7 +605,7 @@ window.NX1_I18N = {
 
     sec2_kicker: '02 · 가중치 의존성 그래프',
     sec2_h2: '대화형 엔티티-관계 그래프 (59개 노드 · 109개 관계)',
-    sec2_desc_html: '각 노드는 실리콘 블록, 파티션, 데몬, 라이브러리 또는 익스플로잇을 나타내며, 모든 방향성 엣지는 <strong>1~10 가중치</strong>(선 굵기 + 숫자 배지)와 검증 근거 태그를 포함합니다. 노드를 드래그하거나 휠로 확대/축소하고 인스펙터에서 관계를 탐색하세요.',
+    sec2_desc_html: '각 노드는 실리콘 블록, 파티션, 데몬, 라이브러리 또는 하드웨어/RTOS 연구 항목을 나타내며, 모든 방향성 엣지는 <strong>1~10 가중치</strong>(선 굵기 + 숫자 배지)와 검증 근거 태그를 포함합니다. 노드를 드래그하거나 휠로 확대/축소하고 인스펙터에서 관계를 탐색하세요.',
     graph_dom_lbl: '도메인:',
     graph_etype_lbl: '관계 유형:',
     graph_search_ph: '엔티티 검색 (예: boot0, p10, rom.bin, 3D-LUT)…',
@@ -904,7 +904,7 @@ window.NX1_I18N = {
       boot: '부팅/복구',
       daemons: '데몬',
       libraries: '라이브러리/IPC',
-      exploits: 'HW 익스플로잇',
+      exploits: 'HW / RTOS 연구',
       sevenhack: '7Hack'
     },
     file_cats: {

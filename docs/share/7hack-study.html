@@ -110,12 +110,12 @@ footer{color:var(--muted);font-size:13px;display:grid;gap:4px}
         <li>Installazione in <code>/opt/usr/7hack</code> con un solo hook</li>
         <li>Nuovo snapshot per l'avvio istantaneo</li>
       </ol></div>
-    <div class="form"><span class="chip c-warn">Forma B · v2.0 · dopo il test su donatore</span><h3>Firmware <code>nx1-7hack.bin</code></h3>
+    <div class="form"><span class="chip c-warn">Architettura definitiva · p14</span><h3>SD-Boot Extension su fw 1.41</h3>
       <ol class="steps">
-        <li>Generato sul computer dell'utente a partire dal suo <code>nx1.bin</code> originale</li>
-        <li>Cambia solo il rootfs; bootloader, recovery e RTOS restano identici byte per byte</li>
-        <li>Versione 1.41, flag di rigenerazione dello snapshot</li>
-        <li>Si installa dal menu standard <i>Aggiornamento firmware</i></li>
+        <li>Si avvia da scheda SD sul firmware ufficiale Samsung <code>1.41</code> senza alcun flash</li>
+        <li>Payload isolato in <code>/opt/usr/7hack</code> (<code>p14</code>); rootfs, bootloader e RTOS intatti</li>
+        <li>Versione fotocamera invariata (<code>1.41</code>) e kill-switch immediato su SD (<code>7hack-off</code>)</li>
+        <li>Aggiornamenti utente firmati RSA-3072 limitati alla sola estensione in <code>p14</code></li>
       </ol></div>
   </div>
   <div class="restore"><h3>Ritorno al firmware originale: solo istruzioni</h3><p>7Hack non contiene, non conserva e non scarica firmware Samsung. "Disinstalla 7Hack" rimuove solo i nostri file. Per lo stato di fabbrica completo, la guida <code>RESTORE.md</code> spiega come procurarsi il file ufficiale <code>NX1.bin</code> 1.41, verificarne lo SHA-256 e installarlo con il menu standard <i>Aggiornamento firmware</i>. Funziona perché 7Hack mantiene la versione 1.41.</p></div>
@@ -126,7 +126,7 @@ footer{color:var(--muted);font-size:13px;display:grid;gap:4px}
   <p><span class="pri p0">P0</span> blocca il prossimo passo · <span class="pri p1">P1</span> blocca una wave · <span class="pri p2">P2</span> utile</p>
   <div class="teams">
     <div class="team" data-team="Legale"><div class="team-head"><h3>Legale e licenze</h3><button class="copy" type="button" id="copy-legal">Copia domande</button></div><ol>
-      <li><span class="pri p0">P0</span>Possiamo pubblicare un <code>nx1-7hack.bin</code> già pronto? Conterrebbe binari proprietari Samsung (kernel, RTOS, app fotocamera). L'alternativa è il modello "costruiscilo tu": distribuiamo solo i nostri file e un tool che modifica il firmware originale dell'utente.</li>
+      <li><span class="pri p0">P0</span><strong>Risolto (solo SD-boot extension):</strong> 7Hack non pubblica né genera immagini firmware modificate e non ridistribuisce alcun binario proprietario Samsung (kernel, RTOS, app fotocamera). Distribuiamo esclusivamente la nostra estensione open-source avviata da SD su firmware ufficiale Samsung 1.41.</li>
       <li><span class="pri p0">P0</span>NX-KS2 non ha licenza, quindi tutti i diritti restano all'autore. Il nostro piano: nessun file riusato, reimplementazione da specifica propria, citazione come base di studio. Basta? Conviene contattare comunque KinoSeed e Georg Lukas (manutentore del revival)?</li>
       <li><span class="pri p1">P1</span>Nome e marchi: "Samsung NX1 7Hack" va bene, o meglio "7Hack per NX1" per non far pensare a un'approvazione di Samsung?</li>
       <li><span class="pri p1">P1</span>Content Credentials (C2PA) autofirmate: ci sono rischi legali o di reputazione? Nikon ha revocato i propri certificati nel 2025.</li>

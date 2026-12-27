@@ -37,7 +37,7 @@
     // Capture ops state
     capPrefix: 'ALL',
 
-    // Custom FW state
+    // SD-boot extension & research section state
     activeMigration: 'S0',
     exploitFilter: 'all',
     waveFilter: 'all',
@@ -61,7 +61,7 @@
     ipc: { color: '#38BDF8' },
     storage: { color: '#94A3B8' },
     hardware: { color: '#10B981' },
-    exploit: { color: '#A78BFA' },
+    research: { color: '#A78BFA' },
     risk: { color: '#F43F5E' },
     mod: { color: '#F59E0B' }
   };
@@ -426,7 +426,7 @@
     renderFirmwareExplorer();
     renderPrefmanExplorer();
     renderStCommandsAndOps();
-    renderCustomFwSection();
+    renderSdSetupSection();
     renderCompetitorSection();
     bindOneTimeEvents();
   }
@@ -438,7 +438,7 @@
     bindFirmwareExplorerEvents();
     bindPrefmanEvents();
     bindStCommandsEvents();
-    bindCustomFwEvents();
+    bindSdSetupEvents();
     bindCompetitorEvents();
     bindModalEvents();
   }
@@ -2100,9 +2100,9 @@
   }
 
   /* =========================================================================
-     4. CUSTOM FW 7HACK, OOTB MIGRATION, 14 EXPLOITS, 25 ROADMAP & RELEASES
+     4. 7HACK SD-BOOT EXTENSION, OOTB MIGRATION, 14 RESEARCH NOTES, 25 ROADMAP & RELEASES
      ========================================================================= */
-  function renderCustomFwSection() {
+  function renderSdSetupSection() {
     if (!STATE.featuresData) return;
     const { migration_paths, exploits, roadmap, releases } = STATE.featuresData;
 
@@ -2295,7 +2295,7 @@
     }).join('');
   }
 
-  function bindCustomFwEvents() {
+  function bindSdSetupEvents() {
     $('#roadmapSearch').addEventListener('input', debounce(() => {
       if (STATE.featuresData) renderRoadmapTable(STATE.featuresData.roadmap);
     }, 120));

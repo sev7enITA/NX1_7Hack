@@ -4,10 +4,8 @@ Each question states why it matters and what decision it unblocks. Priority: **P
 milestone, **P1** blocks a wave, **P2** nice to know.
 
 ## Legal / licensing
-1. **P0** Can we publish a ready-made `nx1-7hack.bin`? It would contain Samsung's proprietary binaries
-   (kernel blobs, RTOS `rom.bin`, `di-camera-app`). The alternative is a *build-it-yourself* model: we ship only
-   our files plus a tool that patches the user's own stock firmware.
-   *Unblocks: Form B distribution model.*
+1. **P0 (Resolved — SD-boot extension only)** 7Hack never publishes or generates modified firmware images, and never redistributes Samsung's proprietary binaries
+   (kernel blobs, RTOS `rom.bin`, `di-camera-app`). We ship exclusively our own open-source SD-boot extension loaded on cameras running official Samsung firmware `1.41`.
 2. **P0** NX-KS2 2.88 has **no licence file** (verified in the ge0rg/nx-ks-mod reconstruction), so all rights are
    reserved by default. Our plan is to reuse no NX-KS2 file, reimplement each feature from our own spec, and credit
    it as the study base in `CREDITS.md`. Is that sufficient? Should we contact KinoSeed and Georg Lukas (revival
@@ -18,8 +16,7 @@ milestone, **P1** blocks a wave, **P2** nice to know.
    provenance feature (cf. Nikon's revocation case, 2025)?
 
 ## Hardware / electronics
-5. **P0** Can you provide or source **1–2 donor NX1 bodies** (working board, cosmetic damage OK) for flash testing?
-   Form B is impossible to validate safely without them.
+5. **P0** Can you provide or source **1–2 donor NX1 bodies** (working board, cosmetic damage OK) for hardware recovery and UART research?
 6. **P0** On a donor, can you solder **UART** (PL011, 115200 8N1; `agetty ttyAMA0` is active) and locate the NX1
    **boot0 recovery GPIO combo**? On the NX500 it is MOBILE+AEL+full shutter+flip-up screen; the NX1 has no
    flip-up screen, so its combo differs.

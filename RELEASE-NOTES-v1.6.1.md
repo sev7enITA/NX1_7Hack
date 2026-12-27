@@ -1,6 +1,6 @@
 # Samsung NX1 · 7Hack v1.6.1 — Consolidated Field Testing Release Notes
 
-**Target hardware:** Samsung NX1 · Stock Samsung firmware **1.41** only  
+**Architecture:** Independent SD-boot extension loaded at startup on Samsung NX1 cameras running official Samsung firmware **1.41** (zero firmware or rootfs modifications)  
 **Author:** Fabrizio Degni · License: GNU GPL-3.0 (third-party notices in `7hack/LICENSES/THIRD-PARTY.md`)
 
 ## Highlights in 1.6.1

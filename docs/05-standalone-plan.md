@@ -17,8 +17,8 @@ NX-KS2 files and code is rewritten or relicensed in compliance with GPLv3.
 | `/opt/usr` has 5.4 GB free; rootfs is ro and 97 % full | live diag |
 | NX-KS2 = `/opt/usr/nx-ks/` + rootfs wrapper `/usr/sbin/bluetoothd` (original in `bluetoothd.orig`) | live diag |
 
-## Two delivery forms, one payload
-Both forms install the same payload into **`/opt/usr/7hack/`** (bin, scripts, menus, LUTs, recipes, config).
+## Delivery architecture (SD-boot extension on official firmware 1.41)
+7Hack installs its userland payload into **`/opt/usr/7hack/`** (`p14`: bin, scripts, menus, LUTs, recipes, config) and runs on top of official Samsung firmware **1.41**.
 
 ### Form A: "7Hack Installer" (target v1.0, no flashing)
 Runs from an SD card through the verified `info.tg` path:
@@ -36,13 +36,10 @@ Runs from an SD card through the verified `info.tg` path:
 5. ~~Re-snapshot~~: dropped from Wave 1. Stock 1.41 always restores Samsung's factory hibernation image and never
    regenerates it; rewriting p9 is high-risk research (Wave 5). Details: `08-install-mode.md`.
 
-### Form B: "7Hack Firmware" `nx1.bin` (target v2.0, after the donor-body gates)
-- `make firmware` **on the user's computer** takes *their* stock `nx1.bin` and builds `nx1-7hack.bin`.
-  Only `rootfs.img` changes (7Hack hook + `/etc/7hack-release`); `/etc/snapshot` requests a fresh snapshot.
-  Every boot-critical image (vImage, bootloader, rImage, devicem4, rom) stays **byte-identical**.
-- Version field stays **1.41**, so the stock restore is always accepted by the camera UI.
-- Flashed through the normal *Menu → Firmware update*. The first boot installs `/opt/usr/7hack` from the image.
-- We distribute tooling and our own files only, never Samsung binaries (see team questions: legal).
+### Archived research note (superseded — no repacked firmware image)
+- Early architecture notes evaluated a local SLP container patcher (`slpfw.py`). That path was **superseded**: 7Hack is **not** a replacement or modified firmware, and ships exclusively as an **SD-boot extension** running on official Samsung firmware **1.41**.
+- `tools/slpfw.py` is retained solely as an offline research utility to verify and extract the user's own official `NX1.bin` (`1.41`) when building the cross-compilation sysroot (`make sysroot`).
+- Version on camera always remains Samsung's official **1.41**, and we distribute only our own open-source extension code, never Samsung binaries.
 
 ## Going back to stock (instructions only)
 7Hack ships **no Samsung firmware and no automated restore**, by design (no redistribution of Samsung files).
@@ -57,13 +54,12 @@ Runs from an SD card through the verified `info.tg` path:
 ## Risk register
 | Risk | Mitigation |
 |---|---|
-| Snapshot not regenerated after a rootfs change → resumed processes see changed files | Form A changes only a tiny hook + `/opt/usr`; Form B relies on `/etc/snapshot` (verify on donor) |
-| Power loss while remounting rootfs rw | battery check, minimal write window, `sync`, ro remount immediately |
-| NX1 recovery mode unknown | never touch boot-critical images; find the NX1 boot0 GPIO combo (team: hardware) |
-| RAM (~27 MB free) | static, tiny daemons; heavy processing off the critical path |
-| Legal (Samsung binaries, GPL) | build-it-yourself firmware; GPLv3 + credits; see questions |
+| Snapshot not regenerated after a rootfs change → resumed processes see changed files | Default `MODE=start` SD-boot extension writes zero bytes to `p10` or `p9` (runs strictly from `p14`) |
+| Power loss while remounting rootfs rw | Rootfs writes disabled on camera; SD-boot extension keeps `/` read-only |
+| NX1 recovery mode unknown | Never touch boot-critical images or firmware partitions |
+| RAM (~27 MB free) | Static/camera-dynamic tiny binaries; heavy processing off the critical path |
+| Legal (Samsung binaries, GPL) | Independent SD-boot extension on official Samsung fw 1.41 (zero Samsung binaries distributed); GPLv3/AGPL-3.0 + credits |
 
 ## Validation ladder
 1. ✅ diag boot (read-only) 2. ✅ IPC write (LED) 3. ✅ installer dry-run (backup only; v0.2.12, reference body)
-4. ☐ install/uninstall on the reference body (Form A) 5. ☐ donor body: no-op repacked `nx1.bin` flash
-6. ☐ donor body: Form B 7. ☐ `RESTORE.md` procedure tested after Form A and after Form B.
+4. ✅ `MODE=start` SD-boot extension from `/opt/usr/7hack` (`p14`, zero rootfs/firmware writes) 5. ✅ `RESTORE.md` stock disablement & recovery documented.

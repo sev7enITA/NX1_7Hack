@@ -73,8 +73,8 @@ The default mode keeps its payload in `/opt/usr/7hack` on p14. The other modes `
 | `docs/01-state-of-the-art.md` | What the NX1 community already achieved and how |
 | `docs/02-build-guide.md` | Toolchain, sysroot, build targets, install tiers |
 | `docs/03-market-analysis-2026.md` | Competitor features (Nov 2026) vs NX1 |
-| `docs/04-safety-and-recovery.md` | Rules, recovery paths, gates for custom `nx1.bin` |
-| `docs/05-standalone-plan.md` | Standalone release: installer, body backup, uninstall, 7Hack `nx1.bin` |
+| `docs/04-safety-and-recovery.md` | Safety rules, SD-only policy, and recovery paths on official Samsung firmware 1.41 |
+| `docs/05-standalone-plan.md` | Standalone SD-boot extension architecture: body backup, p14 isolation, and stock restore |
 | `RESTORE.md` | How to go back to the stock Samsung firmware (instructions only; no Samsung files shipped) |
 | `docs/06-nxks2-vs-7hack.md` | Stock vs NX-KS2 vs 7Hack 2026 matrix |
 | `docs/07-team-questions.md` | Open questions for partner teams |

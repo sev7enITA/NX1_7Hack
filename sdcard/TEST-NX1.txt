@@ -1,5 +1,5 @@
 7Hack | Testing on the camera
-Version 1.6.1 for Samsung NX1 running Samsung firmware 1.41
+Version 1.6.1 — independent SD-boot extension for Samsung NX1 running official Samsung firmware 1.41
 
 Read READ-ME-FIRST.txt and WARNINGS.txt before you start. Follow the
 touch check in READ-ME-FIRST.txt first. The card version, cold-boot

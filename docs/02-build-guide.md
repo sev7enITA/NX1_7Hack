@@ -32,19 +32,16 @@
 | **T0 – SD only** | unzip the sdcard zip to a FAT32/exFAT card; `info.tg` triggers `7hack/boot.sh` | No | remove card |
 | **T1 – nx-on-wake** | one-time upstream master mod, then SD `/nx-on-wake/on-wake` | Yes, tiny hook | reflash stock fw |
 | **T2 – hibernation image** | bake mods into the snapshot (upstream doc) | Yes | reflash stock fw |
-| **T3 – custom nx1.bin** | `slpfw.py extract` → modify `platform.img` → `repack` → flash | Yes, full | only if a recovery path is proven on NX1 |
+| **T3 – SLP container research** | `slpfw.py info / verify / extract` (offline inspection of official `nx1.bin`) | Not flashed (research-only) | N/A |
 
-7Hack releases target **T0/T1**. T3 is research-only until the gates in
-`docs/04-safety-and-recovery.md` are met.
+7Hack ships strictly as a **T0 SD-boot extension** running on official Samsung firmware **1.41** (keeping its userland payload on `p14`, with zero firmware or rootfs modifications). T3 below documents offline SLP container inspection only.
 
-## 4. Custom firmware workflow (T3, research)
+## 4. SLP container inspection workflow (T3, offline research only)
 ```bash
 python3 tools/slpfw.py info firmware/nx1.bin
-python3 tools/slpfw.py roundtrip firmware/nx1.bin      # must print ROUND-TRIP IDENTICAL (verified on 1.41)
+python3 tools/slpfw.py verify firmware/nx1.bin
+python3 tools/slpfw.py roundtrip firmware/nx1.bin      # verifies lossless SLP container parsing on 1.41
 python3 tools/slpfw.py extract firmware/nx1.bin -o build/fw
-# modify build/fw/04_platform.img (e2tools / debugfs; keep size if possible)
-python3 tools/slpfw.py repack build/fw -o build/nx1-7hack.bin
-python3 tools/slpfw.py verify build/nx1-7hack.bin
 ```
 On 1.41 the rootfs is partition 06 (lzop-compressed ext4): decompress with `lzop -d`, edit, recompress
 with the same LZO1X-1 level. Partition 09 is a **hibernation snapshot**; see `docs/re-notes/firmware-1.41.md`

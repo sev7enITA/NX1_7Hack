@@ -19,7 +19,7 @@ The NX1 is out of production; spare mainboards are rare. **A hard brick is proba
 | UI does not boot | boot0 recovery mode (on NX500: MOBILE+AEL+full shutter, screen flipped up) | ❓ **unverified on NX1** — NX1 has no flip-up screen; its GPIO set must be found by disassembling NX1 `boot0` |
 | Bootloader damaged | UART (PL011 @ `0x10038000`, 115200 8N1) boot0 shell / Boot ROM `dnloader` | ⚠ needs disassembly; NX500 research only |
 
-## Gate for T3 (custom nx1.bin) releases
+## Offline SLP container research gates (T3 — not shipped; 7Hack is an SD-boot extension)
 - [x] SLP round-trip identical on stock NX1 1.41 (2026-11-29, CRC mode `noxor`)
 - [ ] Decide how to handle the shipped hibernation snapshot (part. 09): regenerate or invalidate
 - [ ] NX1 boot0 extracted and recovery GPIO combo identified

@@ -36,7 +36,6 @@ The "flags" column is a shrinking nibble pattern. It looks like a target-partiti
 - **Absent: `telnetd`, `busybox`.** 7Hack bundles Debian `busybox-static:armel`.
 - Upstream helper binaries (keyscan, mod_gui, focus_stack, popup_*, poker) resolve every library
   against this rootfs (checked with the camera's `ld-2.13.so --list` under qemu).
-- **Hibernation:** the firmware ships a ready-made snapshot (part. 09). A custom rootfs (part. 06) alone
-  may never be seen by processes restored from that snapshot. A T3 custom firmware must either
-  regenerate part. 09 (boot once, then `systemctl rescue` flow) or invalidate it to force a cold boot.
-  The behaviour with an invalid snapshot is **untested**.
+- **Hibernation:** the firmware ships a ready-made snapshot (part. 09). Modifying rootfs (part. 06) alone
+  may never be seen by processes restored from that snapshot unless part. 09 is regenerated or invalidated (untested).
+  For this reason, 7Hack leaves Samsung's official firmware and snapshot untouched and runs as an SD-boot extension from `/opt/usr/7hack` (`p14`).

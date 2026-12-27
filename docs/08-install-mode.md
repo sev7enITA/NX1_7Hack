@@ -17,8 +17,8 @@ and real metadata. NX-KS2 got away with it by luck; any rootfs write from a runn
 - Repair of an affected body = the official firmware update (rewrites p10 and the p9 image together): `RESTORE.md`.
 - Next design (v0.5): **no rootfs change at all**. Payload in `/opt/usr/7hack`; started at each cold boot by the
   verified SD trigger (`info.tg` → `7h.sh` → `/opt/usr/7hack/init`); keyscan survives normal off/on (the camera
-  suspends, it does not reboot). A flashed "7Hack firmware" (Form B) must ship its rootfs **with a regenerated
-  hibernation image** (`/etc/snapshot` path), never a modified rootfs under Samsung's image.
+  suspends, it does not reboot). 7Hack ships strictly as this SD-boot extension on official Samsung firmware 1.41
+  (any hypothetical offline rootfs image would have required a regenerated `/etc/snapshot` hibernation image, never a modified rootfs under Samsung's image).
 
 The sections below describe the 0.3/0.4 design as built; sections 2–5 are superseded by the rules above.
 
