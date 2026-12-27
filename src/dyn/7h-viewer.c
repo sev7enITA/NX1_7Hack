@@ -280,6 +280,14 @@ static struct {
     int touch_dragged;
     int touch_anchor_y;
     int touch_ymax;
+    char touch_dev[64];
+    int touch_owner; /* 0=pending, 1=raw, 2=evas */
+    unsigned int raw_frames;
+    unsigned int evas_down;
+    unsigned int evas_up;
+    unsigned int taps;
+    int raw_has_x;
+    int raw_has_y;
     int down_row;
     int exited;
     int headless;
@@ -1513,31 +1521,169 @@ static int norm_touch_y(int raw)
     return raw;
 }
 
+static void publish_viewer_touch(void)
+{
+    if (V.headless) return;
+    static const char *const owners[3] = { "pending", "raw", "evas" };
+    const char *own = owners[(V.touch_owner >= 0 && V.touch_owner <= 2) ? V.touch_owner : 0];
+    FILE *f = fopen("/tmp/7h-viewer.touch.new", "w");
+    if (!f) return;
+    fprintf(f, "pid=%d owner=%s raw_frames=%u evas_down=%u evas_up=%u taps=%u dev=%s\n",
+            (int)getpid(), own, V.raw_frames, V.evas_down, V.evas_up, V.taps,
+            V.touch_dev[0] ? V.touch_dev : "none");
+    fclose(f);
+    rename("/tmp/7h-viewer.touch.new", "/tmp/7h-viewer.touch");
+}
+
+static void on_hit_scope(void *d, Evas *e, Evas_Object *o, void *ev);
+static void on_hit_filter(void *d, Evas *e, Evas_Object *o, void *ev);
+static void on_hit_sort(void *d, Evas *e, Evas_Object *o, void *ev);
+static void on_hit_list_bot(void *d, Evas *e, Evas_Object *o, void *ev);
+static void on_hit_view_btn(void *d, Evas *e, Evas_Object *o, void *ev);
+static void on_hit_del_btn(void *d, Evas *e, Evas_Object *o, void *ev);
+
+static void dispatch_viewer_tap_xy(int x, int y)
+{
+    int i;
+    if (V.exited || x < 0 || x >= SCR_W || y < 0 || y >= SCR_H) return;
+
+    if (V.confirm_del && !V.look_label) {
+        if (y >= 258 && y < 306) {
+            if (x >= 150 && x < 340) { V.taps++; publish_viewer_touch(); on_hit_del_btn((void *)(intptr_t)1, NULL, NULL, NULL); }
+            else if (x >= 380 && x < 570) { V.taps++; publish_viewer_touch(); on_hit_del_btn((void *)(intptr_t)0, NULL, NULL, NULL); }
+        }
+        return;
+    }
+
+    if (V.mode == MODE_VIEW) {
+        static const int vx[6] = { 10, 128, 246, 364, 482, 600 };
+        if (y >= 434 && y < 480) {
+            for (i = V.look_label ? 5 : 0; i < 6; i++) {
+                if (x >= vx[i] && x < vx[i] + 108) {
+                    V.taps++;
+                    publish_viewer_touch();
+                    on_hit_view_btn((void *)(intptr_t)i, NULL, NULL, NULL);
+                    return;
+                }
+            }
+        } else if (y >= 38 && y < 434) {
+            V.taps++;
+            publish_viewer_touch();
+            on_hit_view_btn((void *)(intptr_t)6, NULL, NULL, NULL);
+        }
+        return;
+    }
+
+    if (V.look_label) return;
+
+    /* MODE_LIST hit regions */
+    if (y >= 4 && y < 40) {
+        for (i = 0; i < SCOPE_COUNT; i++) {
+            int sx = 216 + i * 116;
+            if (x >= sx && x < sx + 110) {
+                V.taps++;
+                publish_viewer_touch();
+                on_hit_scope((void *)(intptr_t)i, NULL, NULL, NULL);
+                return;
+            }
+        }
+    } else if (y >= FLT_Y + 2 && y < FLT_Y + 34) {
+        for (i = 0; i < FLT_COUNT; i++) {
+            int fx = 10 + i * 82;
+            if (x >= fx && x < fx + 76) {
+                V.taps++;
+                publish_viewer_touch();
+                on_hit_filter((void *)(intptr_t)i, NULL, NULL, NULL);
+                return;
+            }
+        }
+        if (x >= 590 && x < 708) {
+            V.taps++;
+            publish_viewer_touch();
+            on_hit_sort(NULL, NULL, NULL, NULL);
+            return;
+        }
+    } else if (y >= LIST_Y && y < LIST_Y + VIS_ROWS * ROW_H && x >= 6 && x < SCR_W - 10) {
+        int row = (y - LIST_Y) / ROW_H;
+        int idx = V.scroll_top + row;
+        if (row >= 0 && row < VIS_ROWS && idx >= 0 && idx < V.nentries) {
+            V.taps++;
+            publish_viewer_touch();
+            V.sel = idx;
+            V.status_msg[0] = '\0';
+            open_selected_entry();
+            return;
+        }
+    } else if (y >= BOT_Y + 4 && y < BOT_Y + 52) {
+        static const int bx[6] = { 10, 96, 186, 296, 410, 598 };
+        static const int bw[6] = { 78, 78, 102, 102, 114, 112 };
+        for (i = 0; i < 6; i++) {
+            if (x >= bx[i] && x < bx[i] + bw[i]) {
+                V.taps++;
+                publish_viewer_touch();
+                on_hit_list_bot((void *)(intptr_t)i, NULL, NULL, NULL);
+                return;
+            }
+        }
+    }
+}
+
 static void drain_touch_fd(void)
 {
     struct input_event ev;
     if (V.touch_fd < 0) return;
     while (read(V.touch_fd, &ev, sizeof ev) == (ssize_t)sizeof ev) {
         if (ev.type == EV_ABS) {
-            if (ev.code == ABS_MT_POSITION_X || ev.code == ABS_X) V.touch_x = ev.value;
-            else if (ev.code == ABS_MT_POSITION_Y || ev.code == ABS_Y) V.touch_y = norm_touch_y(ev.value);
-            else if (ev.code == ABS_MT_TRACKING_ID) {
-                if (ev.value < 0) V.touch_down = 0;
-                else { V.touch_down = 1; V.touch_dragged = 0; V.touch_anchor_y = V.touch_y; }
+            if (ev.code == ABS_MT_POSITION_X || ev.code == ABS_X) {
+                V.touch_x = ev.value;
+                V.raw_has_x = 1;
+            } else if (ev.code == ABS_MT_POSITION_Y || ev.code == ABS_Y) {
+                V.touch_y = norm_touch_y(ev.value);
+                V.raw_has_y = 1;
+                if (V.touch_down && V.touch_anchor_y < 0) V.touch_anchor_y = V.touch_y;
+            } else if (ev.code == ABS_MT_TRACKING_ID) {
+                if (ev.value < 0) {
+                    int tap_ok = V.touch_down && !V.touch_dragged && V.raw_has_x && V.raw_has_y;
+                    V.touch_down = 0;
+                    if (tap_ok && V.touch_owner != 2) {
+                        V.touch_owner = 1;
+                        dispatch_viewer_tap_xy(V.touch_x, V.touch_y);
+                    }
+                } else {
+                    V.touch_down = 1;
+                    V.touch_dragged = 0;
+                    V.touch_anchor_y = V.raw_has_y ? V.touch_y : -1;
+                }
             }
         } else if (ev.type == EV_KEY && ev.code == BTN_TOUCH) {
-            if (ev.value == 0) V.touch_down = 0;
-            else { V.touch_down = 1; V.touch_dragged = 0; V.touch_anchor_y = V.touch_y; }
-        } else if (ev.type == EV_SYN && ev.code == SYN_REPORT && V.touch_down && V.mode == MODE_LIST && !V.confirm_del) {
-            int dy = V.touch_y - V.touch_anchor_y;
-            if (dy <= -42) {
-                V.touch_dragged = 1;
-                V.touch_anchor_y = V.touch_y;
-                nav_action(ACT_DOWN, 2);
-            } else if (dy >= 42) {
-                V.touch_dragged = 1;
-                V.touch_anchor_y = V.touch_y;
-                nav_action(ACT_UP, 2);
+            if (ev.value == 0) {
+                int tap_ok = V.touch_down && !V.touch_dragged && V.raw_has_x && V.raw_has_y;
+                V.touch_down = 0;
+                if (tap_ok && V.touch_owner != 2) {
+                    V.touch_owner = 1;
+                    dispatch_viewer_tap_xy(V.touch_x, V.touch_y);
+                }
+            } else if (!V.touch_down) {
+                V.touch_down = 1;
+                V.touch_dragged = 0;
+                V.touch_anchor_y = V.raw_has_y ? V.touch_y : -1;
+            }
+        } else if (ev.type == EV_SYN && ev.code == SYN_REPORT) {
+            V.raw_frames++;
+            if (V.raw_frames == 1 || (V.raw_frames % 16U) == 0) publish_viewer_touch();
+            if (V.touch_down && V.touch_anchor_y >= 0 && V.mode == MODE_LIST && !V.confirm_del) {
+                int dy = V.touch_y - V.touch_anchor_y;
+                if (dy <= -42) {
+                    V.touch_dragged = 1;
+                    if (V.touch_owner == 0) V.touch_owner = 1;
+                    V.touch_anchor_y = V.touch_y;
+                    nav_action(ACT_DOWN, 2);
+                } else if (dy >= 42) {
+                    V.touch_dragged = 1;
+                    if (V.touch_owner == 0) V.touch_owner = 1;
+                    V.touch_anchor_y = V.touch_y;
+                    nav_action(ACT_UP, 2);
+                }
             }
         }
     }
@@ -1551,6 +1697,7 @@ static Eina_Bool on_poll_timer(void *data)
     if (ui_woke_from_suspend(&V.sleep_delta_ms) ||
         (V.look_label && now_ms() - V.start_ms >= 20000)) {
         V.exited = 1;
+        unlink("/tmp/7h-viewer.pid");
         elm_exit();
         return EINA_FALSE;
     }
@@ -1601,10 +1748,25 @@ static Eina_Bool on_key_down(void *data, int type, void *ev)
     return 1;
 }
 
+static int evas_claim_viewer(void)
+{
+    if (V.headless) return 1;
+    V.evas_down++;
+    if (V.touch_owner == 1) {
+        publish_viewer_touch();
+        return 0;
+    }
+    V.touch_owner = 2;
+    V.taps++;
+    publish_viewer_touch();
+    return 1;
+}
+
 static void on_hit_scope(void *d, Evas *e, Evas_Object *o, void *ev)
 {
     int idx = (int)(intptr_t)d;
-    (void)e; (void)o; (void)ev;
+    if (e && !evas_claim_viewer()) return;
+    (void)o; (void)ev;
     if (idx >= 0 && idx < SCOPE_COUNT) {
         V.scope = idx;
         if (V.scope == SCOPE_ALL) snprintf(V.cur_dir, sizeof V.cur_dir, "%s", V.sd_root);
@@ -1617,7 +1779,8 @@ static void on_hit_scope(void *d, Evas *e, Evas_Object *o, void *ev)
 static void on_hit_filter(void *d, Evas *e, Evas_Object *o, void *ev)
 {
     int idx = (int)(intptr_t)d;
-    (void)e; (void)o; (void)ev;
+    if (e && !evas_claim_viewer()) return;
+    (void)o; (void)ev;
     if (idx >= 0 && idx < FLT_COUNT) {
         V.filter = idx;
         V.status_msg[0] = '\0';
@@ -1628,7 +1791,8 @@ static void on_hit_filter(void *d, Evas *e, Evas_Object *o, void *ev)
 
 static void on_hit_sort(void *d, Evas *e, Evas_Object *o, void *ev)
 {
-    (void)d; (void)e; (void)o; (void)ev;
+    if (e && !evas_claim_viewer()) return;
+    (void)d; (void)o; (void)ev;
     nav_action(ACT_SORT, 2);
 }
 
@@ -1636,7 +1800,12 @@ static void on_hit_row_down(void *d, Evas *e, Evas_Object *o, void *ev)
 {
     int row = (int)(intptr_t)d;
     int idx = V.scroll_top + row;
-    (void)e; (void)o; (void)ev;
+    (void)o; (void)ev;
+    if (e) {
+        V.evas_down++;
+        if (V.touch_owner == 1) { publish_viewer_touch(); return; }
+        publish_viewer_touch();
+    }
     V.down_row = -1;
     V.touch_dragged = 0;
     if (idx >= 0 && idx < V.nentries) {
@@ -1651,9 +1820,14 @@ static void on_hit_row_up(void *d, Evas *e, Evas_Object *o, void *ev)
 {
     int row = (int)(intptr_t)d;
     int idx = V.scroll_top + row;
-    (void)e; (void)o; (void)ev;
+    (void)o; (void)ev;
     drain_touch_fd();
+    if (e) {
+        V.evas_up++;
+        if (V.touch_owner == 1) { V.down_row = -1; publish_viewer_touch(); return; }
+    }
     if (!V.touch_dragged && V.down_row == row && idx >= 0 && idx < V.nentries) {
+        if (e) { V.touch_owner = 2; V.taps++; publish_viewer_touch(); }
         V.sel = idx;
         open_selected_entry();
     }
@@ -1664,7 +1838,8 @@ static void on_hit_row_up(void *d, Evas *e, Evas_Object *o, void *ev)
 static void on_hit_list_bot(void *d, Evas *e, Evas_Object *o, void *ev)
 {
     int btn = (int)(intptr_t)d;
-    (void)e; (void)o; (void)ev;
+    if (e && !evas_claim_viewer()) return;
+    (void)o; (void)ev;
     switch (btn) {
     case 0: nav_action(ACT_UP, 2); break;
     case 1: nav_action(ACT_DOWN, 2); break;
@@ -1678,7 +1853,8 @@ static void on_hit_list_bot(void *d, Evas *e, Evas_Object *o, void *ev)
 static void on_hit_view_btn(void *d, Evas *e, Evas_Object *o, void *ev)
 {
     int btn = (int)(intptr_t)d;
-    (void)e; (void)o; (void)ev;
+    if (e && !evas_claim_viewer()) return;
+    (void)o; (void)ev;
     if (V.look_label) {
         if (btn == 5) nav_action(ACT_EXIT, 2);
         if (btn == 6) nav_action(ACT_OK, 2);
@@ -1698,7 +1874,8 @@ static void on_hit_view_btn(void *d, Evas *e, Evas_Object *o, void *ev)
 static void on_hit_del_btn(void *d, Evas *e, Evas_Object *o, void *ev)
 {
     int yes = (int)(intptr_t)d;
-    (void)e; (void)o; (void)ev;
+    if (e && !evas_claim_viewer()) return;
+    (void)o; (void)ev;
     if (yes) do_delete_confirmed();
     else { V.confirm_del = 0; render_ui(); }
 }
@@ -1717,12 +1894,33 @@ static Evas_Object *add_zone(Evas *evas, int x, int y, int w, int h,
     return r;
 }
 
+static int viewer_probe_touch_fd(const char *candidate)
+{
+    int fd = open(candidate, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+    if (fd < 0) return -1;
+    char name[64] = "";
+    struct input_absinfo ai;
+    int has_mt = ioctl(fd, EVIOCGABS(ABS_MT_POSITION_Y), &ai) == 0 && ai.maximum > ai.minimum;
+    int has_abs = !has_mt && ioctl(fd, EVIOCGABS(ABS_Y), &ai) == 0 && ai.maximum > ai.minimum;
+    if (ioctl(fd, EVIOCGNAME(sizeof name), name) >= 0 && strstr(name, "Melfas")) {
+        if (has_mt || has_abs) V.touch_ymax = ai.maximum;
+        snprintf(V.touch_dev, sizeof V.touch_dev, "%s", candidate);
+        return fd;
+    }
+    if (has_mt || has_abs) {
+        V.touch_ymax = ai.maximum;
+        snprintf(V.touch_dev, sizeof V.touch_dev, "%s", candidate);
+        return fd;
+    }
+    close(fd);
+    return -1;
+}
+
 static void open_evdevs(void)
 {
     const char *env_devs = getenv("SEVENH_VIEWER_DEVS");
     const char *env_touch = getenv("SEVENH_VIEWER_TOUCH");
     const char *devs = (env_devs && *env_devs) ? env_devs : "/dev/event0 /dev/event1";
-    const char *tdev = (env_touch && *env_touch) ? env_touch : "/dev/event2";
     char buf[256], *tok, *save = NULL;
 
     snprintf(buf, sizeof buf, "%s", devs);
@@ -1730,14 +1928,23 @@ static void open_evdevs(void)
         int fd = open(tok, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
         if (fd >= 0) V.ev_fds[V.n_evfds++] = fd;
     }
-    V.touch_fd = open(tdev, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
-    if (V.touch_fd >= 0) {
-        struct input_absinfo ai;
-        if (ioctl(V.touch_fd, EVIOCGABS(ABS_MT_POSITION_Y), &ai) == 0 && ai.maximum > ai.minimum) {
-            V.touch_ymax = ai.maximum;
-        } else if (ioctl(V.touch_fd, EVIOCGABS(ABS_Y), &ai) == 0 && ai.maximum > ai.minimum) {
-            V.touch_ymax = ai.maximum;
+    if (env_touch && *env_touch) {
+        V.touch_fd = open(env_touch, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+        if (V.touch_fd >= 0) {
+            struct input_absinfo ai;
+            if (ioctl(V.touch_fd, EVIOCGABS(ABS_MT_POSITION_Y), &ai) == 0 && ai.maximum > ai.minimum)
+                V.touch_ymax = ai.maximum;
+            else if (ioctl(V.touch_fd, EVIOCGABS(ABS_Y), &ai) == 0 && ai.maximum > ai.minimum)
+                V.touch_ymax = ai.maximum;
+            snprintf(V.touch_dev, sizeof V.touch_dev, "%s", env_touch);
         }
+        return;
+    }
+    static const char *const candidates[] = {
+        "/dev/event2", "/dev/input/event2", "/dev/event3", "/dev/input/event3", NULL
+    };
+    for (int i = 0; candidates[i] && V.touch_fd < 0; i++) {
+        V.touch_fd = viewer_probe_touch_fd(candidates[i]);
     }
 }
 
@@ -1961,6 +2168,13 @@ int main(int argc, char **argv)
         close(V.lock_fd);
         return 0;
     }
+    {
+        FILE *pf = fopen("/tmp/7h-viewer.pid", "w");
+        if (pf) {
+            fprintf(pf, "%d\n", (int)getpid());
+            fclose(pf);
+        }
+    }
 
     if (!V.look_label) rescan_entries(NULL);
 
@@ -1968,11 +2182,14 @@ int main(int argc, char **argv)
     V.sleep_delta_ms = -1;
     ui_woke_from_suspend(&V.sleep_delta_ms);
     open_evdevs();
+    publish_viewer_touch();
 
     elm_init(argc, argv);
     V.win = elm_win_add(NULL, "7Hack Viewer", ELM_WIN_DIALOG_BASIC);
     if (!V.win) {
         close_input_fds();
+        unlink("/tmp/7h-viewer.pid");
+        if (V.lock_fd >= 0) close(V.lock_fd);
         return 1;
     }
     elm_win_title_set(V.win, "7Hack Viewer");
@@ -2048,6 +2265,8 @@ int main(int argc, char **argv)
     evas_object_focus_set(V.img, EINA_TRUE);
 
     elm_run();
+    publish_viewer_touch();
+    unlink("/tmp/7h-viewer.pid");
     elm_shutdown();
     close_input_fds();
     if (V.lock_fd >= 0) close(V.lock_fd);

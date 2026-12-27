@@ -2,6 +2,21 @@
 
 All notable changes to Samsung NX1 · 7Hack are documented in this file.
 
+## [1.6.1] · 2026-12-27 · Consolidated Field Testing Release
+
+### Added
+- **Kernel Touch-Mask Session Supervisor (`src/mods/7h-touch-session.c`, `EV_OK.sh`, `status.sh`, `viewer.sh`, `lut_develop.sh`)**:
+  - Supervises rear-LCD EFL windows (`7h-menu` and `7h-viewer`) against Samsung's `mms100s_ts` resume touch-mask policy (`/sys/bus/i2c/drivers/mms_ts/2-0048/mask=1`). Waits for window PID/telemetry readiness, reconfirms rear-LCD output, requests `mask=0` once while `vddcntl=1`, records cumulative `mms_ts` IRQ deltas and window touch counters to `7hack/logs/touch-s3.log`, and restores `mask=1` on exit unless natively remasked or handed off to an active replacement 7Hack touch window.
+- **Left-Rail Touch Menu, Dual-Path Touch Arbiter & Social JPEG / MP4 Tools (`7h-menu.c`, `7h-viewer.c`, `7h-stack.c`, `7h-cliprate.c`, `menu.7hm`)**:
+  - Persistent left rail (`Home` + 6 categories, 24 groups, 104 routed entries) with quick-launch Home shortcuts (`Mods`, `Video`, `JPEG Stack`, `Camera Status`) and dual-path touch arbitration (`pending` → `raw` / `evas` / `multi`) plus atomic `/tmp/7h-menu.touch`, `/tmp/7h-viewer.touch`, and `/tmp/7h-menu.location` telemetry.
+  - Added `SHOOT > Social JPEG` centered aspect-ratio copies (`Square 1:1`, `Portrait 4:5`, `Story 9:16`, `Wide 16:9`) with automatic half-resolution DCT fallback when rotated crops exceed 64 MiB, and `VIDEO > Recording Tools > Latest Clip Data Rate` (`7h-cliprate`).
+- **10-Minute Field Display & Power Recorder (`7h-keys.c`, `POWER.sh`, `splash.sh`, `POWER-TRACE`)**:
+  - Opt-in cold-boot diagnostic trace (`7hack/logs/power-b4.tsv`, 128 KiB `.1` rotation) sampling LEDs, SD block stats, `di-camera-app` task state, bounded 10s `MONITOROUT` queries (paused after `KEY_POWER` until wake),cooperative `/tmp/7h-power.phase` state, and window touch counters without altering Samsung timers, panel power, or monitor routing.
+
+### Fixed
+- **Unified Version & Repository Source Alignment (`VERSION`, `SEQUENCE=17`, `boot.sh`, `Makefile`, `LICENSES/THIRD-PARTY.md`)**:
+  - Unified all 30 ARM binaries, cold-boot splash (`SEVENH_SPLASH_VERSION`), `Home`, `Camera Status`, `About`, and `power-b4.tsv` on version `1.6.1` (`OTA SEQUENCE=17`), consolidated all executables under `7hack/bin/`, normalized ZIP file modes, added `dropbearmulti` attribution to `THIRD-PARTY.md`, and updated `save_logs.sh` (`Save Logs to SD`) to bundle `touch-s3.log`, `power-b4.tsv*`, `panorama.tsv`, and `start-*.txt`.
+
 ## [1.6.0-beta.2] · 2026-12-23 · Experimental SD build
 
 - English SD package refresh on 23 December 2026. All six user guides, Web Studio, capture feedback and the offline report now use English. The 28 files in `7hack/bin` and the Beta 2 version are unchanged. [Package source](https://github.com/sev7enITA/NX1_7Hack/tree/6427c43cb5cb450a58baf2b082ad61f4b27cc757) · [Updated checksums](https://github.com/sev7enITA/NX1_7Hack/releases/download/v1.6.0-beta.2/SHA256SUMS-1.6.0-beta.2.txt)

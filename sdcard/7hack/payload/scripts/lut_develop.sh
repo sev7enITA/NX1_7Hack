@@ -81,7 +81,11 @@ if [ "$MODE" = preview ]; then
   if run_stack lut-preview "$LUT" "$OUT" "$SRC"; then
     busy_stage "LCD preview"
     monitor_sure_lcd || { echo "lut_preview_result=NO_LCD"; SEVENH_QUIET=1 msg "Preview needs rear LCD. Return to LCD and try again." 4; exit 1; }
-    job_run busybox timeout -s KILL 25 "$D/bin/7h-viewer" --look-preview "$SRC" "$OUT" "${LABEL:-$ARG}"
+    if [ -x "$D/bin/7h-touch-session" ]; then
+      job_run busybox timeout -s KILL 25 "$D/bin/7h-touch-session" "$D/bin/7h-viewer" --look-preview "$SRC" "$OUT" "${LABEL:-$ARG}"
+    else
+      job_run busybox timeout -s KILL 25 "$D/bin/7h-viewer" --look-preview "$SRC" "$OUT" "${LABEL:-$ARG}"
+    fi
     rc=$?
     busy_watch_stop
     if [ "$rc" -eq 0 ]; then

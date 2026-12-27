@@ -8,10 +8,11 @@ root = Path.cwd()
 version = (root / "VERSION").read_text().strip()
 package = root / f"build/NX1-7Hack-{version}-sdcard.zip"
 out = root / "build/workflows.json"
+sysroot = Path("/camera-root") if Path("/camera-root/lib/ld-2.13.so").exists() else root / "build/sysroot"
 ld = [
-    "/camera-root/lib/ld-2.13.so",
+    str(sysroot / "lib/ld-2.13.so"),
     "--library-path",
-    "/camera-root/lib:/camera-root/usr/lib",
+    f"{sysroot / 'lib'}:{sysroot / 'usr/lib'}",
 ]
 tmp = tempfile.TemporaryDirectory()
 t = Path(tmp.name)
@@ -40,6 +41,11 @@ for x in range(0, 480, 12):
 for i in range(6):
     img.save(orig / f"SAM_{i:04}.JPG", quality=97)
 (orig / "SAM_0005.SRW").write_bytes(b"II*\0" + bytes(2000))
+mvhd = struct.pack(">I4sBBBBIIIII", 108, b"mvhd", 0, 0, 0, 0, 0, 0, 1000, 2000, 0x00010000) + bytes(80)
+moov = struct.pack(">I4s", 8 + len(mvhd), b"moov") + mvhd
+ftyp = struct.pack(">I4s4sI", 16, b"ftyp", b"mp42", 0)
+mdat = struct.pack(">I4s", 50008, b"mdat") + bytes(50000)
+(orig / "SAM_0006.MP4").write_bytes(ftyp + moov + mdat)
 
 
 def digest(p):
@@ -145,7 +151,7 @@ for line in menu.read_text().splitlines():
                 cat=c, group=g, label=p[1], command=p[2], hint=p[3], ci=ci, gi=gi, ii=ii
             )
         )
-assert len(entries) == 98
+assert len(entries) == 104
 
 
 def run(args, **kw):
@@ -256,6 +262,8 @@ def drive(entry):
         assert reason in entry["notice"], entry
     if cmd == "about.sh":
         assert "Fabrizio Degni" in entry["notice"] and version in entry["notice"]
+    if cmd == "cliprate.sh":
+        assert "SAM_0006.MP4:" in entry["notice"] and "Mb/s average, 2.0 s" in entry["notice"]
     if cmd == "angle.sh":
         assert "1/50" in entry["notice"]
     if cmd == "power_report.sh":

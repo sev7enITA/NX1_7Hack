@@ -181,8 +181,12 @@ static int render_splash(const char *art)
     int read_error = ferror(f);
     fclose(f);
     if (extra != EOF || read_error) return -1;
+    const char *ver = getenv("SEVENH_SPLASH_VERSION");
+    char banner[68];
+    snprintf(banner, sizeof banner, "Powered by 7Hack v%.48s",
+             (ver && *ver) ? ver : NX7_VERSION);
     ui_aa_text_center(splash_fb, SPLASH_W, SPLASH_H, &nx7_font_lg, SPLASH_W / 2, 374,
-                      "Powered by 7Hack v" NX7_VERSION, UI_COL_TEXT);
+                      banner, UI_COL_TEXT);
     return 0;
 }
 

@@ -11,7 +11,7 @@
  *   7h-stack focus-merge <out.jpg> <in1.jpg> <in2.jpg> [...]     (3x3 Laplacian focus-stack merge)
  *   7h-stack superres <scale> <out.jpg> <in1.jpg> <in2.jpg> [...]  (Sub-pixel burst Super-Resolution 1.0x/1.4x/2.0x)
  *   7h-stack lut <file.cube|builtin:name> <out.jpg> <in.jpg>     (3D LUT film simulation develop)
- *   7h-stack pano <xpan|219> <out.jpg> <in.jpg>                 (Centered panorama copy)
+ *   7h-stack pano <xpan|219|square|portrait|story|wide> <out.jpg> <in.jpg> (Centered aspect copy)
  *   7h-stack recompress <none|low|med|high> <out.jpg> <in.jpg>   (Configurable JPEG quality & 4:4:4/4:2:2/4:2:0)
  */
 #define _GNU_SOURCE
@@ -164,6 +164,9 @@ static int jr_open_scaled(jreader_t *jr, const char *path, int preview)
         while (denom < 8 && (w > 960 * denom || h > 720 * denom)) denom *= 2;
         jr->dec.u.f.scale_num = 1;
         jr->dec.u.f.scale_denom = denom;
+    } else if (preview == -2) {
+        jr->dec.u.f.scale_num = 1;
+        jr->dec.u.f.scale_denom = 2;
     }
     jpeg_start_decompress(&jr->dec);
     jr->w = (int)jr->dec.u.f.output_width;
@@ -382,6 +385,13 @@ static int cmd_pano(const char *preset, const char *out, const char *in)
     if (!orientation || jr_open_scaled(&jr, in, -1) < 0) return 1;
     const int transpose = orientation >= 5;
     nx7_rect crop = nx7_center_rect(transpose ? jr.h : jr.w, transpose ? jr.w : jr.h, rw, rh);
+    /* Social crops on rotated 28 MP JPEGs (>64 MiB buffer) fall back to half-resolution DCT decoding. */
+    if (orientation != 1 && (unsigned long long)crop.w * (unsigned long long)crop.h * 3ULL > (64ULL * 1024 * 1024) &&
+        strcmp(preset, "xpan") != 0 && strcmp(preset, "219") != 0) {
+        jr_abort_close(&jr);
+        if (jr_open_scaled(&jr, in, -2) < 0) return 1;
+        crop = nx7_center_rect(transpose ? jr.h : jr.w, transpose ? jr.w : jr.h, rw, rh);
+    }
     int x0, y0, x1, y1;
     nx7_encoded_pixel(orientation, jr.w, jr.h, crop.x, crop.y, &x0, &y0);
     nx7_encoded_pixel(orientation, jr.w, jr.h, crop.x + crop.w - 1, crop.y + crop.h - 1, &x1, &y1);

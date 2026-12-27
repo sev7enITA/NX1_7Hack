@@ -31,6 +31,12 @@ act|Re-Enc Last: None Q100|jpeg_comp.sh recompress none|Export latest DCIM photo
 act|Re-Enc Last: Low Q96|jpeg_comp.sh recompress low|Export latest DCIM photo Q96 4:4:4
 act|Re-Enc Last: Med Q88|jpeg_comp.sh recompress med|Export latest DCIM photo Q88 4:2:2
 act|Re-Enc Last: High Q75|jpeg_comp.sh recompress high|Compress latest photo Q75 4:2:0
+grp|Social JPEG
+act|Square 1:1|panorama.sh square|Save a centered 1:1 copy of the latest JPEG
+act|Portrait 4:5|panorama.sh portrait|Save a centered 4:5 copy of the latest JPEG
+act|Story 9:16|panorama.sh story|Save a centered 9:16 copy of the latest JPEG
+act|Wide 16:9|panorama.sh wide|Save a centered 16:9 copy of the latest JPEG
+act|Browse Exports|viewer.sh 7hack img|Open exported images on the SD
 grp|Panorama
 act|LCD: XPan 65:24|hud.sh guide xpan|Show centered crop on the live image
 act|LCD: Panorama 21:9|hud.sh guide 219|Show centered crop on the live image
@@ -132,6 +138,7 @@ act|Vertical 9:16|hud.sh guide 916|Show portrait frame lines on LCD
 act|Guides Off|hud.sh guide none|Keep the selected scope
 act|All Overlays Off|hud.sh off|Stop both scope and framing
 grp|Recording Tools
+act|Latest Clip Data Rate|cliprate.sh|Average Mb/s of the entire recorded MP4
 act|Shutter Angle Calculator|angle.sh|Enter fps and angle for a shutter recommendation
 act|SD Write Benchmark|sd_benchmark.sh write|Measure card speed before recording
 act|Lift 29:59 Limit (Lab)|camera_mod.sh norec on|Save preference then request extended recording

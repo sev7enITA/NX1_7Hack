@@ -57,6 +57,6 @@ if busy_read "$(busy_file_path)"; then job=${BUSY_LABEL:-Running}; fi
 # The action starts while the original menu is releasing its window and lock.
 menu_settle
 monitor_sure_lcd || { echo "camera_status_result=NO_LCD"; exit 1; }
-exec "$D/bin/7h-menu" --status "$version" "$firmware" "$battery" "$display" \
+exec "$D/bin/7h-touch-session" "$D/bin/7h-menu" --status "$version" "$firmware" "$battery" "$display" \
   "$sd_free" "$internal_free" "$memory_free" "$uptime" "$clock" "$governor" \
   "$temperature" "$load" "$sd_total" "$startup" "$job" "$model"

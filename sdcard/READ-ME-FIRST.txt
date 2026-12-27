@@ -1,0 +1,45 @@
+7Hack 1.6.1 | Samsung NX1 firmware 1.41
+7Hack author: Fabrizio Degni
+
+Full SD testing package for Samsung NX1 running stock firmware 1.41.
+
+1. Read WARNINGS.txt and RESTORE.txt. Use an empty, camera-formatted
+   spare SD card. Back up any files you want to keep.
+2. Extract this ZIP on your computer. Copy its contents to the root of
+   the card. You should see 7hack and nx-on-wake next to 7h.sh, info.tg
+   and nx_cs.adj. No earlier 7Hack package is required.
+3. Check that 7hack/VERSION contains 1.6.1 and 7hack/MODE contains start.
+   Eject the card cleanly. With USB disconnected, insert it into the fully
+   powered-off NX1 and cold boot. Check that the startup splash, Home,
+   Camera Status and About all report version 1.6.1.
+
+First hardware check
+
+Use the EVF button to select the rear display only for the first check.
+Verify that one tap selects a page in the normal Samsung menu. Open 7Hack
+with the physical shortcut (+/- + OK or double +/-). Tap Mods once and wait.
+Expected: Mods opens its group list. Tap Back. Try Camera Status, Browse
+7Hack Photos (or SD File Browser), and Close. Note the time of the touch
+and of any black screen, and what was visible in the viewfinder. Restore
+the previous monitor selection after the test.
+
+Touch session supervision (Home, Camera Status, File Viewer & LUT Preview)
+
+7h-touch-session supervises rear-LCD EFL windows (7h-menu and 7h-viewer).
+It waits for the window to publish its PID and touch telemetry. If the
+Melfas MMS100s panel reports vddcntl=1 and mask=1, it reconfirms rear LCD
+output with the stock monitor query, requests mask=0 once, verifies the
+read-back, and restores mask=1 on exit only if it changed it, no native
+re-mask occurred, and no replacement 7Hack touch window is active. The
+build does not change panel power, monitor routing, or Samsung timers.
+
+Diagnostic files on the SD:
+  7hack/logs/touch-s3.log
+  7hack/logs/power-b4.tsv and power-b4.tsv.1 if present
+  7hack/logs/start-*.txt (latest)
+  7hack-logs/<timestamp>/ (exported via System > Status & Log > Save Logs to SD,
+  which now bundles touch-s3.log, power-b4.tsv*, start-*.txt and process state)
+
+Menu keyboard and dial controls remain available at all times. If the
+screen goes dark, note the time and record whether a short physical input
+brings it back. To return to normal startup, follow RESTORE.txt.

@@ -1,33 +1,22 @@
 /*
- * 7h-keys - 7Hack input watcher for the Samsung NX1 (replaces the upstream keyscan). GPLv3.
+ * 7h-keys - 7Hack input watcher & opt-in 10-minute display/power field recorder for Samsung NX1. GPLv3.
  *
  * Reads the camera's input devices READ-ONLY (no grab: the camera keeps every key and touch) and runs
  * scripts from <scripts dir>, always in the background (a slow script never blocks input handling):
  *   EV_<KEY>.sh      +/- (EV, key code 150 on NX1) held, then <KEY> pressed      e.g. EV_OK.sh = 7Hack menu
  *   EV_EV.sh         +/- pressed twice within 500 ms
- *   TOUCH_SWIPE.sh   a finger lands on the top edge (y < 25 of 480) and slides down more than 120 px within 1 s
+ *   TOUCH_SWIPE.sh   a finger lands on the top edge (y < 40 of 480) and slides down more than 120 px within 1 s
  *   TOUCH_TAP2.sh    two fingers land together and lift together without moving (two-finger tap)
- *   auto/<name>.sh   at start and after every wake from sleep (the NX1 suspends when switched off);
- *                    the names listed in auto/order run first, then the rest in alphabetical order
- * Option "bbaf": back-button AF (AF-ON press = AF, release = MF so the half press does not focus).
- * Option "debug": every key and touch event goes to the log, to map keys and the touchscreen on the camera.
+ *   POWER.sh         advisory cleanup on KEY_POWER press (cancels active non-preference 7Hack jobs)
+ *   auto/<name>.sh   at start and after every wake from sleep (the NX1 suspends when switched off)
  *
- * Fixes the upstream keyscan bug on NX1: a single press of EV (code 150) fired the "EV_EV" combo, so
- * "EV + OK" could never happen and every +/- press would have run EV_EV.sh.
- *
- * Usage: 7h-keys <scripts dir> [bbaf] [debug]
- *        7h-keys --version
- * Environment (tests): SEVENH_KEYS_DEVS (input devices), SEVENH_KEYS_TOUCH (which one is the touchscreen),
- *   SEVENH_KEYS_PID, SEVENH_KEYS_STATUS, SEVENH_KEYS_LOG, SEVENH_CGROUP (where to leave the service cgroup)
- *   and one SEVENH_KEYS_<NAME> per tunable below.
- * At start it leaves the cgroup of the service it was started in (di-camera-app.service from the SD trigger).
- * A short report is always written to the status file: from a saved log it tells which devices deliver
- * events on a real camera and which gestures were recognised.
- * No threads, no EFL, no camera libraries: one static ARM binary (the camera runs Linux 3.5 / glibc 2.13).
- * Single instance (flock on the pid file).
+ * When <SD>/7hack/POWER-TRACE is present at cold boot, records a bounded 10-minute diagnostic trace to
+ * <SD>/7hack/logs/power-b4.tsv (~1s samples, ~15s batched SD writes + immediate event flushes, 128 KiB .1 rotation).
  */
 #define _GNU_SOURCE
 #include "nx7.h"
+#include <ctype.h>
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <glob.h>
@@ -40,6 +29,8 @@
 #include <sys/file.h>
 #include <sys/ioctl.h>
 #include <sys/select.h>
+#include <sys/stat.h>
+#include <sys/sysmacros.h>
 #include <sys/time.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -51,9 +42,18 @@
 
 #define KEY_EV_NX1   150
 #define KEY_EV_NX500 173
-#define LCD_H        480    /* lines of the NX1 LCD as the touchscreen reports it (720 x 480) */
-#define HDMI_H       720    /* lines of the virtual HDMI screen the touch driver uses while HDMI is connected */
+#define LCD_H        480
+#define HDMI_H       720
 #define KEY_AFON     188
+
+#define PTRACE_WINDOW_MS  600000L
+#define PTRACE_SAMPLE_MS  1000L
+#define PTRACE_FLUSH_MS   15000L
+#define PTRACE_PROBE_MS   10000L
+#define PTRACE_PROBE_TOUT 2500L
+#define PTRACE_ROTATE_MAX 131072L
+#define PTRACE_BATCH_CAP  20
+#define PTRACE_ROW_MAX    1536
 
 static const char *scripts = "/opt/usr/7hack/scripts";
 static int debug, bbaf;
@@ -62,24 +62,30 @@ static const char *pid_path = "/tmp/7h-keys.pid";
 static const char *status_path = "/tmp/7h-keys.status";
 static const char *log_path = "/tmp/7h-keys.log";
 
-/* Tunables. An environment variable SEVENH_KEYS_<NAME> overrides each one (tests). */
-static int EDGE_Y = 40;         /* px of 480: bezel-friendly top-edge swipe zone (~3.3mm on 3" LCD) */
-static int SWIPE_DY = 120;      /* px: minimum downward travel of a swipe */
-static int SWIPE_MS = 1000;     /* the swipe must be completed within this time */
-static int TAP2_DOWN_MS = 250;  /* the second finger must land within this of the first */
-static int TAP2_UP_MS = 400;    /* both fingers must be up within this of the second landing */
-static int TAP2_MOVE_PX = 60;   /* neither finger may travel further than this for a two-finger tap */
-static int AUTO_TIMEOUT = 30;   /* s: a script of auto/ that runs longer is stopped (0 = never) */
-static int WAKE_MS = 3000;      /* ms of suspend time that counts as "the camera woke up" */
-static int EV_DOUBLE_MS = 500;  /* two +/- presses within this time = EV_EV */
-static int EV_CHORD_MS = 2000;  /* +/- chord expires after this long to avoid stuck EV state */
+static int EDGE_Y = 40;
+static int SWIPE_DY = 120;
+static int SWIPE_MS = 1000;
+static int TAP2_DOWN_MS = 250;
+static int TAP2_UP_MS = 400;
+static int TAP2_MOVE_PX = 60;
+static int AUTO_TIMEOUT = 30;
+static int WAKE_MS = 3000;
+static int EV_DOUBLE_MS = 500;
+static int EV_CHORD_MS = 2000;
 
-static pid_t auto_pid;          /* the runner of the auto/ scripts while it is busy */
-static int dirty;               /* the status file must be rewritten */
+static pid_t auto_pid;
+static int dirty;
 static long nkeys, nframes, nswipe, ntap2, nwake, nauto;
 static char lastg[96] = "none";
 static char started[32] = "";
 static char devlist[512] = "";
+
+static volatile sig_atomic_t stop_sig;
+
+static void on_term_sig(int sig)
+{
+    stop_sig = sig;
+}
 
 static const char *keyname(int c)
 {
@@ -101,7 +107,7 @@ static long clock_ms(clockid_t clk)
     return t.tv_sec * 1000L + t.tv_nsec / 1000000L;
 }
 
-static long mono_ms(void)  { return clock_ms(CLOCK_MONOTONIC); }
+static long mono_ms(void) { return clock_ms(CLOCK_MONOTONIC); }
 
 static long real_ms(void)
 {
@@ -138,12 +144,343 @@ static const char *env_str(const char *name, const char *def)
     return (v && *v) ? v : def;
 }
 
-static void append(const char *s)     /* one blank-separated token more in the device list */
+static void append(const char *s)
 {
     size_t l = strlen(devlist);
     if (l + strlen(s) + 2 >= sizeof devlist) return;
     if (l) { devlist[l++] = ' '; devlist[l] = 0; }
     memcpy(devlist + l, s, strlen(s) + 1);
+}
+
+/* ---- 10-minute Beta 4 / 1.6.1 field power & touch trace (power-b4.tsv) ---- */
+static struct {
+    int enabled;
+    int batch_n;
+    int pending_flush;
+    long start_ms;
+    long last_sample_ms;
+    long last_flush_ms;
+    char sd_root[256];
+    char log_dir[300];
+    char tsv_path[320];
+    char sys_class[256];
+    char path_af[384];
+    char path_card[384];
+    char path_bl[384];
+    char path_blp[384];
+    char path_fb[384];
+    char path_lcd[384];
+    char path_bstat[384];
+    char batch[PTRACE_BATCH_CAP][PTRACE_ROW_MAX];
+    /* Non-blocking MONITOROUT probe state */
+    pid_t probe_pid;
+    int probe_fd;
+    long probe_start_ms;
+    long last_probe_try_ms;
+    long monitor_ts_ms;
+    char monitor[24];
+    int probe_killed;
+    /* Power & camera app tracking */
+    int power_paused;
+    int power_presses;
+    long last_power_ms;
+    int app_pid;
+    int app_scanned;
+    long last_app_scan_ms;
+} PT;
+
+static void resolve_glob_one(const char *base, const char *pattern, char *out, size_t outsz)
+{
+    char full[384];
+    glob_t g;
+    out[0] = 0;
+    snprintf(full, sizeof full, "%s/%s", base, pattern);
+    if (glob(full, 0, NULL, &g) == 0) {
+        if (g.gl_pathc > 0 && g.gl_pathv[0])
+            snprintf(out, outsz, "%s", g.gl_pathv[0]);
+        globfree(&g);
+    }
+    if (!out[0]) snprintf(out, outsz, "%s", full);
+}
+
+static void read_clean_field(const char *p, char *out, size_t outsz)
+{
+    FILE *f;
+    size_t i = 0;
+    if (!p || !p[0] || outsz < 3) {
+        if (outsz >= 3) strcpy(out, "NA");
+        return;
+    }
+    f = fopen(p, "r");
+    if (!f) {
+        strcpy(out, "NA");
+        return;
+    }
+    if (!fgets(out, (int)outsz, f)) {
+        fclose(f);
+        strcpy(out, "NA");
+        return;
+    }
+    fclose(f);
+    out[strcspn(out, "\r\n")] = 0;
+    for (i = 0; out[i]; i++) {
+        if (out[i] == '\t') out[i] = ' ';
+    }
+    while (i > 0 && out[i - 1] == ' ') out[--i] = 0;
+    if (!out[0]) strcpy(out, "NA");
+}
+
+static void ptrace_kill_probe(int mark_cancelled)
+{
+    if (PT.probe_pid > 0) {
+        kill(PT.probe_pid, SIGKILL);
+        while (waitpid(PT.probe_pid, NULL, 0) < 0 && errno == EINTR) ;
+        PT.probe_pid = 0;
+    }
+    if (PT.probe_fd >= 0) {
+        close(PT.probe_fd);
+        PT.probe_fd = -1;
+    }
+    if (mark_cancelled) {
+        snprintf(PT.monitor, sizeof PT.monitor, "cancelled");
+        PT.monitor_ts_ms = mono_ms();
+    }
+}
+
+static void ptrace_poll_monitor(long now)
+{
+    if (PT.probe_pid > 0) {
+        char buf[128];
+        int st = 0;
+        pid_t w = waitpid(PT.probe_pid, &st, WNOHANG);
+        if (w == 0) {
+            if (now - PT.probe_start_ms >= PTRACE_PROBE_TOUT) {
+                ptrace_kill_probe(0);
+                snprintf(PT.monitor, sizeof PT.monitor, "timeout");
+                PT.monitor_ts_ms = now;
+            }
+            return;
+        }
+        ssize_t n = (PT.probe_fd >= 0) ? read(PT.probe_fd, buf, sizeof buf - 1) : -1;
+        if (PT.probe_fd >= 0) { close(PT.probe_fd); PT.probe_fd = -1; }
+        PT.probe_pid = 0;
+        if (w > 0 && WIFEXITED(st) && WEXITSTATUS(st) == 0 && n > 0) {
+            ssize_t j = 0;
+            for (ssize_t k = 0; k < n; k++) {
+                if (buf[k] != '\0') buf[j++] = buf[k];
+            }
+            buf[j] = 0;
+            if (strstr(buf, "EVF")) snprintf(PT.monitor, sizeof PT.monitor, "EVF");
+            else if (strstr(buf, "LCD")) snprintf(PT.monitor, sizeof PT.monitor, "LCD");
+            else snprintf(PT.monitor, sizeof PT.monitor, "unknown");
+        } else {
+            snprintf(PT.monitor, sizeof PT.monitor, "unknown");
+        }
+        PT.monitor_ts_ms = now;
+        return;
+    }
+
+    if (PT.power_paused) return;
+    if (PT.last_probe_try_ms > 0 && now - PT.last_probe_try_ms < PTRACE_PROBE_MS) return;
+
+    int pfd[2];
+    if (pipe(pfd) != 0) return;
+    PT.last_probe_try_ms = now;
+    pid_t pid = fork();
+    if (pid == 0) {
+        const char *st_bin = env_str("SEVENH_ST", "/usr/bin/st");
+        close(pfd[0]);
+        dup2(pfd[1], 1);
+        close(pfd[1]);
+        int devnull = open("/dev/null", O_RDWR);
+        if (devnull >= 0) { dup2(devnull, 0); dup2(devnull, 2); if (devnull > 2) close(devnull); }
+        execl(st_bin, "st", "cap", "capdtm", "getusr", "MONITOROUT", (char *)NULL);
+        _exit(127);
+    }
+    close(pfd[1]);
+    if (pid < 0) {
+        close(pfd[0]);
+        return;
+    }
+    fcntl(pfd[0], F_SETFL, O_NONBLOCK);
+    fcntl(pfd[0], F_SETFD, FD_CLOEXEC);
+    PT.probe_pid = pid;
+    PT.probe_fd = pfd[0];
+    PT.probe_start_ms = now;
+}
+
+static void ptrace_read_app(long now, char *out, size_t outsz)
+{
+    const char *proc_root = env_str("SEVENH_DIAG_PROC", "/proc");
+    char p[512], buf[256];
+
+    if (PT.app_pid <= 0 && (!PT.app_scanned || now - PT.last_app_scan_ms > 9999)) {
+        DIR *d = opendir(proc_root);
+        PT.app_scanned = 1;
+        PT.last_app_scan_ms = now;
+        if (d) {
+            struct dirent *de;
+            while ((de = readdir(d)) != NULL) {
+                if (!isdigit((unsigned char)de->d_name[0])) continue;
+                snprintf(p, sizeof p, "%s/%s/comm", proc_root, de->d_name);
+                read_clean_field(p, buf, sizeof buf);
+                if (strcmp(buf, "di-camera-app") == 0) {
+                    PT.app_pid = (int)strtol(de->d_name, NULL, 10);
+                    break;
+                }
+            }
+            closedir(d);
+        }
+    }
+
+    if (PT.app_pid > 0) {
+        snprintf(p, sizeof p, "%s/%d/stat", proc_root, PT.app_pid);
+        read_clean_field(p, buf, sizeof buf);
+        char *rp = strrchr(buf, ')');
+        if (rp && strstr(buf, "(di-camera-app)") && rp[1] == ' ' && rp[2]) {
+            snprintf(out, outsz, "%d/%c", PT.app_pid, rp[2]);
+            return;
+        }
+        PT.app_pid = 0;
+    }
+    snprintf(out, outsz, "unseen");
+}
+
+static void ptrace_flush(void)
+{
+    struct stat st;
+    size_t add_bytes = 0;
+    int i;
+    FILE *f;
+
+    if (!PT.batch_n) return;
+    mkdir(PT.log_dir, 0755);
+    for (i = 0; i < PT.batch_n; i++) add_bytes += strlen(PT.batch[i]);
+
+    if (stat(PT.tsv_path, &st) == 0 && (long)(st.st_size + (off_t)add_bytes) > PTRACE_ROTATE_MAX) {
+        char rot[340];
+        snprintf(rot, sizeof rot, "%s.1", PT.tsv_path);
+        rename(PT.tsv_path, rot);
+    }
+    f = fopen(PT.tsv_path, "a");
+    if (!f) return;
+    for (i = 0; i < PT.batch_n; i++) {
+        if (fputs(PT.batch[i], f) == EOF) {
+            fclose(f);
+            return;
+        }
+    }
+    if (fflush(f) == 0 && fclose(f) == 0) {
+        PT.batch_n = 0;
+        PT.pending_flush = 0;
+        PT.last_flush_ms = mono_ms();
+    } else {
+        fclose(f);
+    }
+}
+
+static void ptrace_sample(long now, const char *event)
+{
+    char af[16], card[16], bl[16], blp[16], fb[16], lcdp[16];
+    char last_ui[96], job[64], bstat[140], app[32], handler[96], touch[256];
+    const char *busy_file = env_str("SEVENH_BUSY_FILE", "/tmp/7h-busy");
+    int menu_pf;
+    long mon_age, since_pwr, bms;
+
+    if (!PT.enabled) return;
+    if (!event && now - PT.last_sample_ms < PTRACE_SAMPLE_MS) return;
+
+    if (event) {
+        if (strcmp(event, "power-key") == 0) {
+            PT.power_paused = 1;
+            PT.power_presses++;
+            PT.last_power_ms = now;
+            if (PT.probe_pid > 0) ptrace_kill_probe(1);
+        } else if (strcmp(event, "wake") == 0) {
+            PT.power_paused = 0;
+        }
+    }
+
+    if (now - PT.start_ms >= PTRACE_WINDOW_MS) {
+        PT.enabled = 0;
+        if (PT.probe_pid > 0) ptrace_kill_probe(0);
+        event = "trace-end";
+    } else {
+        ptrace_poll_monitor(now);
+    }
+
+    PT.last_sample_ms = now;
+    read_clean_field(PT.path_af, af, sizeof af);
+    read_clean_field(PT.path_card, card, sizeof card);
+    read_clean_field(PT.path_bl, bl, sizeof bl);
+    read_clean_field(PT.path_blp, blp, sizeof blp);
+    read_clean_field(PT.path_fb, fb, sizeof fb);
+    read_clean_field(PT.path_lcd, lcdp, sizeof lcdp);
+    read_clean_field("/tmp/7h-menu.location", last_ui, sizeof last_ui);
+    read_clean_field(busy_file, job, sizeof job);
+    read_clean_field(PT.path_bstat, bstat, sizeof bstat);
+    read_clean_field("/tmp/7h-power.phase", handler, sizeof handler);
+    read_clean_field("/tmp/7h-menu.touch", touch, sizeof touch);
+    ptrace_read_app(now, app, sizeof app);
+
+    menu_pf = access("/tmp/7h-menu.pid", F_OK) == 0 ? 1 : 0;
+    mon_age = PT.monitor_ts_ms > 0 ? (now - PT.monitor_ts_ms) : -1;
+    since_pwr = PT.power_presses > 0 ? (now - PT.last_power_ms) : -1;
+    bms = clock_ms(CLOCK_BOOTTIME);
+    if (bms < 0) bms = now;
+
+    if (PT.batch_n >= PTRACE_BATCH_CAP) {
+        memmove(PT.batch[0], PT.batch[1], (PTRACE_BATCH_CAP - 1) * PTRACE_ROW_MAX);
+        PT.batch_n = PTRACE_BATCH_CAP - 1;
+    }
+    snprintf(PT.batch[PT.batch_n++], PTRACE_ROW_MAX,
+             "%ld\t%ld\t%s\taf=%s card=%s backlight=%s bl_power=%s fb_blank=%s "
+             "menu_pidfile=%d last_ui=%s keys=%ld frames=%ld wake=%ld auto_pid=%d "
+             "job=%s block_stat=%s monitor=%s monitor_age_ms=%ld lcd_power=%s app=%s "
+             "power_presses=%d since_power_ms=%ld handler=[%s] touch=[%s] boot_ms=%ld version=%s\n",
+             (long)time(NULL), now, event ? event : "sample",
+             af, card, bl, blp, fb, menu_pf, last_ui,
+             nkeys, nframes, nwake, (int)auto_pid,
+             job, bstat, PT.monitor, mon_age, lcdp, app,
+             PT.power_presses, since_pwr, handler, touch, bms, NX7_VERSION);
+
+    if (event) PT.pending_flush = 1;
+    if (PT.pending_flush || now - PT.last_flush_ms >= PTRACE_FLUSH_MS || !PT.enabled) {
+        ptrace_flush();
+    }
+}
+
+static void ptrace_init(long now)
+{
+    char marker[320];
+    struct stat st;
+
+    memset(&PT, 0, sizeof PT);
+    PT.probe_fd = -1;
+    snprintf(PT.monitor, sizeof PT.monitor, "unobserved");
+    snprintf(PT.sd_root, sizeof PT.sd_root, "%s", env_str("SEVENH_SD", "/mnt/mmc"));
+    snprintf(marker, sizeof marker, "%s/7hack/POWER-TRACE", PT.sd_root);
+    if (access(marker, F_OK) != 0) return;
+
+    PT.enabled = 1;
+    PT.start_ms = now;
+    PT.last_flush_ms = now;
+    snprintf(PT.log_dir, sizeof PT.log_dir, "%s/7hack/logs", PT.sd_root);
+    snprintf(PT.tsv_path, sizeof PT.tsv_path, "%s/power-b4.tsv", PT.log_dir);
+    snprintf(PT.sys_class, sizeof PT.sys_class, "%s", env_str("SEVENH_DIAG_CLASS", "/sys/class"));
+
+    snprintf(PT.path_af, sizeof PT.path_af, "%s/leds/af/brightness", PT.sys_class);
+    snprintf(PT.path_card, sizeof PT.path_card, "%s/leds/card/brightness", PT.sys_class);
+    resolve_glob_one(PT.sys_class, "backlight/*/actual_brightness", PT.path_bl, sizeof PT.path_bl);
+    resolve_glob_one(PT.sys_class, "backlight/*/bl_power", PT.path_blp, sizeof PT.path_blp);
+    snprintf(PT.path_fb, sizeof PT.path_fb, "%s/graphics/fb0/blank", PT.sys_class);
+    resolve_glob_one(PT.sys_class, "lcd/*/lcd_power", PT.path_lcd, sizeof PT.path_lcd);
+
+    if (stat(PT.sd_root, &st) == 0) {
+        snprintf(PT.path_bstat, sizeof PT.path_bstat, "%s/../dev/block/%u:%u/stat",
+                 PT.sys_class, major(st.st_dev), minor(st.st_dev));
+    }
+    ptrace_sample(now, "start");
 }
 
 /* "/bin/sh <path>" in the background, detached. timeout > 0: the script is stopped after that many seconds. */
@@ -195,10 +532,10 @@ static void auto_one(const char *what)
     if (c > 0) while (waitpid(c, &st, 0) < 0 && errno == EINTR) ;
 }
 
-static void auto_runner(void)   /* runs in the detached runner process */
+static void auto_runner(void)
 {
     char path[512], line[128];
-    char listed[32][96];         /* the names in auto/order: they are skipped in the alphabetical pass */
+    char listed[32][96];
     int nlisted = 0;
     FILE *order;
     glob_t g;
@@ -207,7 +544,6 @@ static void auto_runner(void)   /* runs in the detached runner process */
     setsid();
     signal(SIGHUP, SIG_IGN);
     signal(SIGPIPE, SIG_IGN);
-    /* 1. the names listed in auto/order, in that order (the on-screen button and the splash come first) */
     snprintf(path, sizeof path, "%s/auto/order", scripts);
     if ((order = fopen(path, "r")) != NULL) {
         while (fgets(line, sizeof line, order)) {
@@ -221,7 +557,6 @@ static void auto_runner(void)   /* runs in the detached runner process */
         }
         fclose(order);
     }
-    /* 2. every other script of auto/, in alphabetical order (glob sorts) */
     snprintf(path, sizeof path, "%s/auto/*.sh", scripts);
     if (glob(path, 0, NULL, &g) == 0) {
         for (i = 0; i < g.gl_pathc; i++) {
@@ -243,32 +578,27 @@ static void auto_runner(void)   /* runs in the detached runner process */
 static void run_auto(void)
 {
     pid_t p;
-    if (auto_pid > 0 && kill(auto_pid, 0) == 0) return;   /* the previous run is still busy */
+    if (auto_pid > 0 && kill(auto_pid, 0) == 0) return;
     p = fork();
     if (p == 0) auto_runner();
     if (p > 0) { auto_pid = p; nauto++; dirty = 1; dbg("auto scripts"); }
 }
 
-/* ---- touchscreen: gestures (Linux MT protocol B, as the Melfas MMS100s sends it; single-touch ABS_X/ABS_Y too) ---- */
+/* ---- touchscreen: gestures (Linux MT protocol B, Melfas MMS100s; single-touch ABS_X/ABS_Y too) ---- */
 struct finger { int active, x0, y0, x, y, move; long tdown; };
 static struct {
-    int fd;                      /* -1: no touchscreen found */
+    int fd;
     int xmin, ymin, ymax;
     int slot;
     struct finger f[MAXSLOT];
     int nactive, maxactive, seq_open;
-    long t_first, t_second;      /* first finger down; second finger down */
-    int locked;                  /* a gesture fired in this touch sequence: wait until every finger is up */
-    int swipe_dead;              /* the first finger did not start on the top edge, was too slow, or a second came */
-    int seq_move;                /* the largest travel of any finger in this touch sequence */
+    long t_first, t_second;
+    int locked;
+    int swipe_dead;
+    int seq_move;
     char name[MAXDEVNAME], dev[MAXDEVNAME];
 } tc = { .fd = -1, .xmin = 0, .ymin = 0, .ymax = 479, .slot = 0 };
 
-/* A touch coordinate in pixels of the 720x480 LCD (NX1 board data: max_x 720, max_y 480; the kernel's flip
- * hooks exist but nothing calls them). With a HDMI monitor connected the driver maps every touch into a
- * 1280x720 virtual screen placed below the LCD area (y >= 480, set_ts_hdmi_info): bring it back. The reported
- * axis range is not used for this: it stays 0..1200 after the first HDMI connection while the coordinates
- * go back to 0..480. x is left as reported (only its travel is compared). */
 static int tnorm(int raw)
 {
     long v = raw;
@@ -283,7 +613,7 @@ static void finger_down(struct finger *f, long now)
     if (f->active) return;
     f->active = 1; f->x0 = -1; f->y0 = -1; f->x = -1; f->y = -1; f->move = 0; f->tdown = now;
     tc.nactive++;
-    if (tc.nactive == 1) {          /* a new touch sequence */
+    if (tc.nactive == 1) {
         tc.seq_open = 1; tc.t_first = now; tc.t_second = now;
         tc.locked = 0; tc.swipe_dead = 0; tc.maxactive = 1; tc.seq_move = 0;
     } else if (tc.nactive == 2) {
@@ -306,7 +636,7 @@ static void finger_pos(struct finger *f, int v, int is_x, long now)
     if (m > tc.seq_move) tc.seq_move = m;
 }
 
-static void tap2_check(long now)    /* every finger is up: was it a two-finger tap? */
+static void tap2_check(long now)
 {
     char d[80];
     if (tc.locked || tc.maxactive != 2) return;
@@ -336,7 +666,7 @@ static void all_up(long now)
     for (i = 0; i < MAXSLOT; i++) if (tc.f[i].active) finger_up(&tc.f[i], now);
 }
 
-static void end_of_frame(long now)  /* a complete touch frame was received: look for the edge swipe */
+static void end_of_frame(long now)
 {
     int i, dy;
     long dt;
@@ -375,7 +705,7 @@ static void touch_event(const struct input_event *e)
         case ABS_MT_TOUCH_MAJOR:
             if (e->value == 0) finger_up(f, now);
             break;
-        case ABS_X:    /* single-touch devices, and the first finger of MT devices that also report ABS_X/Y */
+        case ABS_X:
             if (tc.nactive <= 1) finger_pos(&tc.f[0], e->value, 1, now);
             break;
         case ABS_Y:
@@ -394,7 +724,6 @@ static void touch_event(const struct input_event *e)
     dbg("touch %04x %04x %d", e->type, e->code, e->value);
 }
 
-/* is this input device a touchscreen? fills in its name and axis range */
 static int is_touch(int fd)
 {
     char name[MAXDEVNAME] = "";
@@ -431,8 +760,6 @@ static void status_write(void)
     fclose(f);
 }
 
-/* open every input device; the first one with a touch axis is the touchscreen (SEVENH_KEYS_TOUCH forces it).
- * returns the highest fd (-1 = no device), *count = devices opened */
 static int open_devs(const char *list, int *fds, int *count)
 {
     char buf[512], *tok, *save = NULL;
@@ -441,13 +768,13 @@ static int open_devs(const char *list, int *fds, int *count)
     devlist[0] = 0;
     snprintf(buf, sizeof buf, "%s", list);
     for (tok = strtok_r(buf, " ", &save); tok && n < MAXDEV; tok = strtok_r(NULL, " ", &save)) {
-        int fd = open(tok, O_RDONLY | O_NONBLOCK | O_CLOEXEC);   /* O_NONBLOCK: a test pipe without a writer must not spin */
+        int fd = open(tok, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
         int touch;
         if (fd < 0) { dbg("open %s: %s", tok, strerror(errno)); continue; }
         touch = 0;
         if (tc.fd < 0) {
             touch = *forced ? !strcmp(forced, tok) : is_touch(fd);
-            if (*forced) is_touch(fd);               /* name and axis range of the forced device */
+            if (*forced) is_touch(fd);
             if (touch) { tc.fd = fd; snprintf(tc.dev, sizeof tc.dev, "%s", tok); }
         }
         fds[n++] = fd;
@@ -469,7 +796,12 @@ static void key_event(const struct input_event *e, int *ev_down, long *ev_last)
     if (e->code == KEY_POWER) {
         *ev_down = 0;
         *ev_last = -10000;
-        if (e->value == 1) gesture("POWER", "KEY_POWER down");
+        if (e->value == 1) {
+            gesture("POWER", "KEY_POWER down");
+            ptrace_sample(mono_ms(), "power-key");
+        } else if (e->value == 0) {
+            ptrace_sample(mono_ms(), "power-release");
+        }
         return;
     }
     if (e->code == KEY_EV_NX1 || e->code == KEY_EV_NX500) {
@@ -501,6 +833,7 @@ int main(int argc, char **argv)
     struct timeval tv;
     time_t now0;
     struct tm tm0;
+    struct sigaction sa;
 
     if (argc > 1 && !strcmp(argv[1], "--version")) { printf("7h-keys %s\n", NX7_VERSION); return 0; }
     if (argc > 1) scripts = argv[1];
@@ -529,14 +862,17 @@ int main(int argc, char **argv)
     if (ftruncate(lockfd, 0) == 0) {
         char b[16];
         int l = snprintf(b, sizeof b, "%d\n", (int)getpid());
-        if (write(lockfd, b, (size_t)l) < 0) { /* nothing to do: the lock is what matters */ }
+        if (write(lockfd, b, (size_t)l) < 0) {}
     }
     signal(SIGCHLD, SIG_DFL);
     signal(SIGHUP, SIG_IGN);
     signal(SIGPIPE, SIG_IGN);
-    /* Leave the service cgroup we were started in (runtime only; the installer and 7hack-wake do the same).
-     * The SD trigger starts us inside di-camera-app.service, and systemd kills whatever is left in a service
-     * cgroup when that service stops or is restarted: the watcher, the button and the menu with it. */
+    memset(&sa, 0, sizeof sa);
+    sa.sa_handler = on_term_sig;
+    sigemptyset(&sa.sa_mask);
+    sigaction(SIGTERM, &sa, NULL);
+    sigaction(SIGINT, &sa, NULL);
+
     cg = fopen(env_str("SEVENH_CGROUP", "/sys/fs/cgroup/systemd/tasks"), "w");
     if (cg) { fprintf(cg, "%d\n", (int)getpid()); fclose(cg); }
 
@@ -549,11 +885,11 @@ int main(int argc, char **argv)
     status_write();
     dbg("7h-keys %s started: %d device(s), touch=%s", NX7_VERSION, n, tc.fd >= 0 ? tc.dev : "none");
     if (!n) fprintf(stderr, "7h-keys: no input device yet: looking again every 5 s\n");
-    /* the enabled mods run whatever happened to the devices (the main loop looks for them again every 5 s) */
     run_auto();
     last_status = mono_ms();
+    ptrace_init(last_status);
 
-    for (;;) {
+    while (!stop_sig) {
         fd_set rs;
         int r, woke = 0;
         long boot, mono, real;
@@ -561,20 +897,32 @@ int main(int argc, char **argv)
 
         FD_ZERO(&rs);
         for (i = 0; i < n; i++) if (fds[i] >= 0) FD_SET(fds[i], &rs);
+        if (PT.probe_fd >= 0) {
+            FD_SET(PT.probe_fd, &rs);
+            if (PT.probe_fd > mx) mx = PT.probe_fd;
+        }
         tv.tv_sec = 1; tv.tv_usec = 0;
         r = (mx >= 0) ? select(mx + 1, &rs, NULL, NULL, &tv) : select(0, NULL, NULL, NULL, &tv);
+        if (stop_sig) break;
         if (r < 0 && errno != EINTR) { dbg("select: %s", strerror(errno)); sleep(1); }
 
-        while ((w = waitpid(-1, NULL, WNOHANG)) > 0) if (w == auto_pid) auto_pid = 0;   /* finished scripts */
+        while ((w = waitpid(-1, NULL, WNOHANG)) > 0) {
+            if (w == auto_pid) auto_pid = 0;
+            if (w == PT.probe_pid) ptrace_poll_monitor(mono_ms());
+        }
 
-        /* wake from sleep: the suspend time (BOOTTIME - MONOTONIC) grew, or the wall clock jumped */
         boot = clock_ms(CLOCK_BOOTTIME); mono = mono_ms(); real = real_ms();
         if (boot >= 0 && mono >= 0) {
             if (susp0 < 0) susp0 = boot - mono;
             else if (boot - mono - susp0 > WAKE_MS) { susp0 = boot - mono; woke = 1; }
         } else if (real0 >= 0 && real - real0 > WAKE_MS) woke = 1;
         real0 = real;
-        if (woke) { ev_down = 0; nwake++; dirty = 1; dbg("wake from sleep: auto scripts again"); run_auto(); }
+        if (woke) {
+            ev_down = 0; nwake++; dirty = 1;
+            dbg("wake from sleep: auto scripts again");
+            run_auto();
+            ptrace_sample(mono, "wake");
+        }
 
         if (r > 0) for (i = 0; i < n; i++) {
             struct input_event e;
@@ -592,13 +940,21 @@ int main(int argc, char **argv)
             if (fds[i] == tc.fd) { touch_event(&e); continue; }
             key_event(&e, &ev_down, &ev_last);
         }
-        if (alive <= 0 && mono_ms() - last_try > 5000) {   /* every device disappeared: look for them again */
+        if (alive <= 0 && mono_ms() - last_try > 5000) {
             last_try = mono_ms();
             ev_down = 0;
             mx = open_devs(devs, fds, &n); alive = n; dirty = 1;
         }
         mono = mono_ms();
+        ptrace_sample(mono, NULL);
         if (dirty || mono - last_status > 30000) { status_write(); last_status = mono; dirty = 0; }
     }
-    return 1;
+
+    if (PT.enabled) {
+        ptrace_kill_probe(0);
+        ptrace_sample(mono_ms(), stop_sig == SIGINT ? "watcher-int" : "watcher-term");
+        ptrace_flush();
+    }
+    status_write();
+    return 0;
 }

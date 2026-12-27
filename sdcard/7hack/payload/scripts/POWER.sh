@@ -2,6 +2,13 @@
 # A Linux KEY_POWER press is advisory. Never change stock power state, LEDs or timers.
 . "${SEVENH_D:-/opt/usr/7hack}/scripts/env.sh"
 export SEVENH_QUIET=1
+power_phase() {
+  read -r up rest < /proc/uptime
+  printf '%s up=%s pid=%s rc=%s\n' "$1" "$up" "$$" "$2" > "/tmp/7h-power.phase.$$" &&
+    mv -f "/tmp/7h-power.phase.$$" /tmp/7h-power.phase
+}
+power_phase entered pending
+trap 'rc=$?; power_phase finished "$rc"' EXIT
 : > /tmp/7h-hud.stop
 {
   echo "KEY_POWER down uptime=$(cat /proc/uptime)"

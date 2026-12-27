@@ -12,8 +12,8 @@ while [ "$attempt" -lt 6 ]; do
     *EVF*) echo "splash_result=SKIPPED_EVF"; exit 0 ;;
     *LCD*)
       mkdir "${SEVENH_SPLASH_MARKER:-/tmp/7hack-splash.done}" 2>/dev/null || exit 0
-      busybox timeout 5 "$D/bin/7h-popup" --splash "$D/art/startup.rgb" </dev/null || exit 1
-      echo "splash_result=SHOWN"
+      SEVENH_SPLASH_VERSION="$version" busybox timeout 5 "$D/bin/7h-popup" --splash "$D/art/startup.rgb" </dev/null || exit 1
+      echo "splash_result=SHOWN version=$version"
       exit 0
       ;;
   esac

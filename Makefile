@@ -151,13 +151,15 @@ sdcard: all $(SSH_BUILD)/dropbearmulti
 	mkdir -p build/sdcard/7hack/LICENSES/dropbear
 	cp "$(SSH_BUILD)/LICENSE" build/sdcard/7hack/LICENSES/dropbear/
 	echo "$(VERSION)" > build/sdcard/7hack/VERSION
-	find build/sdcard -name '.*' ! -name . -prune -exec rm -rf {} +
 	mkdir -p build/sdcard/7hack/LICENSES/source/nx500_nx1_modding/mod_gui
 	cp LICENSES/* build/sdcard/7hack/LICENSES/
 	cp LICENSE build/sdcard/7hack/LICENSES/GPL-3.0.txt
 	cp vendor/src/LICENSE vendor/src/keyscan.c vendor/src/popup_ok.c vendor/src/popup_entry.c vendor/src/popup_timeout.c \
 	   vendor/src/focus_stack.c vendor/src/focus_buttons.c vendor/src/poker.c vendor/src/onscreen_key.c vendor/src/shutter_to_rec.c vendor/src/mod_lapse.c build/sdcard/7hack/LICENSES/source/nx500_nx1_modding/
 	cp vendor/src/mod_gui/*.c build/sdcard/7hack/LICENSES/source/nx500_nx1_modding/mod_gui/
+	find build/sdcard -name '.*' ! -name . -prune -exec rm -rf {} +
+	find build/sdcard -type f -exec chmod 0644 {} +
+	find build/sdcard -type f \( -name '*.sh' -o -path '*/7hack/bin/*' -o -path '*/7hack/payload/bin/*' -o -name 'init' -o -name 'on-wake' -o -path '*/cgi-bin/7h' \) -exec chmod 0755 {} +
 	cd build/sdcard && zip -qr ../NX1-7Hack-$(VERSION)-sdcard.zip .
 	@echo "-> build/NX1-7Hack-$(VERSION)-sdcard.zip"
 

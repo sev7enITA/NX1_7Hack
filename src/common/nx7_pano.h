@@ -7,8 +7,12 @@ typedef struct { int x, y, w, h; } nx7_rect;
 
 static inline int nx7_pano_ratio(const char *preset, int *w, int *h)
 {
-    if (!strcmp(preset, "xpan")) { *w = 65; *h = 24; return 1; }
-    if (!strcmp(preset, "219")) { *w = 21; *h = 9; return 1; }
+    if (!strcmp(preset, "xpan"))     { *w = 65; *h = 24; return 1; }
+    if (!strcmp(preset, "219"))      { *w = 21; *h = 9;  return 1; }
+    if (!strcmp(preset, "square"))   { *w = 1;  *h = 1;  return 1; }
+    if (!strcmp(preset, "portrait")) { *w = 4;  *h = 5;  return 1; }
+    if (!strcmp(preset, "story"))    { *w = 9;  *h = 16; return 1; }
+    if (!strcmp(preset, "wide"))     { *w = 16; *h = 9;  return 1; }
     return 0;
 }
 

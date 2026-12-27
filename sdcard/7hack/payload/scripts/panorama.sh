@@ -3,7 +3,7 @@
 STACK_NO_OUTPUT_DIR=1
 . "$D/scripts/stack_common.sh"
 
-case "$1" in xpan|219) preset=$1 ;; *) exit 2 ;; esac
+case "$1" in xpan|219|square|portrait|story|wide) preset=$1 ;; *) exit 2 ;; esac
 
 record_pano() {
   result=$1

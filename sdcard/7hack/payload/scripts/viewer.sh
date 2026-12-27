@@ -15,9 +15,15 @@ if [ ! -x "$D/bin/7h-viewer" ]; then
   exit 1
 fi
 
+EFL_NO_SWITCH=1
+export EFL_NO_SWITCH
 monitor_sure_lcd || { echo "viewer_result=NO_LCD"; exit 1; }
 efl_begin
-"$D/bin/7h-viewer" --root "$SD_ROOT" --scope "$SCOPE" --filter "$FILTER" --sort "$SORT" 2>>"$SD_ROOT/7hack/logs/viewer.log"
+if [ -x "$D/bin/7h-touch-session" ]; then
+  "$D/bin/7h-touch-session" "$D/bin/7h-viewer" --root "$SD_ROOT" --scope "$SCOPE" --filter "$FILTER" --sort "$SORT" 2>>"$SD_ROOT/7hack/logs/viewer.log"
+else
+  "$D/bin/7h-viewer" --root "$SD_ROOT" --scope "$SCOPE" --filter "$FILTER" --sort "$SORT" 2>>"$SD_ROOT/7hack/logs/viewer.log"
+fi
 rc=$?
 efl_end
 

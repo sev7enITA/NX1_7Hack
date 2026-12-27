@@ -35,7 +35,7 @@ mkcam() {  # mkcam <dir> <stock|nxks2> [fw]
   cp -R "$ROOT/sdcard/7hack/." "$C/sd/7hack/"; cp "$ROOT/build/VERSION" "$C/sd/7hack/VERSION" 2>/dev/null || cp "$ROOT/VERSION" "$C/sd/7hack/VERSION"
   echo nx_cs.adj > "$C/sd/info.tg"
   # binaries the install mode copies from the SD (cross-built ones when available, else stand-ins)
-  for b in 7h-ctl 7h-keys 7hack-wake 7h-vision 7h-holygrail 7h-exif 7h-precapture; do cp "$ROOT/build/bin/$b" "$C/sd/7hack/bin/" 2>/dev/null || echo "stand-in $b" > "$C/sd/7hack/bin/$b"; done
+  for b in 7h-ctl 7h-keys 7hack-wake 7h-vision 7h-holygrail 7h-exif 7h-precapture 7h-cliprate 7h-touch-session; do cp "$ROOT/build/bin/$b" "$C/sd/7hack/bin/" 2>/dev/null || echo "stand-in $b" > "$C/sd/7hack/bin/$b"; done
   for b in 7h-hud 7h-stack 7h-lut3d 7h-menu 7h-popup 7h-button 7h-viewer 7h-ota-verify; do cp "$ROOT/build/dyn/$b" "$C/sd/7hack/bin/" 2>/dev/null || echo "stand-in $b" > "$C/sd/7hack/bin/$b"; done
   for b in mod_gui keyscan popup_ok popup_entry popup_timeout focus_buttons focus_stack onscreen_key shutter_to_rec mod_lapse poker; do
     cp "$ROOT/vendor/bin/$b" "$C/sd/7hack/bin/" 2>/dev/null || echo "stand-in $b" > "$C/sd/7hack/bin/$b"; done
