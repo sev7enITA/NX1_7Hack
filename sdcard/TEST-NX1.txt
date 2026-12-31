@@ -1,10 +1,10 @@
 7Hack | Testing on the camera
-Version 1.6.1 — independent SD-boot extension for Samsung NX1 running official Samsung firmware 1.41
+Version 1.6.2 — independent SD-boot extension for Samsung NX1 running official Samsung firmware 1.41
 
 Read READ-ME-FIRST.txt and WARNINGS.txt before you start. Follow the
 touch check in READ-ME-FIRST.txt first. The card version, cold-boot
 splash, Home header, Camera Status, About and power recorder all report
-version 1.6.1. Use the SD package for this test.
+version 1.6.2. Use the SD package for this test.
 
 1. Prepare the camera
 
@@ -16,8 +16,8 @@ version 1.6.1. Use the SD package for this test.
 
 2. Check shutdown and the LCD first
 
-   Before testing 1.6.1, try a normal SD card with the same timeout,
-   LCD/EVF settings and lens. With 7Hack 1.6.1, try switching off at idle
+   Before testing 1.6.2, try a normal SD card with the same timeout,
+   LCD/EVF settings and lens. With 7Hack 1.6.2, try switching off at idle
    first, then after a single photo. Keep network services off. If the
    camera fails to shut down, stop testing. Never remove the SD card or
    battery during a write. Record the elapsed time, the light that stayed
@@ -59,14 +59,16 @@ version 1.6.1. Use the SD package for this test.
    from the top when touch is unmasked). Under Look & Color > JPEG Preset,
    choose Select JPEG: Punchy B&W. After shooting, open Look & Color >
    JPEG Look > Preview Latest JPEG. Press OK or tap the photo to compare
-   BEFORE and AFTER (supervised by 7h-touch-session in 1.6.1). Press MENU
+   BEFORE and AFTER (supervised by 7h-touch-session in 1.6.2). Press MENU
    or half-press the shutter to exit. Develop Latest JPEG Copy saves a
    separate file in DCIM/1017HACK.
 
    If an action gives no visual feedback, reopen JPEG Look > Last JPEG
    Result. Use System > Status & Log > Save Logs to SD to export a
-   complete bundle (including touch-s3.log, power-b4.tsv*, start-*.txt,
-   trace.log and processes.txt) into 7hack-logs/<timestamp>/.
+   bundle into 7hack-logs/<timestamp>-<suffix>/. Open export-status.tsv
+   to see which files were copied, missing or failed. A failed copy yields
+   an incomplete-export message while retaining the other files. If a
+   needed log failed to copy, recover it directly from 7hack/logs/.
 
    Once shutdown and the LCD work correctly, test Video > Framing and
    then one scope at a time. Choose All Overlays Off to clear the display.
@@ -79,7 +81,7 @@ version 1.6.1. Use the SD package for this test.
 5. OTA controls on the camera
 
    System > OTA Update lets you check OTA Update Status (sequence 17 in
-   1.6.1), confirm a trial release on the camera after reboot with
+   1.6.2), confirm a trial release on the camera after reboot with
    Confirm Trial OTA, or select Schedule OTA Rollback to return to the
    previous slot at the next cold boot. None of these actions is required
    to install this SD package.

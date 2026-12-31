@@ -189,13 +189,13 @@ def test_menu_renders_and_splash():
         subprocess.run([*LD, str(popup_bin), "--test-render-splash", str(art), str(sp1)], check=True)
         subprocess.run(
             [*LD, str(popup_bin), "--test-render-splash", str(art), str(sp2)],
-            env=dict(os.environ, SEVENH_SPLASH_VERSION="1.6.1-custom"),
+            env=dict(os.environ, SEVENH_SPLASH_VERSION=f"{VERSION}-custom"),
             check=True,
         )
         assert Image.open(sp1).size == (720, 480)
         assert Image.open(sp2).size == (720, 480)
         assert sp1.read_bytes() != sp2.read_bytes(), "SEVENH_SPLASH_VERSION override must update rendered splash text"
-    print("PASS [menu + splash] Home, 7-group SHOOT, Social JPEG, Field Guide, Status, and 1.6.1 Splash renders")
+    print(f"PASS [menu + splash] Home, 7-group SHOOT, Social JPEG, Field Guide, Status, and {VERSION} splash renders")
 
 
 def test_cliprate_v0_v1_and_errors():
@@ -353,10 +353,10 @@ def test_keys_power_trace_and_save_logs():
         trace_txt = tsv.read_text()
         assert f"version={VERSION}\n" in trace_txt, trace_txt
         assert "watcher-term" in trace_txt, trace_txt
-        print("PASS [7h-keys] POWER-TRACE start, 128 KiB .1 rotation, power-key/release, watcher-term, version=1.6.1")
+        print(f"PASS [7h-keys] POWER-TRACE start, 128 KiB .1 rotation, power-key/release, watcher-term, version={VERSION}")
 
         # Now test R2: save_logs.sh exports every diagnostic file into 7hack-logs/<timestamp>/
-        (sd / "7hack/logs/touch-s3.log").write_text("build=1.6.1 phase=restored\n")
+        (sd / "7hack/logs/touch-s3.log").write_text(f"build={VERSION} phase=restored\n")
         (sd / "7hack/logs/panorama.tsv").write_text("ok\n")
         (sd / "7hack/logs/samsung-look.log").write_text("Standard\n")
         (sd / "7hack/logs/start-20261227.txt").write_text("boot ok\n")

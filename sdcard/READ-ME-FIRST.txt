@@ -1,4 +1,4 @@
-7Hack 1.6.1 | Samsung NX1 firmware 1.41
+7Hack 1.6.2 | Samsung NX1 firmware 1.41
 7Hack author: Fabrizio Degni
 
 7Hack is an independent SD-boot extension for the Samsung NX1 running
@@ -10,10 +10,10 @@ camera's official Samsung firmware untouched).
 2. Extract this ZIP on your computer. Copy its contents to the root of
    the card. You should see 7hack and nx-on-wake next to 7h.sh, info.tg
    and nx_cs.adj. No earlier 7Hack package is required.
-3. Check that 7hack/VERSION contains 1.6.1 and 7hack/MODE contains start.
+3. Check that 7hack/VERSION contains 1.6.2 and 7hack/MODE contains start.
    Eject the card cleanly. With USB disconnected, insert it into the fully
    powered-off NX1 and cold boot. Check that the startup splash, Home,
-   Camera Status and About all report version 1.6.1.
+   Camera Status and About all report version 1.6.2.
 
 First hardware check
 
@@ -39,8 +39,12 @@ Diagnostic files on the SD:
   7hack/logs/touch-s3.log
   7hack/logs/power-b4.tsv and power-b4.tsv.1 if present
   7hack/logs/start-*.txt (latest)
-  7hack-logs/<timestamp>/ (exported via System > Status & Log > Save Logs to SD,
-  which now bundles touch-s3.log, power-b4.tsv*, start-*.txt and process state)
+  7hack-logs/<timestamp>-<suffix>/ (exported via System > Status & Log > Save Logs to SD,
+  with export-status.tsv, the available logs and the process snapshot)
+
+Open export-status.tsv in the exported folder to check each file.
+An available log that cannot be copied produces an incomplete-export
+message. A log that was never created is listed as missing.
 
 Menu keyboard and dial controls remain available at all times. If the
 screen goes dark, note the time and record whether a short physical input

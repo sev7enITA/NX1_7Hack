@@ -17,13 +17,19 @@
   <main class="history" id="main-content">
     <nav aria-label="7Hack links">
       <a class="btn btn-outline" href="./">7Hack home</a>
-      <a class="btn btn-primary" href="https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.6.0-beta.2">Experimental Beta 2</a>
+      <a class="btn btn-primary" href="https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.6.2">1.6.2 field-test prerelease</a>
       <a class="btn btn-outline" href="https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.5.4">Download 1.5.4 GM</a>
     </nav>
 <h1 id="changelog--samsung-nx1--7hack">Changelog — Samsung NX1 ·
 7Hack</h1>
 <p>7Hack is an independent SD-boot extension for the Samsung NX1 running official Samsung firmware 1.41.
 The signed 1.5.4 GM OTA updates an existing 7Hack installation. Its signature is verified by the 7Hack updater.</p>
+<h2 id="162">[1.6.2] · 31 December 2026 · Field-test prerelease</h2>
+<p><strong>Save Logs to SD</strong> reports incomplete exports when a present file fails to copy. The bundle preserves successful copies and includes <code>export-status.tsv</code> with the result for each diagnostic file.</p>
+<p>The new ARM BusyBox/QEMU regression covers a write failure while copying <code>power-b4.tsv</code>, a successful export and an optional trace that was never created. The build is available for testing on a physical NX1 with Samsung firmware 1.41.</p>
+<p><a href="https://github.com/sev7enITA/NX1_7Hack/releases/download/v1.6.2/NX1-7Hack-1.6.2-FULL-sdcard-EN.zip">Full English SD ZIP</a> · <a href="https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.6.2">Release notes and checksum</a> · <a href="https://github.com/sev7enITA/NX1_7Hack/blob/v1.6.2/docs/1.6.2-AGENDA-VIDEO-IT.md">Italian field-test video checklist</a></p>
+<h2 id="161">[1.6.1] · 27 December 2026 · Field testing build</h2>
+<p>Extended touch-session supervision to the Viewer and LUT preview, unified the version across the camera UI and added the power and touchscreen trace files to the diagnostics export.</p>
 <h2 id="160-beta2">[1.6.0-beta.2] · Experimental Beta 2</h2>
 <p><a href="./menu-beta2.html">Try the touch menu</a> · <a href="https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.6.0-beta.2">SD build, 228 screens and checksums</a></p>
 <p><strong>English SD package update · 23 December 2026</strong></p>

@@ -2,6 +2,12 @@
 
 7Hack is an independent SD-boot extension for the Samsung NX1 running official Samsung firmware 1.41. All notable changes to the project are documented in this file.
 
+## [1.6.2] · 2026-12-31 · NX1 field-test prerelease
+
+- **Save Logs to SD** now reports a failed copy as an incomplete export. It keeps successful files, omits partial copies and records copied, missing and failed diagnostics in `export-status.tsv`. Each export uses its own folder.
+- Added a packaged ARM BusyBox/QEMU regression for a write failure while copying `power-b4.tsv`. It also checks a normal export, an optional absent trace and repeated exports into unique directories.
+- Complete English SD archive for Samsung NX1 firmware 1.41. [Release notes](RELEASE-NOTES-v1.6.2.md) · [Italian field-test video checklist](docs/1.6.2-AGENDA-VIDEO-IT.md)
+
 ## [1.6.1] · 2026-12-27 · Consolidated Field Testing Release
 
 ### Added

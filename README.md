@@ -11,6 +11,12 @@
 
 **7Hack v1.5.4 GM** is the stable release for Samsung NX1 on official firmware **1.41**. The SD package includes the offline session review tool. A physical NX1 accepted and confirmed the signed OTA from 1.5.3 after the menu, physical shutter, playback and SD JPEG checks. [Session review guide](sdcard/REVIEW-SESSION.txt) · [GM test result](RELEASE-NOTES-v1.5.4.md) · [SD recovery guide](sdcard/RESTORE.txt)
 
+## 1.6.2 field-test prerelease
+
+For Samsung NX1 on official firmware 1.41. **Save Logs to SD** reports failed copies and records each result in `export-status.tsv`. The `power-b4.tsv` copy failure was reproduced and checked under ARM/QEMU. Physical verification of this build is pending.
+
+[Full English SD ZIP and checksum](https://github.com/sev7enITA/NX1_7Hack/releases/tag/v1.6.2) · [Release notes](RELEASE-NOTES-v1.6.2.md) · [Italian field-test video checklist](docs/1.6.2-AGENDA-VIDEO-IT.md)
+
 ## Experimental 1.6.0 Beta 2
 
 **English SD package refresh.** The version remains 1.6.0-beta.2. The same download now contains English guides, Web Studio, capture messages and the offline session report. Use the updated [SHA-256 list](https://github.com/sev7enITA/NX1_7Hack/releases/download/v1.6.0-beta.2/SHA256SUMS-1.6.0-beta.2.txt). The 28 packaged programs in `7hack/bin` are unchanged.
